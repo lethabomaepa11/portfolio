@@ -26,6 +26,13 @@ export const sectionRegistry = {
 		source: 'Published work case studies'
 	}
 };
+export const workspaceViews = {
+	home: 'Profile and CV',
+	content: 'Work and experience',
+	projects: 'Projects',
+	blog: 'Blog posts',
+	contact: 'Contact details'
+};
 export const pageRegistry = {
 	home: 'Home',
 	'home-profile': 'Home · profile view',

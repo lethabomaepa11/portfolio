@@ -24,6 +24,7 @@
 		User,
 		X
 	} from 'lucide-svelte';
+	import { onMount, untrack } from 'svelte';
 	import { auth } from '$lib/state.svelte.js';
 	import { goto } from '$app/navigation';
 
@@ -94,7 +95,8 @@
 			icon: Contact
 		}
 	];
-	let activeTab = $state('home');
+	let activeTab = $state(untrack(() => data.canvasWorkspaceView ?? 'home'));
+	onMount(() => { if (activeTab === 'blog') void fetchBlogPosts(); });
 	let contentEditor = $state();
 	let profileEditor = $state();
 	const currentSection = $derived(
@@ -315,8 +317,8 @@
 	<header data-part="workspace-hero" class="studio-hero">
 		<div>
 			<span class="studio-kicker">Portfolio Studio</span>
-			<h1 data-part="workspace-heading" id="studio-section-heading">{currentSection.title}</h1>
-			<p>{currentSection.description}</p>
+			<h1 data-part="workspace-heading" data-record={activeTab} id="studio-section-heading">{currentSection.title}</h1>
+			<p data-part="workspace-description" data-record={activeTab}>{currentSection.description}</p>
 		</div>
 		{#if !recordsLoading && !recordsError && activeTab === 'home'}
 			<div class="studio-hero__meta">
@@ -347,9 +349,9 @@
 		<p data-part="workspace-nav-note" class="studio-rail__note">Drafts stay private until you choose to publish them.</p>
 	</aside>
 
-	<section data-part="workspace-content" class="studio-content" aria-labelledby="studio-section-heading">
+	<section data-part="workspace-content" data-record={activeTab} class="studio-content" aria-labelledby="studio-section-heading">
 		{#if activeTab === 'content'}
-			<ContentEditor bind:this={contentEditor} />
+			<div data-part="workspace-work-editor"><ContentEditor bind:this={contentEditor} /></div>
 		{:else if recordsLoading}
 			<p class="studio-card studio-card__pad text-sm text-muted-foreground" role="status">
 				Loading your editor records…
@@ -360,11 +362,11 @@
 				<Button class="mt-3" onclick={() => retry++}>Retry</Button>
 			</div>
 		{:else if activeTab === 'home' && !isLoading}
-			<div class="studio-grid">
+			<div data-part="workspace-profile-grid" class="studio-grid">
 				<ResumeCard currentResume={data?.data?.info?.resume ?? null} />
 				<div class="studio-stack">
 					<ProfileCopyEditor bind:this={profileEditor} />
-					<details class="studio-card studio-fold">
+					<details data-part="workspace-skills" class="studio-card studio-fold">
 						<summary
 							><span>Stored skills<small>{skills.length} saved · not live</small></span><ChevronDown
 								size={16}
@@ -428,6 +430,7 @@
 							>
 							<input
 								id="project-query"
+								data-part="workspace-project-search"
 								type="search"
 								bind:value={projectQuery}
 								placeholder="Search title or slug"
@@ -446,10 +449,10 @@
 						{projects.length ? 'No projects match your search.' : 'No projects yet.'}
 					</div>
 				{:else}
-					<div class="studio-projects">
+					<div data-part="workspace-project-list" class="studio-projects">
 						{#each filteredProjects as project (project.id)}
 							{@const isPublic = publicProjectIds.includes(project.id)}
-							<article class="studio-card">
+							<article data-part="workspace-project-card" data-record={project.slug} class="studio-card">
 								<div class="studio-project-cover">
 									{#if project.image}<img src={project.image} alt="" loading="lazy" />
 									{:else}<FolderCode size={30} aria-hidden="true" />{/if}
@@ -465,7 +468,7 @@
 									<h2 class="break-words text-base font-semibold">{project.title}</h2>
 									<p class="line-clamp-2 text-sm text-muted-foreground">{project.description}</p>
 								</div>
-								<div class="studio-project-actions">
+								<div data-part="workspace-project-actions" class="studio-project-actions">
 									<Button variant="outline" size="sm" onclick={() => editProject(project)}
 										><Edit size={14} /> Edit</Button
 									>
@@ -491,7 +494,7 @@
 				{/if}
 			</div>
 		{:else if activeTab === 'contact' && !isLoading}
-			<form onsubmit={updateContactInfo} class="studio-card studio-card__pad max-w-2xl space-y-5">
+			<form data-part="workspace-contact-form" onsubmit={updateContactInfo} class="studio-card studio-card__pad max-w-2xl space-y-5">
 				<h2 class="text-xl font-semibold">Stored contact details</h2>
 				<p class="text-sm text-muted-foreground">
 					These fields do not change the reviewed public links or the Brevo delivery address.
@@ -500,6 +503,7 @@
 					<label for="email" class="mb-1.5 block text-sm font-medium">Email</label>
 					<input
 						id="email"
+						data-part="workspace-contact-field" data-record="email"
 						name="email"
 						type="email"
 						bind:value={contactInfo.email}
@@ -510,6 +514,7 @@
 					<label for="phone" class="mb-1.5 block text-sm font-medium">Phone</label>
 					<input
 						id="phone"
+						data-part="workspace-contact-field" data-record="phone"
 						name="phone"
 						bind:value={contactInfo.phone}
 						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
@@ -519,6 +524,7 @@
 					<label for="linkedin" class="mb-1.5 block text-sm font-medium">LinkedIn</label>
 					<input
 						id="linkedin"
+						data-part="workspace-contact-field" data-record="linkedin"
 						name="linkedin"
 						type="url"
 						bind:value={contactInfo.linkedin}
@@ -530,6 +536,7 @@
 					<label for="github" class="mb-1.5 block text-sm font-medium">GitHub</label>
 					<input
 						id="github"
+						data-part="workspace-contact-field" data-record="github"
 						name="github"
 						type="url"
 						bind:value={contactInfo.github}
@@ -542,8 +549,8 @@
 				>
 			</form>
 		{:else if activeTab === 'blog'}
-			<div class="mb-20">
-				<div class="mb-6 flex items-center justify-between">
+			<div data-part="workspace-blog-list" class="mb-20">
+				<div data-part="workspace-blog-toolbar" class="mb-6 flex items-center justify-between">
 					<h2 class="text-xl font-semibold">Manage Blog Posts</h2>
 					<Button onclick={() => goto('/editor/blog')}>
 						<Plus class="mr-2" size={16} /> Add Post

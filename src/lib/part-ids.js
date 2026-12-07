@@ -404,7 +404,12 @@ export const partIds = [
 	'work-slug-text-xl-2',
 	'work-slug-underline',
 	'workspace-brand',
+	'workspace-blog-list',
+	'workspace-blog-toolbar',
+	'workspace-contact-field',
+	'workspace-contact-form',
 	'workspace-content',
+	'workspace-description',
 	'workspace-footer',
 	'workspace-heading',
 	'workspace-hero',
@@ -412,7 +417,14 @@ export const partIds = [
 	'workspace-nav',
 	'workspace-nav-item',
 	'workspace-nav-note',
+	'workspace-profile-grid',
+	'workspace-project-actions',
+	'workspace-project-card',
+	'workspace-project-list',
+	'workspace-project-search',
 	'workspace-rail',
 	'workspace-session',
-	'workspace-signout'
+	'workspace-signout',
+	'workspace-skills',
+	'workspace-work-editor'
 ];

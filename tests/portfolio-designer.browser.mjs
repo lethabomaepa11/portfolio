@@ -734,10 +734,25 @@ try {
 	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'editor component inspector');
 	await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');el.value='56';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
 	await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-heading"]')).fontSize==='56px'`), 'editor heading live style');
+	for (const [view, marker] of [['content', 'workspace-work-editor'], ['projects', 'workspace-project-search'], ['blog', 'workspace-blog-toolbar'], ['contact', 'workspace-contact-form']]) {
+		await js(field('canvas-workspace-view', view));
+		await until(() => js(`Boolean(${frameDoc}?.querySelector('[data-part="${marker}"]'))`), 'private dashboard view: ' + view);
+		assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-heading"]')).fontSize`), '56px', 'Profile override stays on its own view');
+	}
+	await js(`${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="email"]').click()`);
+	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='padding block')`), 'contact field inspector opens');
+	await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='padding block').querySelector('input');el.value='25';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+	await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="email"]')).paddingTop==='25px'`), 'contact email style reaches the real field');
+	assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="phone"]')).paddingTop`), '25px');
+	assert.equal(await js(`(()=>{const f=document.querySelector('iframe');const event=new f.contentWindow.Event('submit',{bubbles:true,cancelable:true});return !f.contentDocument.querySelector('[data-part="workspace-contact-form"]').dispatchEvent(event);})()`), true);
+	const previewUrl = await js("document.querySelector('iframe').src");
+	assert.equal((await fetch(previewUrl)).status, 401, 'private designer views require an editor session');
+	assert.equal(await js(`fetch(${JSON.stringify(previewUrl.replace('workspaceView=contact', 'workspaceView=invalid'))}).then(r=>r.status)`), 404);
 	await js(button('Save draft') + '.click()');
 	await until(() => js("document.querySelector('.visual-message[role=status]')?.textContent.includes('Draft saved')"), 'workspace styles saved privately');
-	assert.equal(designRow.draft.parts['workspace-heading'].base['font-size'], 56);
-	assert.equal((await (await fetch(base + '/api/portfolio')).json()).design.parts?.['workspace-heading'], undefined);
+	assert.equal(designRow.draft.parts['workspace-heading@home'].base['font-size'], 56);
+	assert.equal(designRow.draft.parts['workspace-contact-field@email'].base['padding-block'], 25);
+	assert.equal(Object.keys((await (await fetch(base + '/api/portfolio')).json()).design.parts ?? {}).some((key) => key.startsWith('workspace-')), false);
 	await send('Page.navigate', { url: base + '/editor' });
 	await until(() => js(`(()=>{const el=document.querySelector('[data-part="workspace-heading"]');return !!el && getComputedStyle(el).fontSize==='56px'})()`), 'private workspace style persists on real editor reload');
 	console.log('Verified toolbox drop, action settings, page JSON, deletion and recovery, and private editor styling.');

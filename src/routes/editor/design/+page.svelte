@@ -46,6 +46,7 @@
 		newSection,
 		normalizeDesign,
 		pageRegistry,
+		workspaceViews,
 		isHomeLayout,
 		sectionBody,
 		sectionItems,
@@ -143,6 +144,7 @@
 	let saved = $state('');
 	let route = $state('home');
 	let chosenRecord = $state('');
+	let workspaceView = $state('home');
 	let selectedId = $state('');
 	let library = $state(false);
 	let pane = $state('canvas');
@@ -175,7 +177,7 @@
 					: []
 	);
 	const path = $derived(
-		paths[route] ??
+		(workspace ? paths.workspace + '?workspaceView=' + workspaceView : paths[route]) ??
 			(chosenRecord
 				? (route === 'project-detail'
 						? '/projects/'
@@ -330,6 +332,10 @@
 		delete draft.pages['home-profile'];
 		selectedId = sectionsFor(draft, 'home-profile')[0]?.id ?? '';
 		notice = 'Profile view now follows Home again.';
+	}
+	function chooseWorkspaceView(event) {
+		workspaceView = event.currentTarget.value;
+		reloadFrame();
 	}
 	function chooseRecord(event) {
 		chosenRecord = event.currentTarget.value;
@@ -551,7 +557,12 @@
 				{#each Object.entries(pageRegistry) as [key, name] (key)}<option value={key}>{name}</option
 					>{/each}
 			</select>
-			{#if records.length}
+			{#if workspace}
+				<label class="sr-only" for="canvas-workspace-view">Editor view to design</label>
+				<select id="canvas-workspace-view" value={workspaceView} onchange={chooseWorkspaceView}>
+					{#each Object.entries(workspaceViews) as [key, name] (key)}<option value={key}>{name}</option>{/each}
+				</select>
+			{:else if records.length}
 				<label class="sr-only" for="canvas-record">Record to preview</label>
 				<select id="canvas-record" value={chosenRecord} onchange={chooseRecord}>
 					{#each records as record (record.slug)}<option value={record.slug}>{record.title}</option
