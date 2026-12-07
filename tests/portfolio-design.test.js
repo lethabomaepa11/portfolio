@@ -17,7 +17,7 @@ test('registered sections reorder, reuse, and preserve the homepage navigation a
 	design.pages.about = [newSection('text', 'custom-1'), newSection('exploring', 'custom-2')];
 	assert.equal(normalizeDesign(design).pages.home[1].type, 'exploring');
 	assert.equal(normalizeDesign(design).pages.about[2].type, 'exploring');
-	assert.equal(original[1], 'work');
+	assert.equal(original[1], 'experience');
 	assert.equal(pageKey('/projects/mosaic'), 'project-detail');
 	assert.equal(pageKey('/editor'), undefined);
 	assert.equal(pageKey('/__proto__/x'), undefined);

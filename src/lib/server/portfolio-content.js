@@ -20,24 +20,71 @@ export const profile = {
 profile.headline = profile.role + ' at ' + profile.employer;
 export const careerHighlights = [
 	{
-		id: 'graduate',
-		category: 'Employment',
-		title: profile.role,
-		organization: profile.employer,
-		dates: 'Feb 2026 – present',
+		id: 'loopy',
+		category: 'First lines of code',
+		title: 'I started writing websites on my phone',
+		organization: 'Grade 11 and 12',
+		dates: '2020–2021',
 		description:
-			'I turn stakeholder feedback into practical changes across the frontend and backend. I work with analysts to clarify requirements, implement and review changes, and help test them before release.',
-		proof:
-			'I also investigate production issues and help the team carry fixes and feedback into the next iteration.'
+			'I taught myself PHP, MySQL and JavaScript. Loopy Web Projects gave me a place to try ideas: a searchable project hub, a social app prototype and a mock banking app. I was learning how a page, a database and a login all fit together.',
+		links: [
+			{
+				label: 'See Loopy Web Projects',
+				url: 'https://github.com/lethabomaepa11/Loopy-Web-Projects'
+			}
+		]
+	},
+	{
+		id: 'university',
+		category: 'University',
+		title: 'I learned the fundamentals and kept building on my own',
+		organization: 'North-West University, Vaal',
+		dates: 'University years',
+		description:
+			'Studying IT gave me a more structured way to solve problems. I kept teaching myself outside lectures through side projects, group work and hackathons. I wanted to see how each new idea held up in something I could build and use.'
+	},
+	{
+		id: 'music-player',
+		category: 'Building in public',
+		title: 'I built a music player on YouTube',
+		organization: 'Loopy Music Player',
+		dates: '2024',
+		description:
+			'I built a browser music player with HTML, CSS and JavaScript and recorded the build. It was a chance to show the process, not just the finished screen.',
+		links: [
+			{
+				label: 'See the music player code',
+				url: 'https://github.com/lethabomaepa11/LoopyMusicPlayer'
+			},
+			{ label: 'Watch the build', url: 'https://www.youtube.com/watch?v=um33POSV_YE&t=3903s' }
+		]
+	},
+	{
+		id: 'frontend-apis',
+		category: 'Frontend to full stack',
+		title: 'Svelte made me curious about what happens behind the screen',
+		organization: 'React, Svelte and REST APIs',
+		dates: 'During university',
+		description:
+			'I learned React, then Svelte. Svelte projects pushed me to get more comfortable with REST APIs: how the frontend asks for data, what a useful response looks like, and how to handle things when the request fails.'
 	},
 	{
 		id: 'student',
 		category: 'Student leadership',
-		title: 'Tech & Innovation Lead',
+		title: 'I started building for people on campus',
 		organization: 'Geekulcha Student Society, NWU Vaal',
 		dates: 'Oct 2024 – Oct 2025',
 		description:
-			'I led technology and innovation activities for the campus chapter. In 2025 I built a student society portal to bring events and member activities together.'
+			'As Tech & Innovation Lead, I built a portal to bring chapter events and member activities together. I also started Dev Unity to help IT students across year levels learn from each other.'
+	},
+	{
+		id: 'backend',
+		category: 'Backend engineering',
+		title: 'I took what I learned about APIs into C# and Java',
+		organization: 'C# and Java Spring Boot',
+		dates: 'Before graduating',
+		description:
+			'I picked up C# and Java with Spring Boot. My focus shifted from getting the screen to work to thinking about how the server should handle requests, business rules and data.'
 	},
 	{
 		id: 'degree',
@@ -48,29 +95,22 @@ export const careerHighlights = [
 		description: profile.education
 	},
 	{
-		id: 'shesha-contributions',
-		category: 'Open-source contributions',
-		title: 'Improving developer workflows',
-		organization: 'Open-source contribution',
-		dates: '2026',
+		id: 'graduate',
+		category: 'Employment',
+		title: profile.role,
+		organization: profile.employer,
+		dates: 'Feb 2026 – present',
 		description:
-			'I contributed usability improvements that help developers find what they need and reuse work instead of rebuilding it.'
-	},
-	{
-		id: 'community',
-		category: 'Student initiative',
-		title: 'Dev Unity',
-		organization: 'NWU Vaal',
-		dates: '2025',
-		description:
-			'I started Dev Unity to connect IT students across year levels and encourage them to learn together.'
+			'The graduate programme deepened my experience with C#, ABP and enterprise development. I work with analysts and stakeholders to clarify what a change should achieve, then turn that into practical frontend and backend work.',
+		proof:
+			'I help validate changes before release, investigate problems afterward, and use that feedback to improve the next iteration.'
 	}
 ];
 export const professionalCaseStudy = {
 	slug: 'boxfusion',
 	organization: profile.employer,
 	role: profile.role,
-	dates: careerHighlights[0].dates,
+	dates: careerHighlights.find(({ id }) => id === 'graduate').dates,
 	title: 'Making enterprise software easier to use and support',
 	summary:
 		'I help turn business requirements into usable software. My work spans discovery, frontend and backend changes, testing with users, and investigating issues after release.',

@@ -84,13 +84,11 @@ import { projectCatalog } from '../src/lib/server/recent-projects.js';
 test('public portfolio explains the graduate role without exposing implementation details', () => {
 	assert.equal(profile.headline, 'Graduate Software Engineer at Boxfusion');
 	assert.equal(careerHighlights.find((item) => item.id === 'graduate').title, profile.role);
-	const contributions = careerHighlights.find((item) => item.id === 'shesha-contributions');
-	assert.match(contributions.description, /usability improvements/);
-	assert.equal(contributions.links, undefined);
-	assert.match(
-		careerHighlights.find((item) => item.id === 'graduate').description,
-		/stakeholder feedback/
-	);
+	assert.equal(careerHighlights[0].id, 'loopy');
+	assert.equal(careerHighlights.at(-1).id, 'graduate');
+	assert.match(careerHighlights[0].links[0].url, /Loopy-Web-Projects/);
+	assert.match(careerHighlights.find((item) => item.id === 'music-player').links[1].url, /youtube/);
+	assert.match(careerHighlights.at(-1).description, /C#, ABP/);
 	const compoundHabits = projectCatalog.find(({ slug }) => slug === 'compoundhabits');
 	assert.match(compoundHabits.solution, /review before saving/);
 });
@@ -320,13 +318,11 @@ test('content actions separate private saves from publication and use optimistic
 });
 
 test('legacy seeded work details cannot leak through a stored public snapshot', () => {
-	const [entry] = publicPortfolioSnapshots('experience', [
+	const entries = publicPortfolioSnapshots('experience', [
 		{
 			id: 'shesha-contributions',
 			published: { title: 'Old contribution', description: 'Old form designer copy', sortOrder: 42 }
 		}
 	]);
-	assert.equal(entry.title, 'Improving developer workflows');
-	assert.equal(entry.sortOrder, 42);
-	assert.deepEqual(entry.links, []);
+	assert.deepEqual(entries, []);
 });
