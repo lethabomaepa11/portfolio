@@ -2,7 +2,7 @@
 	import { BriefcaseBusiness, Medal, Users } from 'lucide-svelte';
 	import { fade } from 'svelte/transition';
 
-	let { pageData } = $props();
+	let { pageData, home = false } = $props();
 	const highlights = $derived(pageData?.careerHighlights ?? []);
 	const iconFor = (category) =>
 		category === 'Employment'
@@ -19,10 +19,14 @@
 >
 	<div class="panel">
 		<p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Experience</p>
-		<h2 class="mt-2 text-2xl font-bold md:text-3xl">Experience and education</h2>
+		<h2 class="mt-2 text-2xl font-bold md:text-3xl">
+			{home ? 'My story so far' : 'Experience and education'}
+		</h2>
 
 		<p class="mt-3 max-w-2xl text-sm text-muted-foreground">
-			My graduate programme, campus leadership and education.
+			{home
+				? 'From building for my campus community to improving enterprise software as a graduate engineer.'
+				: 'My graduate programme, campus leadership and education.'}
 		</p>
 
 		<ol class="career-timeline mt-7">

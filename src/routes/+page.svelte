@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Seo from '$lib/custom_components/SEO.svelte';
 	import Contact from '$lib/pages/Contact.svelte';
+	import Experience from '$lib/pages/Experience.svelte';
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
 	import { defaultDesign, sectionRegistry } from '$lib/portfolio-builder.js';
@@ -110,21 +111,7 @@
 		</section>
 	{/snippet}
 	{#snippet experienceSection()}
-		<section id="experience" class="split">
-			<div>
-				<h2>Experience</h2>
-				<a href="/experience">Full timeline →</a>
-			</div>
-			<div>
-				{#each (pageData.careerHighlights ?? []).slice(0, 2) as item (item.id)}
-					<article>
-						<p class="muted">{item.dates}</p>
-						<h3>{item.title}, {item.organization}</h3>
-						<p>{item.proof || item.description}</p>
-					</article>
-				{/each}
-			</div>
-		</section>
+		<Experience {pageData} home />
 	{/snippet}
 	{#snippet aboutSection()}
 		<section id="about" class="split">
