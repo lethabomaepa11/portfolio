@@ -78,6 +78,17 @@ export const careerHighlights = [
 			'As Tech & Innovation Lead, I built a portal to bring chapter events and member activities together. I also started Dev Unity to help IT students across year levels learn from each other.'
 	},
 	{
+		id: 'hackathons',
+		category: 'Hackathons',
+		title: 'Building under a deadline, then coming back as a mentor',
+		organization: 'G20 Tourism Hackathon and Geekulcha',
+		dates: '2025–2026',
+		description:
+			'In 2025, I worked on Kasikhaya, a tourism project for the G20 Tourism Hackathon, and built AgroConnectSA with a team at the Geekulcha Annual Hackathon. Working under a deadline taught me to agree on the problem, cut scope and give the team something it could demonstrate.',
+		proof:
+			'I returned to a Geekulcha hackathon as a mentor in 2026. Helping other teams work through their ideas showed me how much I enjoy solving problems with people, not just writing code.'
+	},
+	{
 		id: 'backend',
 		category: 'Backend engineering',
 		title: 'I took what I learned about APIs into C# and Java',

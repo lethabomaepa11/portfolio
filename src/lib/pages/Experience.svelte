@@ -7,10 +7,18 @@
 	let motion = $state(false);
 	let active = $state(0);
 	let progress = $state(0);
+	let nearStory = $state(false);
 	let seen = $state(new Set());
 	const highlights = $derived(pageData?.careerHighlights ?? []);
 	const count = $derived(highlights.length);
 	const stage = $derived(count > 1 ? active / (count - 1) : 1);
+	const scenes = [
+		{ file: 'laying.svg', label: 'First lines of code' },
+		{ file: 'reading.svg', label: 'Finding my footing' },
+		{ file: 'sleek.svg', label: 'Building with others' },
+		{ file: 'sprinting.svg', label: 'Graduate engineer' }
+	];
+	const scene = $derived(stage < 0.12 ? 0 : stage < 0.49 ? 1 : stage < 0.92 ? 2 : 3);
 
 	const chapterNumber = (index) => String(index + 1).padStart(2, '0');
 	const iconFor = (category) =>
@@ -32,6 +40,8 @@
 		const measure = () => {
 			tick = 0;
 			const point = window.innerHeight * 0.52;
+			const area = list.getBoundingClientRect();
+			nearStory = area.top < window.innerHeight && area.bottom > 0;
 			const tops = entries.map((entry) => entry.getBoundingClientRect().top);
 			const reached = tops.findLastIndex((top) => top <= point);
 			active = Math.max(0, reached);
@@ -49,6 +59,7 @@
 			motion = !media.matches;
 			observer?.disconnect();
 			if (!motion) {
+				nearStory = false;
 				cancelAnimationFrame(tick);
 				tick = 0;
 				return;
@@ -94,29 +105,49 @@
 
 	{#if count}
 		<div class="journey-body">
-			<div class="motif" aria-hidden="true" style:--stage={stage}>
-				<svg viewBox="0 0 216 216" fill="none" aria-hidden="true">
-					<circle class="orbit orbit-outer" cx="108" cy="107" r="88" />
-					<circle class="orbit" cx="108" cy="107" r="66" />
-					<circle class="orbit orbit-inner" cx="108" cy="107" r="43" />
-					<path class="cross" d="M108 12v190M12 107h192" />
-					<path class="track" d="M25 155c29 2 52-9 72-26 25-22 46-44 83-47" />
-					<circle class="seed" cx="25" cy="155" r="3" />
-					<circle class="spark" cx="181" cy="82" r="4" />
-					<path class="stars" d="M167 41v14m-7-7h14M48 79v10m-5-5h10m118 56v12m-6-6h12" />
-					<ellipse class="ground" cx="109" cy="167" rx="43" ry="10" />
-					<g class="person">
-						<circle class="head" cx="108" cy="62" r="11" />
-						<path class="body" d="M108 84v37m0-29-23 18m23-18 23 14m-23 15-13 35m13-35 14 35" />
-						<path class="detail" d="M94 157h-10m38 0h10" />
-					</g>
-				</svg>
-				<div class="chapter-count">
-					<span>CHAPTER</span>
-					<strong>{chapterNumber(active)}</strong>
-					<span class="chapter-total">/ {String(count).padStart(2, '0')}</span>
+			<figure class="motif" style:--stage={stage}>
+				<div class="illustrated-stage" aria-hidden="true" data-journey-scene={scene}>
+					<div class="stage-orbit"></div>
+					<div class="stage-ground"></div>
+					<div class="stage-art">
+						{#each scenes as frame, i (frame.file)}
+							<img
+								class="stage-frame"
+								class:visible={i === scene && !(i === 3 && motion && nearStory)}
+								src={'/journey/' + frame.file}
+								alt=""
+								width="280"
+								height="240"
+								loading="lazy"
+								decoding="async"
+							/>
+						{/each}
+						{#if scene === 3 && motion && nearStory}
+							<img
+								class="stage-frame sprint-frame visible"
+								src="/journey/sprinting.gif"
+								alt=""
+								width="280"
+								height="240"
+								decoding="async"
+							/>
+						{/if}
+					</div>
 				</div>
-			</div>
+				<figcaption class="stage-meta">
+					<div class="chapter-count" aria-hidden="true">
+						<span>CHAPTER</span>
+						<strong>{chapterNumber(active)}</strong>
+						<span class="chapter-total">/ {String(count).padStart(2, '0')}</span>
+					</div>
+					<div class="stage-label" aria-hidden="true">{scenes[scene].label}</div>
+					<small class="stage-credit">
+						<a href="https://www.opendoodles.com/about"
+							>Art and sprint animation by Pablo Stanley · Open Doodles</a
+						>
+					</small>
+				</figcaption>
+			</figure>
 
 			<ol class="journey-list" bind:this={list}>
 				{#each highlights as experience, index (experience.id)}
@@ -223,69 +254,81 @@
 		max-width: 14rem;
 		color: var(--accent);
 	}
-	.motif svg {
-		display: block;
+	.illustrated-stage {
+		aspect-ratio: 1.05;
+		display: grid;
+		place-items: center;
+		isolation: isolate;
+		position: relative;
+		border-radius: 50%;
+		overflow: hidden;
+		background: radial-gradient(circle at 50% 42%, #ffffff, #efeff4);
+	}
+	.stage-orbit {
+		position: absolute;
+		inset: 10%;
+		border-radius: 50%;
+		border: 1px dashed color-mix(in srgb, #566175 33%, transparent);
+		background: radial-gradient(
+			ellipse at 50% 56%,
+			color-mix(in srgb, var(--accent) 12%, transparent),
+			transparent 68%
+		);
+	}
+	.stage-ground {
+		position: absolute;
+		bottom: 15%;
+		left: 21%;
+		right: 21%;
+		height: 1px;
+		background: color-mix(in srgb, #40526a 28%, transparent);
+	}
+	.stage-art {
+		position: absolute;
+		inset: 8% 5% 15%;
+		transform-origin: 50% 90%;
+	}
+	.stage-frame {
+		position: absolute;
+		inset: 0;
 		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		object-position: center bottom;
+		opacity: 0;
+		transform: translateX(-0.32rem) translateY(0.35rem);
 	}
-	.orbit {
-		stroke: var(--line);
-		stroke-width: 0.9;
+	.sprint-frame {
+		mix-blend-mode: multiply;
 	}
-	.orbit-outer {
-		stroke-dasharray: 2 6;
+	.stage-frame.visible {
+		opacity: 1;
+		transform: translate(0, 0);
 	}
-	.orbit-inner {
-		opacity: 0.65;
+	.stage-meta {
+		display: grid;
+		justify-items: center;
+		gap: 0.36rem;
 	}
-	.cross {
-		stroke: var(--line);
-		stroke-width: 0.75;
-		stroke-dasharray: 2 5;
+	.stage-label {
+		color: var(--muted);
+		font-size: 0.7rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-align: center;
 	}
-	.track {
-		stroke: currentColor;
-		opacity: 0.38;
-		stroke-width: 1.2;
-		stroke-dasharray: 4 5;
+	.stage-credit {
+		color: var(--muted);
+		font-size: 0.63rem;
+		text-align: center;
+		line-height: 1.3;
 	}
-	.seed {
-		fill: currentColor;
-		opacity: 0.55;
+	.stage-credit a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.16em;
 	}
-	.spark {
-		fill: currentColor;
-		opacity: 0.8;
-	}
-	.stars {
-		stroke: currentColor;
-		opacity: 0.5;
-		stroke-width: 1.3;
-		stroke-linecap: round;
-	}
-	.ground {
-		fill: currentColor;
-		opacity: 0.11;
-	}
-	.head {
-		fill: var(--surface);
-		stroke: currentColor;
-		stroke-width: 4;
-	}
-	.body {
-		stroke: currentColor;
-		stroke-width: 7;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-	.detail {
-		stroke: currentColor;
-		stroke-width: 4;
-		stroke-linecap: round;
-	}
-	.person {
-		transform-origin: 50% 76%;
-		transform: scale(0.95);
-	}
+
 	.chapter-count {
 		display: none;
 		align-items: baseline;
@@ -427,11 +470,20 @@
 		.motion .chapter-count {
 			display: flex;
 		}
-		.motion .person {
-			transform: translateY(calc((1 - var(--stage)) * 0.95rem))
-				scale(calc(0.72 + var(--stage) * 0.37));
-			transition: transform 0.55s cubic-bezier(0.2, 0.75, 0.25, 1);
+		.motion .stage-art {
+			transform: translateY(calc((1 - var(--stage)) * 0.35rem))
+				scale(calc(0.78 + var(--stage) * 0.3));
+			transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1);
 		}
+		.motion .stage-frame {
+			transition:
+				opacity 0.42s ease,
+				transform 0.54s cubic-bezier(0.2, 0.75, 0.25, 1);
+		}
+		.motion .sprint-frame {
+			animation: enter-stage 0.48s ease-out both;
+		}
+
 		.motion .rail-segment > span {
 			opacity: 1;
 			transform: scaleY(var(--rail-step));
@@ -474,18 +526,42 @@
 			gap: 1.5rem;
 		}
 		.motif {
-			position: static;
+			position: sticky;
+			top: 3.8rem;
+			z-index: 2;
 			display: flex;
 			align-items: center;
-			gap: 0.38rem;
+			gap: 0.7rem;
 			max-width: none;
-			margin: -0.35rem 0 -0.3rem -0.35rem;
+			min-height: 5.5rem;
+			margin: 0;
+			background: hsl(var(--background));
+			border-bottom: 1px solid var(--line);
 		}
-		.motif svg {
-			width: 5rem;
+		.illustrated-stage {
+			width: 5.8rem;
+			flex: none;
 		}
+		.stage-meta {
+			justify-items: start;
+		}
+		.stage-label,
+		.stage-credit {
+			text-align: left;
+		}
+
 		.journey-list {
 			--marker-size: 2rem;
+		}
+	}
+	@keyframes enter-stage {
+		from {
+			opacity: 0;
+			translate: -0.45rem 0.15rem;
+		}
+		to {
+			opacity: 1;
+			translate: 0 0;
 		}
 	}
 </style>
