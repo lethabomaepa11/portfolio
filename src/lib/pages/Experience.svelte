@@ -6,6 +6,7 @@
 	let { pageData, home = false } = $props();
 	let list = $state(null);
 	let motion = $state(false);
+	let hasLiveFrame = $state(false);
 	let active = $state(0);
 	let progress = $state(0);
 	let seen = $state(new Set());
@@ -165,21 +166,28 @@
 		<div class="journey-body">
 			<figure class="motif">
 				<div class="illustrated-stage" data-journey-scene={scenes[visibleScene].key}>
-					<LiveJourney frame={scenes[visibleScene]} {progress} enabled={motion} />
-					<div class="stage-art" aria-hidden="true">
-						{#each scenes as frame, i (frame.file)}
-							<img
-								class="stage-frame"
-								class:visible={i === visibleScene}
-								src={'/journey/rendered/' + frame.file}
-								alt=""
-								width="560"
-								height="490"
-								loading="lazy"
-								decoding="async"
-							/>
-						{/each}
-					</div>
+					<LiveJourney
+						frame={scenes[visibleScene]}
+						{progress}
+						enabled={motion}
+						bind:hasFrame={hasLiveFrame}
+					/>
+					{#if !hasLiveFrame}
+						<div class="stage-art" aria-hidden="true">
+							{#each scenes as frame, i (frame.file)}
+								<img
+									class="stage-frame"
+									class:visible={i === visibleScene}
+									src={'/journey/rendered/' + frame.file}
+									alt=""
+									width="560"
+									height="490"
+									loading="lazy"
+									decoding="async"
+								/>
+							{/each}
+						</div>
+					{/if}
 				</div>
 				<figcaption class="stage-meta">
 					<div class="chapter-count" aria-hidden="true">
@@ -296,20 +304,20 @@
 	.motif {
 		position: sticky;
 		top: 7rem;
-		max-width: 19rem;
+		max-width: 21rem;
 		color: var(--accent);
 	}
 	.illustrated-stage {
 		aspect-ratio: 8 / 7;
 		position: relative;
 		isolation: isolate;
-		border-radius: 0.9rem;
 		overflow: hidden;
-		background: #1b2b45;
+		background: transparent;
 	}
 	.stage-art {
 		position: absolute;
-		inset: 0;
+		inset: 1%;
+		mask-image: radial-gradient(ellipse 51% 49% at 50% 54%, black 37%, transparent 99%);
 	}
 	.stage-frame {
 		position: absolute;
@@ -550,8 +558,7 @@
 			border-bottom: 1px solid var(--line);
 		}
 		.illustrated-stage {
-			width: 6.35rem;
-			border-radius: 0.45rem;
+			width: 6.65rem;
 			flex: none;
 		}
 		.stage-meta {

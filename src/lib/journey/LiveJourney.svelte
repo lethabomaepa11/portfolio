@@ -2,12 +2,13 @@
 	import { onMount } from 'svelte';
 	import { Pause, Play } from 'lucide-svelte';
 
-	let { frame, progress, enabled } = $props();
+	let { frame, progress, enabled, hasFrame = $bindable(false) } = $props();
 	let canvas = $state(null);
 	let mounted = $state(false);
 	let inView = $state(false);
 	let hidden = $state(false);
 	let paused = $state(false);
+	let pausedKey = $state('');
 	let drawn = $state(false);
 	let failed = $state(false);
 	let controller = $state.raw(null);
@@ -53,6 +54,15 @@
 	});
 
 	$effect(() => {
+		hasFrame = enabled && drawn && !failed && (!paused || pausedKey === frame.key);
+	});
+
+	function toggleMotion() {
+		if (!paused) pausedKey = frame.key;
+		paused = !paused;
+	}
+
+	$effect(() => {
 		controller?.change({
 			chapter: frame.key,
 			title: frame.label,
@@ -67,6 +77,7 @@
 <canvas
 	bind:this={canvas}
 	class:running={enabled && drawn && !failed && !paused}
+	class:has-frame={hasFrame}
 	aria-hidden="true"
 	onwebglcontextlost={stopOnContextLoss}
 ></canvas>
@@ -74,7 +85,7 @@
 	<button
 		aria-label={paused ? 'Play animation' : 'Pause animation'}
 		type="button"
-		onclick={() => (paused = !paused)}
+		onclick={toggleMotion}
 	>
 		{#if paused}<Play size={14} />{:else}<Pause size={14} />{/if}
 	</button>
@@ -90,7 +101,7 @@
 		opacity: 0;
 		pointer-events: none;
 	}
-	canvas.running {
+	canvas.has-frame {
 		opacity: 1;
 	}
 	button {
@@ -102,10 +113,10 @@
 		place-items: center;
 		width: 2rem;
 		height: 2rem;
-		border: 1px solid #a1b7ed54;
+		border: 1px solid hsl(var(--border));
 		border-radius: 50%;
-		background: #101b31dc;
-		color: #e1eeff;
+		background: color-mix(in srgb, hsl(var(--background)) 87%, transparent);
+		color: hsl(var(--foreground));
 	}
 	button:focus-visible {
 		outline: 2px solid #a9eefe;

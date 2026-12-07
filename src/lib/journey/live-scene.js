@@ -3,7 +3,6 @@ import {
 	BoxGeometry,
 	CanvasTexture,
 	CapsuleGeometry,
-	CircleGeometry,
 	Color,
 	CylinderGeometry,
 	DirectionalLight,
@@ -11,8 +10,10 @@ import {
 	HemisphereLight,
 	MathUtils,
 	Mesh,
+	MeshBasicMaterial,
 	MeshStandardMaterial,
 	OrthographicCamera,
+	PlaneGeometry,
 	PointLight,
 	Scene,
 	SphereGeometry,
@@ -39,13 +40,28 @@ const palette = {
 	graduate: '#75b7ff'
 };
 
+// Give each milestone one focal object and a different camera beat without replacing the page.
+const shots = {
+	phone: { x: -0.13, y: 1.12, arc: 0.22, zoom: 1.24 },
+	study: { x: 0.08, y: 1.14, arc: 0.32, zoom: 1.16 },
+	music: { x: 0.14, y: 1.28, arc: 0.28, zoom: 1.2 },
+	request: { x: 0.18, y: 1.2, arc: 0.43, zoom: 1.14 },
+	team: { x: 0.06, y: 1.19, arc: 0.31, zoom: 1.15 },
+	build: { x: -0.11, y: 1.17, arc: 0.24, zoom: 1.08 },
+	mentor: { x: -0.14, y: 1.2, arc: 0.13, zoom: 1.13 },
+	server: { x: 0.22, y: 1.17, arc: 0.43, zoom: 1.14 },
+	graduate: { x: -0.06, y: 1.27, arc: 0.19, zoom: 1.2 },
+	ship: { x: 0.09, y: 1.22, arc: 0.35, zoom: 1.17 }
+};
+
 export function mountJourney(canvas, seed, onReady) {
 	const renderer = new WebGLRenderer({
 		canvas,
 		antialias: true,
-		alpha: false,
+		alpha: true,
 		powerPreference: 'low-power'
 	});
+	renderer.setClearColor(0x000000, 0);
 	renderer.outputColorSpace = SRGBColorSpace;
 	renderer.toneMapping = ACESFilmicToneMapping;
 	renderer.toneMappingExposure = 1.42;
@@ -56,7 +72,6 @@ export function mountJourney(canvas, seed, onReady) {
 	const { persona, detail } = motion;
 	const stage = new Group();
 	scene.add(stage);
-	scene.background = new Color(0x15223d);
 	scene.add(new AmbientLight(0x93acfe, 0.85), new HemisphereLight(0xaac4ff, 0x39293e, 2.2));
 	const keyLight = new DirectionalLight(0xffe9d2, 3.4);
 	keyLight.position.set(-2, 4, 5);
@@ -78,8 +93,9 @@ export function mountJourney(canvas, seed, onReady) {
 	const cylinder = new CylinderGeometry(1, 1, 1, 52);
 	const capsule = new CapsuleGeometry(0.5, 0.58, 5, 12);
 	const torus = new TorusGeometry(1, 0.025, 10, 64);
-	const circle = new CircleGeometry(1, 48);
-	[box, sphere, cylinder, capsule, torus, circle].forEach((geo) => allGeometry.add(geo));
+	const ground = new PlaneGeometry(2, 2);
+	const orbitArc = new TorusGeometry(1, 0.01, 7, 42, Math.PI * 0.6);
+	[box, sphere, cylinder, capsule, torus, ground, orbitArc].forEach((geo) => allGeometry.add(geo));
 	function put(parent, geometry, mat, x, y, z, a = 1, b = a, c = a) {
 		const mesh = new Mesh(geometry, mat);
 		mesh.position.set(x, y, z);
@@ -101,32 +117,63 @@ export function mountJourney(canvas, seed, onReady) {
 		transparent: true,
 		opacity: 0.64
 	});
-	const shadow = surface(0x0e1728, { transparent: true, opacity: 0.47, depthWrite: false });
-	put(stage, cylinder, dark, 0, 0.07, 0, 2.16, 0.22, 2.16);
-	put(stage, cylinder, slate, 0, 0.213, 0, 2.06, 0.09, 2.06);
-	const edge = put(stage, torus, accent, 0, 0.16, 0, 2.14);
-	edge.rotation.x = -Math.PI / 2;
+	const contactMap = document.createElement('canvas');
+	contactMap.width = contactMap.height = 96;
+	const contactPaint = contactMap.getContext('2d');
+	if (contactPaint) {
+		const feather = contactPaint.createRadialGradient(48, 48, 1, 48, 48, 48);
+		feather.addColorStop(0, 'rgba(14, 25, 49, 0.52)');
+		feather.addColorStop(0.35, 'rgba(14, 25, 49, 0.24)');
+		feather.addColorStop(1, 'rgba(14, 25, 49, 0)');
+		contactPaint.fillStyle = feather;
+		contactPaint.fillRect(0, 0, 96, 96);
+	}
+	const contactTexture = new CanvasTexture(contactMap);
+	contactTexture.colorSpace = SRGBColorSpace;
+	textures.add(contactTexture);
+	const shadow = new MeshBasicMaterial({
+		map: contactTexture,
+		transparent: true,
+		depthWrite: false,
+		toneMapped: false
+	});
+	materials.add(shadow);
+	const contactLeft = put(stage, ground, shadow, -0.6, 0.269, 0.16, 0.53, 0.4, 1);
+	contactLeft.rotation.x = -Math.PI / 2;
+	const contactRight = put(stage, ground, shadow, 0.78, 0.268, -0.04, 0.65, 0.42, 1);
+	contactRight.rotation.x = -Math.PI / 2;
+
+	const trail = new MeshBasicMaterial({
+		color: persona.accent,
+		opacity: 0.42,
+		transparent: true,
+		depthWrite: false,
+		toneMapped: false
+	});
+	materials.add(trail);
 	const circuit = new Group();
+	circuit.position.y = 0.29;
 	stage.add(circuit);
-	for (let i = 0; i < 14; i++) {
-		const a = (i / 14) * Math.PI * 2;
+	for (const [span, radius, heading] of [
+		[0, 1.5, 0.48],
+		[1, 1.71, 3.78]
+	]) {
+		const rail = put(circuit, orbitArc, trail, 0, span * 0.01, 0, radius);
+		rail.rotation.set(-Math.PI / 2, 0, heading);
+	}
+	for (let i = 0; i < 8; i++) {
+		const a = (i / 8) * Math.PI * 2;
 		put(
 			circuit,
 			box,
-			accent,
-			1.91 * Math.sin(a),
-			0.263,
-			1.91 * Math.cos(a),
-			0.013,
+			trail,
+			1.76 * Math.sin(a),
+			0,
+			1.76 * Math.cos(a),
+			0.014,
 			0.01,
-			0.14
+			0.069
 		).rotation.y = a;
-	}
-	for (const [x, z, scale] of [
-		[-0.65, 0.28, 0.54],
-		[0.82, -0.15, 0.72]
-	]) {
-		put(stage, circle, shadow, x, 0.264, z, scale, scale * 0.61, 1).rotation.x = -Math.PI / 2;
 	}
 
 	function figure(theme, primary = false) {
@@ -305,8 +352,8 @@ export function mountJourney(canvas, seed, onReady) {
 	put(diploma, cylinder, accent, 0, 0, 0, 0.117, 0.093, 0.117).rotation.z = Math.PI / 2;
 
 	const sparks = [];
-	for (let i = 0; i < 22; i++) {
-		const size = 0.013 + detail() * 0.017;
+	for (let i = 0; i < 13; i++) {
+		const size = 0.01 + detail() * 0.013;
 		sparks.push({
 			mesh: put(stage, sphere, energy, 0, 0, 0, size),
 			angle: detail() * Math.PI * 2,
@@ -345,6 +392,7 @@ export function mountJourney(canvas, seed, onReady) {
 		energy.color.copy(accent.color);
 		energy.emissive.copy(energy.color);
 		rim.color.copy(accent.color);
+		trail.color.copy(accent.color).lerp(new Color(0x5b75ad), 0.48);
 	}
 
 	function drawScreen(t) {
@@ -431,7 +479,15 @@ export function mountJourney(canvas, seed, onReady) {
 		}
 		handheld.rotation.set(-0.2 + bob * 0.09, 0.12, -0.24 + bob * 0.078);
 		phone.rotation.y = -0.15 + Math.sin(t * 1.85) * 0.16;
-		phone.position.y = 1.09 + Math.sin(t * 2.2) * 0.087;
+		phone.position.y = 1.13 + Math.sin(t * 2.2) * 0.087 + entering * 0.27;
+		phone.position.x = 0.64 + entering * 0.51;
+		phone.scale.setScalar(1 - entering * 0.2);
+		desktop.position.x = 0.8 + entering * 0.33;
+		desktop.position.y = 0.265 - entering * 0.18;
+		desktop.scale.setScalar(1 - entering * 0.13);
+		contactLeft.position.x = hero.f.position.x;
+		contactRight.position.x = isPhone ? phone.position.x : desktop.position.x;
+		contactRight.visible = !diplomaBeat;
 		partner.f.rotation.y = 0.64 + Math.sin(t * 1.73 + 1.1) * 0.26;
 		partner.head.rotation.x = Math.sin(t * 4.8) * 0.09;
 		partner.arms[1].shoulder.rotation.x = -0.55 - Math.sin(t * 3.1 + 1.2) * 0.4;
@@ -460,27 +516,39 @@ export function mountJourney(canvas, seed, onReady) {
 			);
 		}
 		energy.opacity = 0.43 + persona.energy * (0.12 + power * 0.2);
-		circuit.rotation.y = t * 0.16 * motion.direction;
+		circuit.rotation.y = t * 0.1 * motion.direction + entering * motion.direction * 0.72;
+		trail.opacity = 0.25 + entering * 0.28 + power * 0.1;
 	}
 
-	const lookAt = new Vector3(0, 1.05, 0);
+	const lookAt = new Vector3(shots.phone.x, shots.phone.y, 0);
+	let shotArc = shots.phone.arc;
+	let shotZoom = shots.phone.zoom;
 	function render(at) {
 		frameId = 0;
 		if (!enabled || destroyed) return;
-		if (stamp) timeline += Math.min((at - stamp) / 1000, 0.06);
+		const dt = stamp ? Math.min((at - stamp) / 1000, 0.06) : 1 / 60;
+		if (stamp) timeline += dt;
 		stamp = at;
 		const t = (timeline - chapterStart) * motion.pace * persona.speed + motion.phase;
-		const entering = 1 - MathUtils.smoothstep(timeline - chapterStart, 0, 0.82);
-		readProgress += (targetProgress - readProgress) * 0.08;
+		const entering = 1 - MathUtils.smoothstep(timeline - chapterStart, 0, 0.72);
+		const beat = shots[action] ?? shots.study;
+		const travel = 1 - Math.exp(-dt * 5.2);
+		readProgress = MathUtils.lerp(readProgress, targetProgress, travel);
+		lookAt.x = MathUtils.lerp(lookAt.x, beat.x, travel);
+		lookAt.y = MathUtils.lerp(lookAt.y, beat.y, travel);
+		shotZoom = MathUtils.lerp(shotZoom, beat.zoom, travel);
+		shotArc = MathUtils.lerp(shotArc, beat.arc, travel);
 		const arc =
-			0.36 +
-			(readProgress - 0.5) * 0.52 +
-			Math.sin(timeline * 0.57 + motion.phase) * motion.orbit * motion.direction;
+			shotArc +
+			(readProgress - 0.5) * 0.2 +
+			Math.sin(timeline * 0.54 + motion.phase) * motion.orbit * motion.direction * 0.36;
 		camera.position.set(
-			Math.sin(arc) * 8.0,
-			4.15 + Math.sin(timeline * 0.46) * 0.22,
+			lookAt.x + Math.sin(arc) * 8.0,
+			3.58 + Math.sin(timeline * 0.38) * 0.12,
 			Math.cos(arc) * 8.0
 		);
+		camera.zoom = shotZoom;
+		camera.updateProjectionMatrix();
 		camera.lookAt(lookAt);
 		drawScreen(t);
 		pose(t, entering);
