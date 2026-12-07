@@ -1,5 +1,19 @@
-Open Doodles by Pablo Stanley
+Journey illustrations
+
+Phone artwork: Open Doodles by Pablo Stanley (laying.svg)
 https://www.opendoodles.com/about
 Creative Commons CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
-Artist originals: laying.svg, reading.svg, sleek.svg, sprinting.svg, sprinting.gif
-Original artwork is unchanged; the portfolio adapts its presentation through chapter timing, scaling, and transitions.
+
+Other illustrations: unDraw by Katerina Limpitsouni
+https://undraw.co/license
+team.svg: https://cdn.undraw.co/illustration/group-project_kow1.svg
+degree.svg: https://cdn.undraw.co/illustrations/graduation_u7uc.svg
+learn.svg: https://cdn.undraw.co/illustration/learning_qt7d.svg
+music.svg: https://cdn.undraw.co/illustrations/media-player_kxtm.svg
+backend.svg: https://cdn.undraw.co/illustration/programmer_raqr.svg
+web.svg: https://cdn.undraw.co/illustration/web-development_f0tp.svg
+engineer.svg: https://cdn.undraw.co/illustration/software-engineer_ljie.svg
+mentor.svg: https://cdn.undraw.co/illustration/sharing-knowledge_2jx3.svg
+hack.svg: https://cdn.undraw.co/illustration/pair-programming_9jyg.svg
+
+The portfolio adapts the presentation with scroll-driven transitions.
