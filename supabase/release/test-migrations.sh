@@ -18,6 +18,17 @@ for name in portfolio_release_fresh portfolio_release_legacy; do
     done
     read_sql --file=supabase/release/test-legacy.sql
     read_sql --file=supabase/release/preflight.sql
+    read_sql --command='alter table public.skills rename column skill to name'
+    read_sql --command='alter table public.info alter column id type smallint'
+    read_sql --file=supabase/release/preflight.sql
+    read_sql --command='alter table public.info alter column id type text'
+    if read_sql --file=supabase/release/preflight.sql 2>/dev/null; then
+      echo 'Preflight accepted an incompatible text profile id' >&2
+      exit 1
+    fi
+    read_sql --command='alter table public.info alter column id type bigint using id::bigint,
+      alter column headline type varchar(255)'
+    read_sql --file=supabase/release/preflight.sql
     read_sql --file=supabase/migrations/0000_core_portfolio.sql
     for file in supabase/migrations/*.sql; do
       case "${file##*/}" in 000[0-4]_*) continue;; esac
