@@ -1,13 +1,14 @@
 <script>
 	import Seo from '$lib/custom_components/SEO.svelte';
-	import Contact from '$lib/pages/Contact.svelte';
+	import About from '$lib/pages/About.svelte';
+ import Contact from '$lib/pages/Contact.svelte';
 	import Experience from '$lib/pages/Experience.svelte';
 	import Services from '$lib/pages/Services.svelte';
 	import Skills from '$lib/pages/Skills.svelte';
 
 	let { data } = $props();
 
-	const pages = [
+	const pages = [ {key:'about',title:'About',description:'Education, student leadership and my transition to enterprise software development.',component:About},
 		{ key: 'skills', title: 'Skills', description: 'View technical capabilities', component: Skills },
 		{
 			key: 'experience',
@@ -21,7 +22,7 @@
 			description: 'Get in touch',
 			component: Contact
 		},
-		{ key: 'services', title: 'Services', description: 'See available services', component: Services }
+		{ key: 'services', title:'How I work',description:'How I contribute to software development teams', component: Services }
 	];
 
 	const currentPage = $derived(pages.find((entry) => entry.key === data.page));

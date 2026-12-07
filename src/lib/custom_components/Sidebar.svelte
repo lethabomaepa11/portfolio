@@ -32,16 +32,5 @@
 		</div>
 	</div>
 
-	{#if !isMobile}
-		<div class="rounded-2xl border bg-card/75 p-4 shadow-sm">
-			<p class="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-				Currently Focused On
-			</p>
-			<ul class="mt-3 space-y-2 text-sm text-muted-foreground">
-				<li>Building production-ready full-stack products</li>
-				<li>Clean UI systems with strong performance</li>
-				<li>SvelteKit, Supabase, and modern web delivery</li>
-			</ul>
-		</div>
-	{/if}
+
 </nav>

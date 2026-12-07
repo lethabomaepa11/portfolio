@@ -4,10 +4,17 @@ import { build, files, version } from '$service-worker';
 // Create a unique cache name for this deployment
 const CACHE = `cache-${version}`;
 
-const ASSETS = [
-	...build, // the app itself
-	...files  // everything in `static`
-];
+const ESSENTIAL_STATIC_ASSETS = new Set([
+	'/favicon.png',
+	'/manifest.json',
+	'/logo/mark.svg',
+	'/logo/logo.svg',
+	'/logo/logo-light.svg'
+]);
+
+// Cache the application shell and a small set of identity assets. The static directory
+// also contains large platform icon sets and project media that should remain on demand.
+const ASSETS = [...build, ...files.filter((path) => ESSENTIAL_STATIC_ASSETS.has(path))];
 
 self.addEventListener('install', (event) => {
 	// Create a new cache and add all files to it
@@ -34,6 +41,12 @@ self.addEventListener('fetch', (event) => {
 	// ignore POST requests etc
 	if (event.request.method !== 'GET') return;
 
+	const requestUrl = new URL(event.request.url);
+	if (
+		requestUrl.origin !== self.location.origin ||
+		/^\/(api|editor)(\/|$)/.test(requestUrl.pathname)
+	)
+		return;
 	async function respond() {
 		const url = new URL(event.request.url);
 		const cache = await caches.open(CACHE);
@@ -58,7 +71,10 @@ self.addEventListener('fetch', (event) => {
 				throw new Error('invalid response from fetch');
 			}
 
-			if (response.status === 200) {
+			if (
+				response.status === 200 &&
+				!/private|no-store/i.test(response.headers.get('cache-control') || '')
+			) {
 				cache.put(event.request, response.clone());
 			}
 

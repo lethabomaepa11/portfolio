@@ -1,12 +1,16 @@
 <script>
+	import { sanitizeRichText } from '$lib/sanitize.js';
 	let { content } = $props();
+	const safeContent = $derived(sanitizeRichText(content));
 </script>
 
 <article class="prose prose-lg w-full rounded-lg">
-	{@html content}
+	<!-- Content is allow-list sanitized before rendering. -->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html safeContent}
 </article>
 
-<style>
+<style lang="postcss">
 	article {
 		border-radius: 0.5rem;
 		padding: 1rem;
@@ -34,9 +38,5 @@
 
 	article :global(ol) {
 		@apply list-inside list-decimal;
-	}
-
-	article :global(ul li::marker),
-	article :global(ol li::marker) {
 	}
 </style>

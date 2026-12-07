@@ -59,7 +59,7 @@
 	<trix-editor onkeyup={handleEditorValueChange} toolbar="{id}Toolbar" input={id}></trix-editor>
 </main>
 
-<style>
+<style lang="postcss">
 	trix-editor {
 		min-height: 200px;
 		border: 1px solid #ddd;

@@ -224,10 +224,27 @@
 
 	$effect(() => {
 		if (data?.data) {
-			projects = data.data.projects ?? [];
-			skills = data.data.skills ?? [];
-			aboutInfo = { ...data.data.info, resume: '' };
-			contactInfo = data.data.info ?? {};
+			skills = [];
+			projects = [];
+			contactInfo = {};
+			aboutInfo = { resume: '' };
+			if (auth.isAuthenticated) {
+				const controller = new AbortController();
+				fetch('/api/editor/projects', { signal: controller.signal })
+					.then((response) => (response.ok ? response.json() : null))
+					.then((rows) => {
+						if (rows && !controller.signal.aborted) {
+							projects = rows.projects;
+							skills = rows.skills;
+							contactInfo = { ...rows.info };
+							aboutInfo = { ...rows.info, resume: '' };
+						}
+					})
+					.catch(() => {
+						if (!controller.signal.aborted) showToast('Could not load private projects', 'error');
+					});
+				return () => controller.abort();
+			}
 		}
 	});
 
@@ -250,11 +267,18 @@
 {/if}
 
 <div class="editor-page-shell mx-auto max-w-6xl p-4 md:p-6">
+	<p class="mb-4 text-sm text-muted-foreground">
+		These are stored records. Public descriptions, CV, skills and project selection are reviewed
+		separately before publication.
+	</p>
 	<div>
-		<div class="fixed bottom-0 left-0 right-0 z-50 flex justify-between gap-1 border-t border-border bg-background p-2 md:static md:border-t-0 md:bg-transparent md:p-0">
+		<div
+			class="fixed bottom-0 left-0 right-0 z-50 flex justify-between gap-1 border-t border-border bg-background p-2 md:static md:border-t-0 md:bg-transparent md:p-0"
+		>
 			<button
 				type="button"
-				class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm {activeTab === 'home'
+				class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm {activeTab ===
+				'home'
 					? 'bg-primary/10 text-primary'
 					: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
 				onclick={() => (activeTab = 'home')}
@@ -263,7 +287,8 @@
 			</button>
 			<button
 				type="button"
-				class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm {activeTab === 'projects'
+				class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm {activeTab ===
+				'projects'
 					? 'bg-primary/10 text-primary'
 					: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
 				onclick={() => (activeTab = 'projects')}
@@ -272,7 +297,8 @@
 			</button>
 			<button
 				type="button"
-				class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm {activeTab === 'blog'
+				class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm {activeTab ===
+				'blog'
 					? 'bg-primary/10 text-primary'
 					: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
 				onclick={() => {
@@ -284,7 +310,8 @@
 			</button>
 			<button
 				type="button"
-				class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm {activeTab === 'contact'
+				class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm {activeTab ===
+				'contact'
 					? 'bg-primary/10 text-primary'
 					: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
 				onclick={() => (activeTab = 'contact')}
@@ -296,7 +323,10 @@
 		{#key activeTab}
 			<section class="mt-4 md:mt-6" in:fly={{ y: 24, duration: 340 }} out:fade={{ duration: 180 }}>
 				{#if activeTab === 'home' && !isLoading}
-					<form onsubmit={updateInfo} class="mb-20 space-y-5 rounded-xl border border-border bg-card p-6">
+					<form
+						onsubmit={updateInfo}
+						class="mb-20 space-y-5 rounded-xl border border-border bg-card p-6"
+					>
 						<h2 class="text-xl font-semibold">About / Home</h2>
 						<div>
 							<label for="about" class="mb-1.5 block text-sm font-medium">About</label>
@@ -305,8 +335,7 @@
 								class="w-full rounded-lg border border-border bg-background p-3 text-sm"
 								rows="5"
 								placeholder="Write your about section..."
-								bind:value={aboutInfo.about}
-							></textarea>
+								bind:value={aboutInfo.about}></textarea>
 						</div>
 						<div>
 							<label for="headline" class="mb-1.5 block text-sm font-medium">Headline</label>
@@ -318,7 +347,9 @@
 							/>
 						</div>
 						<div>
-							<label for="resume" class="mb-1.5 block text-sm font-medium">Upload New Resume PDF</label>
+							<label for="resume" class="mb-1.5 block text-sm font-medium"
+								>Upload New Resume PDF</label
+							>
 							<input
 								onchange={(e) => {
 									aboutInfo.resume = e.target.files[0];
@@ -329,7 +360,9 @@
 								accept=".pdf"
 							/>
 						</div>
-						<Button type="submit" class="w-full md:w-auto"><Save class="mr-2" size={16} /> Update Info</Button>
+						<Button type="submit" class="w-full md:w-auto"
+							><Save class="mr-2" size={16} /> Update Info</Button
+						>
 					</form>
 
 					<div class="mb-20 rounded-xl border border-border bg-card p-6">
@@ -339,7 +372,12 @@
 								bind:value={newSkill}
 								class="flex-1 rounded-lg border border-border bg-background p-2.5 text-sm"
 								placeholder="Add a new skill..."
-								onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill(); } }}
+								onkeydown={(e) => {
+									if (e.key === 'Enter') {
+										e.preventDefault();
+										addSkill();
+									}
+								}}
 							/>
 							<Button onclick={addSkill} disabled={!newSkill.trim()}>
 								<Plus class="mr-2" size={16} /> Add
@@ -350,7 +388,9 @@
 						{:else}
 							<div class="flex flex-wrap gap-2">
 								{#each skills as skill (skill.id)}
-									<div class="group flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm">
+									<div
+										class="group flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm"
+									>
 										{skill.skill ?? skill}
 										<button
 											type="button"
@@ -365,7 +405,6 @@
 							</div>
 						{/if}
 					</div>
-
 				{:else if activeTab === 'projects' && !isLoading}
 					<div class="mb-20">
 						<div class="mb-6 flex items-center justify-between">
@@ -382,7 +421,9 @@
 						{:else}
 							<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 								{#each projects as project (project.id)}
-									<div class="group rounded-xl border border-border bg-card transition-all hover:border-primary/30 hover:shadow-md">
+									<div
+										class="group rounded-xl border border-border bg-card transition-all hover:border-primary/30 hover:shadow-md"
+									>
 										<div class="relative">
 											{#if project.image}
 												<img
@@ -391,7 +432,9 @@
 													class="h-44 w-full rounded-t-xl object-cover"
 												/>
 											{/if}
-											<div class="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+											<div
+												class="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100"
+											>
 												<Button
 													size="sm"
 													variant="outline"
@@ -425,11 +468,16 @@
 										</div>
 										<div class="space-y-2 p-4">
 											<h3 class="font-semibold">{project.title}</h3>
-											<p class="line-clamp-2 text-sm text-muted-foreground">{project.description}</p>
+											<p class="line-clamp-2 text-sm text-muted-foreground">
+												{project.description}
+											</p>
 											{#if project.technologies?.length}
 												<div class="flex flex-wrap gap-1">
 													{#each project.technologies as tech}
-														<span class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tech}</span>
+														<span
+															class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+															>{tech}</span
+														>
 													{/each}
 												</div>
 											{/if}
@@ -439,9 +487,11 @@
 							</div>
 						{/if}
 					</div>
-
 				{:else if activeTab === 'contact' && !isLoading}
-					<form onsubmit={updateContactInfo} class="mb-20 space-y-5 rounded-xl border border-border bg-card p-6">
+					<form
+						onsubmit={updateContactInfo}
+						class="mb-20 space-y-5 rounded-xl border border-border bg-card p-6"
+					>
 						<h2 class="text-xl font-semibold">Contact Information</h2>
 						<div>
 							<label for="email" class="mb-1.5 block text-sm font-medium">Email</label>
@@ -484,9 +534,10 @@
 								placeholder="https://github.com/..."
 							/>
 						</div>
-						<Button type="submit" class="w-full md:w-auto"><Save class="mr-2" size={16} /> Save Contact Info</Button>
+						<Button type="submit" class="w-full md:w-auto"
+							><Save class="mr-2" size={16} /> Save Contact Info</Button
+						>
 					</form>
-
 				{:else if activeTab === 'blog'}
 					<div class="mb-20">
 						<div class="mb-6 flex items-center justify-between">
@@ -507,11 +558,17 @@
 						{:else}
 							<div class="space-y-3">
 								{#each blogPosts as post (post.id)}
-									<div class="flex items-center justify-between rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/30">
+									<div
+										class="flex items-center justify-between rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/30"
+									>
 										<div class="min-w-0 flex-1">
 											<div class="flex items-center gap-2">
 												<h3 class="font-semibold">{post.title}</h3>
-												<span class="rounded-full px-2 py-0.5 text-xs font-medium {post.published ? 'bg-green-500/10 text-green-600' : 'bg-yellow-500/10 text-yellow-600'}">
+												<span
+													class="rounded-full px-2 py-0.5 text-xs font-medium {post.published
+														? 'bg-green-500/10 text-green-600'
+														: 'bg-yellow-500/10 text-yellow-600'}"
+												>
 													{post.published ? 'Published' : 'Draft'}
 												</span>
 											</div>

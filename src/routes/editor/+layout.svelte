@@ -2,15 +2,12 @@
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import Button from '$lib/components/ui/button/button.svelte';
-	import { IsMobile } from '$lib/hooks/is-mobile.svelte';
 	import { auth } from '$lib/state.svelte';
 	import { ArrowLeftFromLine, LogOut } from 'lucide-svelte';
 	import { onDestroy, onMount } from 'svelte';
 
 	let { children } = $props();
 
-	let mobile = new IsMobile();
-	let isMobile = $state(mobile.current);
 	let password = $state('');
 	let isLoading = $state(false);
 	let error = $state('');
@@ -24,14 +21,8 @@
 		'Authentication failed. Check your key.'
 	];
 
-	let removeResizeListener = null;
 	let removeBeforeUnloadListener = null;
 	let introTimer = null;
-
-	const updateIsMobile = () => {
-		mobile = new IsMobile();
-		isMobile = mobile.current;
-	};
 
 	const handleLogin = async (event) => {
 		event?.preventDefault?.();
@@ -47,8 +38,8 @@
 			const res = await response.json();
 
 			if (res.success) {
+				password = '';
 				auth.isAuthenticated = true;
-				localStorage.setItem('a', res.key);
 			} else {
 				error = loginErrors[Math.floor(Math.random() * loginErrors.length)];
 			}
@@ -59,31 +50,31 @@
 		}
 	};
 
-	const handleLogout = () => {
+	const handleLogout = async () => {
+		await fetch('/api/auth', { method: 'DELETE' }).catch(() => {});
 		auth.isAuthenticated = false;
-		localStorage.removeItem('a');
 	};
 
 	const isEditorDetailPage = $derived($page.url.pathname !== '/editor');
 
 	onMount(async () => {
-		const handleResize = () => updateIsMobile();
+		localStorage.removeItem('a');
 		const handleBeforeUnload = () => {
 			isLeaving = true;
 			document.documentElement.classList.add('editor-page-leaving');
 		};
 
-		window.addEventListener('resize', handleResize);
 		window.addEventListener('beforeunload', handleBeforeUnload);
 
-		removeResizeListener = () => window.removeEventListener('resize', handleResize);
-		removeBeforeUnloadListener = () => window.removeEventListener('beforeunload', handleBeforeUnload);
+		removeBeforeUnloadListener = () =>
+			window.removeEventListener('beforeunload', handleBeforeUnload);
 
-		password = localStorage.getItem('a') || '';
-		if (password) {
-			await handleLogin();
+		try {
+			const response = await fetch('/api/auth');
+			auth.isAuthenticated = response.ok;
+		} catch {
+			auth.isAuthenticated = false;
 		}
-		password = '';
 
 		introTimer = window.setTimeout(() => {
 			showIntro = false;
@@ -91,7 +82,6 @@
 	});
 
 	onDestroy(() => {
-		removeResizeListener?.();
 		removeBeforeUnloadListener?.();
 		if (introTimer) window.clearTimeout(introTimer);
 		if (browser) {
@@ -99,6 +89,12 @@
 		}
 	});
 </script>
+
+<svelte:head>
+	<meta name="robots" content="noindex, nofollow" />
+	<link rel="stylesheet" href="https://unpkg.com/trix@2.1.15/dist/trix.css" />
+	<script src="https://unpkg.com/trix@2.1.15/dist/trix.umd.min.js"></script>
+</svelte:head>
 
 <div class="editor-shell {isLeaving ? 'editor-shell-leaving' : 'editor-shell-ready'}">
 	{#if !auth.isAuthenticated}
@@ -125,19 +121,28 @@
 		<!-- Editor header -->
 		<header class="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
 			<div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-				<a href="/" class="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+				<a
+					href="/"
+					class="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+				>
 					<img src="/logo/logo.svg" alt="Lethabo Maepa" class="h-5 w-auto" />
 					<span class="hidden sm:inline">Portfolio</span>
 				</a>
 
 				<div class="flex items-center gap-1">
 					{#if isEditorDetailPage}
-						<a href="/editor" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+						<a
+							href="/editor"
+							class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+						>
 							<ArrowLeftFromLine size={14} />
 							<span class="hidden sm:inline">Dashboard</span>
 						</a>
 					{/if}
-					<a href="/" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+					<a
+						href="/"
+						class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+					>
 						View Site
 					</a>
 					<button
