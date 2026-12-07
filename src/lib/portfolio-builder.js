@@ -11,6 +11,7 @@ export const sectionRegistry = {
 	about: { label: 'About me', native: true, required: true },
 	contact: { label: 'Contact', native: true, required: true },
 	text: { label: 'Text section', fields: ['heading', 'body'], source: 'Text or a profile field' },
+	group: { label: 'Layout group', fields: ['heading'], source: 'Stack or columns' },
 	action: { label: 'Button', fields: ['heading', 'action'], source: 'Page or link' },
 	'project-list': {
 		label: 'Project cards',
@@ -146,6 +147,25 @@ export function sectionsFor(design, page) {
 }
 
 export const defaultPalette = { light: '#075fc3', dark: '#80bbff' };
+export const groupLayouts = { stack: 'Stack', columns: 'Two columns' };
+export const canGroup = (type) => ['text', 'action', 'project-list', 'work-list'].includes(type);
+export function sectionChildren(blocks, parent = '') {
+	return blocks.filter((block) => (block.parent ?? '') === parent);
+}
+export function layerOrder(blocks) {
+	return sectionChildren(blocks).flatMap((block) => [block, ...sectionChildren(blocks, block.id)]);
+}
+export function placeSection(blocks, from, to, inside = false) {
+	const source = blocks.find((block) => block.id === from);
+	const target = blocks.find((block) => block.id === to);
+	if (!source || !target || source === target) return blocks;
+	const parent = inside && target.type === 'group' ? target.id : target.parent;
+	if (parent && !canGroup(source.type)) return blocks;
+	const { parent: previous, ...root } = source;
+	const moved = parent ? { ...root, parent } : root;
+	const next = moveSection(blocks, blocks.indexOf(source), blocks.indexOf(target));
+	return next.map((block) => block === source ? moved : block);
+}
 export const actionVariants = { primary: 'Filled', outline: 'Outline', link: 'Text link' };
 export function validDestination(value) {
 	if (typeof value !== 'string' || value.length > 512 || /[\s\\\u0000-\u001f\u007f]/.test(value))
@@ -169,6 +189,7 @@ export const newSection = (type, id) => ({
 		: {}),
 	...(sectionRegistry[type].fields?.includes('body') ? { body: '', binding: 'manual' } : {}),
 	...(sectionRegistry[type].limit ? { limit: 3 } : {}),
+	...(type === 'group' ? { layout: 'stack' } : {}),
 	...(type === 'action' ? { heading: 'Get in touch', destination: '/contact', variant: 'primary' } : {})
 });
 export function defaultDesign(topics = []) {
@@ -243,6 +264,12 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				throw new Error('Use only registered sections with distinct IDs.');
 			ids.add(block.id);
 			const config = sectionRegistry[block.type];
+			if (block.parent !== undefined &&
+				(!canGroup(block.type) || typeof block.parent !== 'string' ||
+				!blocks.some((candidate) => candidate?.id === block.parent && candidate.type === 'group')))
+				throw new Error('Place only supported components inside a group on this page.');
+			if (block.type === 'group' && !Object.hasOwn(groupLayouts, block.layout ?? 'stack'))
+				throw new Error('Choose a supported group layout.');
 			if (
 				config.native &&
 				(native.has(block.type === 'route-section' ? block.id : block.type) ||
@@ -270,6 +297,8 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				id: block.id,
 				type: block.type,
 				...(config.required && block.hidden === true ? { hidden: true } : {}),
+				...(block.parent ? { parent: block.parent } : {}),
+				...(block.type === 'group' ? { layout: block.layout ?? 'stack' } : {}),
 				...(block.surface && block.surface !== 'none' ? { surface: block.surface } : {}),
 				...(block.spacing && block.spacing !== 'none' ? { spacing: block.spacing } : {}),
 				...(config.fields?.includes('heading')

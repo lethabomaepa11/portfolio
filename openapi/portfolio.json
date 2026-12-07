@@ -235,10 +235,13 @@
               "work-list",
               "page-content",
               "route-section",
-              "action"
+              "action",
+              "group"
             ]
           },
           "hidden": { "type": "boolean" },
+          "parent": { "type": "string" },
+          "layout": { "type": "string", "enum": ["stack", "columns"] },
           "destination": { "type": "string", "maxLength": 512 },
           "variant": { "type": "string", "enum": ["primary", "outline", "link"] },
           "heading": {

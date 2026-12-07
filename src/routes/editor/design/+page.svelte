@@ -31,6 +31,11 @@
 	} from '$lib/api/portfolio-client.ts';
 	import {
 		actionVariants,
+		groupLayouts,
+		canGroup,
+		layerOrder,
+		placeSection,
+		sectionChildren,
 		validDestination,
 		defaultDesign,
 		defaultPalette,
@@ -119,6 +124,7 @@
 		about: 'Published profile copy.',
 		contact: 'Existing contact form. Submitting is disabled in the canvas.',
 		exploring: 'Shared topics from the saved design. Update topics here to update all instances.',
+		group: 'Arrange components in a stack or in two columns. Columns stack on phones.',
 		action: 'A reusable link. Choose a site path, section anchor, or HTTPS URL.',
 		text: 'Manual text or one approved public profile field. A text section cannot bind to a list or an arbitrary API.',
 		'project-list': 'Published project records, shown with the site’s project card.',
@@ -330,7 +336,15 @@
 		reloadFrame();
 	}
 
-	function move(from, to) {
+	function move(from, to, nesting = false) {
+		if (nesting && !busy) {
+			const next = placeSection(blocks, from, to, true);
+			if (next === blocks) return;
+			changed();
+			draft.pages[pageId] = next;
+			notice = 'Moved ' + titleOf(next.find((block) => block.id === from)) + '.';
+			return;
+		}
 		const fromIndex = blocks.findIndex((block) => block.id === from);
 		const toIndex = blocks.findIndex((block) => block.id === to);
 		if (busy || fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
@@ -342,6 +356,9 @@
 		if (busy || workspace || blocks.length >= 20 || !available.some(([id]) => id === type)) return;
 		changed();
 		const block = newSection(type, crypto.randomUUID());
+		const target = blocks.find(({ id }) => id === after);
+		const parent = target?.type === 'group' ? target.id : target?.parent;
+		if (parent && canGroup(type)) block.parent = parent;
 		const adjacent = blocks.findIndex(({ id }) => id === after);
 		const next = [...blocks];
 		next.splice(adjacent < 0 ? next.length : adjacent + 1, 0, block);
@@ -403,11 +420,16 @@
 	function remove() {
 		if (busy || !selected || sectionRegistry[selected.type].required) return;
 		changed();
-		draft.pages[pageId] = blocks.filter(({ id }) => id !== selectedId);
+		draft.pages[pageId] = blocks.flatMap((block) => {
+			if (block.id === selectedId) {
+				return sectionChildren(blocks, selectedId).map(({ parent, ...child }) => child);
+			}
+			return block.parent === selectedId ? [] : [block];
+		});
 		selectedId = '';
 	}
 	function duplicate() {
-		if (busy || !selected || sectionRegistry[selected.type].native || blocks.length >= 20) return;
+		if (busy || !selected || selected.type === 'group' || sectionRegistry[selected.type].native || blocks.length >= 20) return;
 		changed();
 		const block = { ...selected, id: crypto.randomUUID() };
 		const index = blocks.findIndex(({ id }) => id === selectedId);
@@ -451,7 +473,7 @@
 			typeof payload.from === 'string' &&
 			typeof payload.to === 'string'
 		)
-			move(payload.from, payload.to);
+			move(payload.from, payload.to, true);
 	}
 
 	$effect(() => {
@@ -690,9 +712,12 @@
 						</div>
 					</details>
 					<ol class="visual-layer-list">
-						{#each blocks as block, index (block.id)}
+						{#each layerOrder(blocks) as block (block.id)}
+							{@const siblings = sectionChildren(blocks, block.parent)}
+							{@const index = siblings.findIndex((item) => item.id === block.id)}
 							<li
 								class:target={dragTarget === block.id}
+								style:margin-inline-start={block.parent ? '1rem' : undefined}
 								ondragover={(event) => {
 									if (dragged) {
 										event.preventDefault();
@@ -702,7 +727,7 @@
 								ondrop={(event) => {
 									if (dragged) {
 										event.preventDefault();
-										move(dragged, block.id);
+										move(dragged, block.id, true);
 										dragged = '';
 										dragTarget = '';
 									}
@@ -733,15 +758,15 @@
 									type="button"
 									disabled={busy || index === 0}
 									aria-label={'Move ' + titleOf(block) + ' up'}
-									onclick={() => move(block.id, blocks[index - 1]?.id)}
+									onclick={() => move(block.id, siblings[index - 1]?.id)}
 									><ArrowUp size={13} /></button
 								>
 								<button
 									class="layer-arrow"
 									type="button"
-									disabled={busy || index === blocks.length - 1}
+									disabled={busy || index === siblings.length - 1}
 									aria-label={'Move ' + titleOf(block) + ' down'}
-									onclick={() => move(block.id, blocks[index + 1]?.id)}
+									onclick={() => move(block.id, siblings[index + 1]?.id)}
 									><ArrowDown size={13} /></button
 								>
 							</li>
@@ -1022,6 +1047,32 @@
 								>{/each}
 						</select>
 					</div>
+					{#if selected.type === 'group'}
+						<div class="inspect-group">
+							<label for="inspector-group-layout">Group layout</label>
+							<select id="inspector-group-layout" value={selected.layout} onchange={({currentTarget}) => {
+								changed();
+								selected.layout = currentTarget.value;
+							}} disabled={busy}>
+								{#each Object.entries(groupLayouts) as [id, label]}<option value={id}>{label}</option>{/each}
+							</select>
+						</div>
+					{:else if canGroup(selected.type) && blocks.some((block) => block.type === 'group')}
+						<div class="inspect-group">
+							<label for="inspector-parent">Place in</label>
+							<select id="inspector-parent" value={selected.parent ?? ''} onchange={({currentTarget}) => {
+								changed();
+								const { parent, ...block } = selected;
+								const value = currentTarget.value;
+								draft.pages[pageId] = blocks.map((item) => item.id === block.id ? (value ? { ...block, parent: value } : block) : item);
+							}} disabled={busy}>
+								<option value="">Page</option>
+								{#each blocks.filter((block) => block.type === 'group') as group (group.id)}
+									<option value={group.id}>{titleOf(group)}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
 					{#if sectionRegistry[selected.type].fields}
 						<div class="inspect-group">
 							<h3>Content</h3>
@@ -1109,7 +1160,7 @@
 					{/if}
 					{#if selected}
 						<div class="inspect-group inspect-buttons">
-							{#if !sectionRegistry[selected.type].native}<button
+							{#if !sectionRegistry[selected.type].native && selected.type !== 'group'}<button
 									type="button"
 									class="ui-button"
 									disabled={busy || blocks.length >= 20}
@@ -1122,7 +1173,7 @@
 									type="button"
 									class="ui-button"
 									disabled={busy}
-									onclick={remove}>Remove section</button
+									onclick={remove}>{selected.type === 'group' ? 'Ungroup components' : 'Remove section'}</button
 								>{/if}
 						</div>
 					{/if}

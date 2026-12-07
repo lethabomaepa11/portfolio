@@ -675,7 +675,7 @@ try {
 	);
 	console.log('Visual fixture screenshot:', join(out, 'visual-designer-desktop.png'));
 
-	await send('Emulation.clearDeviceMetricsOverride');
+	await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 	const frameDoc = "document.querySelector('iframe').contentDocument";
 	const field = (id, value) => `(()=>{const el=document.querySelector('#${id}');el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('change',{bubbles:true}));})()`;
 	await js(`document.querySelector('[aria-label="Add component"]').click()`);
@@ -707,6 +707,27 @@ try {
 	await until(() => js(`${frameDoc}.querySelector('[data-portfolio-block="education"]')?.textContent.includes('Hidden section')`), 'hide a built-in section without deleting its record');
 	await js(button('Restore section') + '.click()');
 	await until(() => js(`!${frameDoc}.querySelector('[data-portfolio-block="education"]')?.textContent.includes('Hidden section')`), 'restore built-in section');
+	await js(`document.querySelector('[aria-label="Add component"]').click()`);
+	await js(`[...document.querySelectorAll('.visual-library button')].find(el=>el.querySelector('strong')?.textContent==='Layout group').click()`);
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-group-empty"]'))`), 'layout group shows an empty drop target');
+	await js(field('inspector-group-layout', 'columns'));
+	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Get in touch').click()`);
+	const groupId = await js("document.querySelector('#inspector-parent option:nth-child(2)').value");
+	await js(field('inspector-parent', groupId));
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-group"] [data-part="builder-action-link"]'))`), 'keyboard parent selector nests the existing button');
+	await js(`document.querySelector('[aria-label="Add component"]').click()`);
+	await js(`(()=>{const icon=[...document.querySelectorAll('.visual-library button')].find(el=>el.querySelector('strong')?.textContent==='Button');const dt=new DataTransfer();icon.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));const target=${frameDoc}.querySelector('[data-part="builder-group-title"]');target.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt}));target.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt}));})()`);
+	await until(() => js(`${frameDoc}.querySelectorAll('[data-part="builder-group"] [data-part="builder-action-link"]').length===2`), 'toolbox drop inserts into the group');
+	await js('document.querySelector(\'[aria-label="Desktop viewport"]\').click()');
+	await until(() => js("document.querySelector('iframe').contentWindow.innerWidth===1440"), 'switch to desktop group preview');
+	const columnCount = () => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="builder-group-grid"]')).gridTemplateColumns.split(' ').length`);
+	await until(async () => (await columnCount()) === 2, 'group displays two desktop columns');
+	await js("document.querySelector('[aria-label=\"Phone viewport\"]').click()");
+	await until(async () => (await columnCount()) === 1, 'columns stack on phone');
+	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Layout group').click()`);
+	await js(button('Ungroup components') + '.click()');
+	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-group"]') && ${frameDoc}.querySelectorAll('[data-part="builder-action-link"]').length===2`), 'ungroup retains both components');
+	console.log('Verified responsive containers, nested drops, keyboard grouping, and non-destructive ungroup.');
 	await js(field('canvas-page', 'workspace'));
 	await until(() => js(`Boolean(${frameDoc}?.querySelector('[data-part="workspace-heading"]'))`), 'authenticated real editor canvas');
 	await js(`${frameDoc}.querySelector('[data-part="workspace-heading"]').click()`);

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { importPageLayout, pageSnapshot, publicLayout, validDestination } from '../src/lib/portfolio-builder.js';
+import { canGroup, layerOrder, placeSection, sectionChildren, importPageLayout, pageSnapshot, publicLayout, validDestination } from '../src/lib/portfolio-builder.js';
 
 test('page JSON includes a configured action and hidden native layer, never private workspace settings', () => {
 	const draft = defaultDesign([]);
@@ -55,6 +55,24 @@ test('a page import validates and restores only the selected page layout', () =>
 	assert.throws(() => importPageLayout(current, 'about', {
 		...snapshot, sections: [{ ...button, destination: 'javascript:alert(1)' }]
 	}), /valid page path/);
+});
+
+test('layout groups persist reusable children and reject invalid parents', () => {
+	const design = defaultDesign([]);
+	const group = { ...newSection('group', 'layout-group'), layout: 'columns' };
+	const button = newSection('action', 'action-one');
+	const text = newSection('text', 'text-one');
+	const original = [group, button, text];
+	const moved = placeSection(original, button.id, group.id, true);
+	const layout = normalizeDesign({ ...design, pages: { ...design.pages, about: moved } });
+	assert.equal(sectionChildren(layout.pages.about, group.id)[0].id, button.id);
+	assert.equal(layerOrder(layout.pages.about).findIndex((item) => item.id === button.id),
+		layerOrder(layout.pages.about).findIndex((item) => item.id === group.id) + 1);
+	assert.equal(canGroup('group'), false);
+	assert.equal(placeSection(original, group.id, group.id, true), original);
+	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [group, { ...text, parent: 'unknown' }] } }), /group on this page/);
+	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [{ ...group, parent: group.id }] } }), /group on this page/);
+	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [{ ...group, layout: 'random' }] } }), /supported group layout/);
 });
 
 test('registered sections reorder, reuse, and preserve the homepage navigation anchors', () => {

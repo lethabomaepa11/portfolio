@@ -9,7 +9,7 @@
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
 	import PortfolioBlockFrame from '$lib/components/portfolio/PortfolioBlockFrame.svelte';
-	import { defaultDesign, sectionRegistry, sectionsFor } from '$lib/portfolio-builder.js';
+	import { defaultDesign, sectionRegistry, sectionChildren, sectionsFor } from '$lib/portfolio-builder.js';
 	import { trackRecruiterAction } from '$lib/recruiter-tools.js';
 	import { ArrowUpRight, ArrowDown } from 'lucide-svelte';
 	let { data } = $props();
@@ -142,12 +142,15 @@
 			about: aboutSection,
 			contact: contactSection
 		}}
-		{#each sectionsFor(design, profile ? 'home-profile' : 'home') as block (block.id)}
+		{@const blocks = sectionsFor(design, profile ? 'home-profile' : 'home')}
+		{#each sectionChildren(blocks) as block (block.id)}
 			{#snippet content()}
 				{#if sectionRegistry[block.type]?.native && native[block.type]}
 					{@render native[block.type]()}
 				{:else}
 					<ReusableSection
+						{blocks}
+						canvas={Boolean(canvas?.active)}
 						{block}
 						topics={design.topics}
 						{pageData}
