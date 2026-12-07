@@ -4,7 +4,7 @@
 	import ConfirmDialog from '$lib/custom_components/ConfirmDialog.svelte';
 	import Toast from '$lib/custom_components/Toast.svelte';
 	import Loading from '$lib/custom_components/Loading.svelte';
-	import { IsMobile } from '$lib/hooks/is-mobile.svelte';
+	import ResumeCard from '$lib/components/portfolio/ResumeCard.svelte';
 
 	import {
 		Plus,
@@ -20,7 +20,6 @@
 		User,
 		X
 	} from 'lucide-svelte';
-	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { auth } from '$lib/state.svelte.js';
 	import { goto } from '$app/navigation';
@@ -28,7 +27,22 @@
 	let { data } = $props();
 	let projects = $state([]);
 	let skills = $state([]);
-	let aboutInfo = $state({ resume: '' });
+	let aboutInfo = $state({ about: '', headline: '' });
+	let recordsLoading = $state(true);
+	let recordsError = $state('');
+	let retry = $state(0);
+	let publicProjectIds = $state([]);
+	let projectQuery = $state('');
+	const filteredProjects = $derived.by(() => {
+		const query = projectQuery.trim().toLowerCase();
+		return projects.filter((p) =>
+			[p.title, p.slug].some((value) =>
+				String(value ?? '')
+					.toLowerCase()
+					.includes(query)
+			)
+		);
+	});
 	let contactInfo = $state({});
 	let isLoading = $state(false);
 
@@ -38,9 +52,6 @@
 
 	let blogPosts = $state([]);
 	let blogLoading = $state(false);
-
-	let mobile = $state(new IsMobile());
-	let isMobile = $state(false);
 
 	// Confirm dialog state
 	let confirmOpen = $state(false);
@@ -80,6 +91,7 @@
 			const res = await response.json();
 			if (res.success) {
 				projects = projects.filter((p) => p.id !== id);
+				publicProjectIds = publicProjectIds.filter((projectId) => projectId !== id);
 				showToast('Project deleted');
 			} else {
 				showToast(res.error || 'Failed to delete project', 'error');
@@ -129,9 +141,6 @@
 		isLoading = true;
 		try {
 			const formData = new FormData();
-			if (aboutInfo.resume instanceof File) {
-				formData.append('resume', aboutInfo.resume);
-			}
 			formData.append('id', 1);
 			formData.append('about', aboutInfo.about);
 			formData.append('headline', aboutInfo.headline);
@@ -141,7 +150,7 @@
 			});
 			const res = await response.json();
 			if (res.success) {
-				showToast('Info updated');
+				showToast('Stored profile notes saved');
 			} else {
 				showToast(res.error || 'Failed to update info', 'error');
 			}
@@ -170,7 +179,7 @@
 			});
 			const res = await response.json();
 			if (res.success) {
-				showToast('Contact info updated');
+				showToast('Stored contact details saved');
 			} else {
 				showToast(res.error || 'Failed to update contact', 'error');
 			}
@@ -222,41 +231,32 @@
 		}
 	};
 
-	$effect(() => {
-		if (data?.data) {
-			skills = [];
-			projects = [];
-			contactInfo = {};
-			aboutInfo = { resume: '' };
-			if (auth.isAuthenticated) {
-				const controller = new AbortController();
-				fetch('/api/editor/projects', { signal: controller.signal })
-					.then((response) => (response.ok ? response.json() : null))
-					.then((rows) => {
-						if (rows && !controller.signal.aborted) {
-							projects = rows.projects;
-							skills = rows.skills;
-							contactInfo = { ...rows.info };
-							aboutInfo = { ...rows.info, resume: '' };
-						}
-					})
-					.catch(() => {
-						if (!controller.signal.aborted) showToast('Could not load private projects', 'error');
-					});
-				return () => controller.abort();
-			}
+	async function loadRecords(signal, _attempt) {
+		recordsLoading = true;
+		recordsError = '';
+		try {
+			const response = await fetch('/api/editor/projects', { signal });
+			if (!response.ok) throw new Error('Editor records unavailable');
+			const rows = await response.json();
+			if (signal.aborted) return;
+			projects = rows.projects ?? [];
+			publicProjectIds = rows.publicProjectIds ?? [];
+			skills = rows.skills ?? [];
+			contactInfo = { ...rows.info };
+			aboutInfo = { about: rows.info?.about ?? '', headline: rows.info?.headline ?? '' };
+		} catch {
+			if (!signal.aborted)
+				recordsError = 'Could not load the editor records. Your saved data has not changed.';
+		} finally {
+			if (!signal.aborted) recordsLoading = false;
 		}
-	});
+	}
 
 	$effect(() => {
-		isMobile = mobile.current;
-	});
-
-	onMount(async () => {
-		window.addEventListener('resize', () => {
-			mobile = new IsMobile();
-			isMobile = mobile.current;
-		});
+		if (!auth.isAuthenticated) return;
+		const controller = new AbortController();
+		void loadRecords(controller.signal, retry);
+		return () => controller.abort();
 	});
 </script>
 
@@ -267,10 +267,15 @@
 {/if}
 
 <div class="editor-page-shell mx-auto max-w-6xl p-4 md:p-6">
-	<p class="mb-4 text-sm text-muted-foreground">
-		These are stored records. Public descriptions, CV, skills and project selection are reviewed
-		separately before publication.
-	</p>
+	<header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+		<div>
+			<h1 class="text-2xl font-semibold">Portfolio editor</h1>
+			<p class="mt-1 text-sm text-muted-foreground">
+				Manage your CV, projects and posts. Reviewed profile copy stays in GitHub.
+			</p>
+		</div>
+		<a href="/" class="rounded-md border px-3 py-2 text-sm">View portfolio</a>
+	</header>
 	<div>
 		<div
 			class="fixed bottom-0 left-0 right-0 z-50 flex justify-between gap-1 border-t border-border bg-background p-2 md:static md:border-t-0 md:bg-transparent md:p-0"
@@ -283,7 +288,7 @@
 					: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
 				onclick={() => (activeTab = 'home')}
 			>
-				<House size={16} /> Home
+				<House size={16} /> Profile
 			</button>
 			<button
 				type="button"
@@ -322,12 +327,25 @@
 
 		{#key activeTab}
 			<section class="mt-4 md:mt-6" in:fly={{ y: 24, duration: 340 }} out:fade={{ duration: 180 }}>
-				{#if activeTab === 'home' && !isLoading}
+				{#if recordsLoading}
+					<p class="rounded-xl border p-5 text-sm text-muted-foreground" role="status">
+						Loading your editor records…
+					</p>
+				{:else if recordsError}
+					<div class="rounded-xl border p-5">
+						<p role="alert">{recordsError}</p>
+						<Button class="mt-3" onclick={() => retry++}>Retry</Button>
+					</div>
+				{:else if activeTab === 'home' && !isLoading}
+					<ResumeCard currentResume={data?.data?.info?.resume ?? null} />
 					<form
 						onsubmit={updateInfo}
 						class="mb-20 space-y-5 rounded-xl border border-border bg-card p-6"
 					>
-						<h2 class="text-xl font-semibold">About / Home</h2>
+						<h2 class="text-xl font-semibold">Stored profile notes</h2>
+						<p class="text-sm text-muted-foreground">
+							These notes do not overwrite the reviewed headline or About page.
+						</p>
 						<div>
 							<label for="about" class="mb-1.5 block text-sm font-medium">About</label>
 							<textarea
@@ -346,27 +364,16 @@
 								bind:value={aboutInfo.headline}
 							/>
 						</div>
-						<div>
-							<label for="resume" class="mb-1.5 block text-sm font-medium"
-								>Upload New Resume PDF</label
-							>
-							<input
-								onchange={(e) => {
-									aboutInfo.resume = e.target.files[0];
-								}}
-								id="resume"
-								class="w-full rounded-lg border border-border bg-background text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary"
-								type="file"
-								accept=".pdf"
-							/>
-						</div>
 						<Button type="submit" class="w-full md:w-auto"
-							><Save class="mr-2" size={16} /> Update Info</Button
+							><Save class="mr-2" size={16} /> Save notes</Button
 						>
 					</form>
 
 					<div class="mb-20 rounded-xl border border-border bg-card p-6">
-						<h2 class="mb-4 text-xl font-semibold">Skills</h2>
+						<h2 class="mb-2 text-xl font-semibold">Stored skills</h2>
+						<p class="mb-4 text-sm text-muted-foreground">
+							The public skills list is reviewed separately in GitHub.
+						</p>
 						<div class="mb-4 flex gap-2">
 							<input
 								bind:value={newSkill}
@@ -408,19 +415,40 @@
 				{:else if activeTab === 'projects' && !isLoading}
 					<div class="mb-20">
 						<div class="mb-6 flex items-center justify-between">
-							<h2 class="text-xl font-semibold">Manage Projects</h2>
+							<div>
+								<h2 class="text-xl font-semibold">Manage projects</h2>
+								<p class="text-sm text-muted-foreground">
+									{publicProjectIds.length} public of {projects.length} stored
+								</p>
+							</div>
 							<Button onclick={() => goto('/editor/project')}>
 								<Plus class="mr-2" size={16} /> Add Project
 							</Button>
 						</div>
 
-						{#if projects.length === 0}
+						<label for="project-query" class="mb-1.5 block text-sm font-medium"
+							>Find a project</label
+						>
+						<input
+							id="project-query"
+							type="search"
+							bind:value={projectQuery}
+							placeholder="Search title or slug"
+							class="mb-4 w-full rounded-lg border bg-background p-2.5 text-sm"
+						/>
+						<p class="mb-4 text-sm text-muted-foreground">
+							Saving a project record does not publish unreviewed copy. Public projects use the
+							reviewed catalog.
+						</p>
+						{#if filteredProjects.length === 0}
 							<div class="rounded-xl border border-border bg-card p-12 text-center">
-								<p class="text-sm text-muted-foreground">No projects yet.</p>
+								<p class="text-sm text-muted-foreground">
+									{projects.length ? 'No matching projects.' : 'No projects yet.'}
+								</p>
 							</div>
 						{:else}
 							<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-								{#each projects as project (project.id)}
+								{#each filteredProjects as project (project.id)}
 									<div
 										class="group rounded-xl border border-border bg-card transition-all hover:border-primary/30 hover:shadow-md"
 									>
@@ -432,9 +460,7 @@
 													class="h-44 w-full rounded-t-xl object-cover"
 												/>
 											{/if}
-											<div
-												class="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100"
-											>
+											<div class="flex justify-end gap-2 p-2">
 												<Button
 													size="sm"
 													variant="outline"
@@ -450,7 +476,7 @@
 														goto('/editor/project');
 													}}
 												>
-													<Edit size={14} />
+													<Edit size={14} /> Edit
 												</Button>
 												<Button
 													size="sm"
@@ -462,12 +488,21 @@
 															() => deleteProject(project.id)
 														)}
 												>
-													<Trash size={14} />
+													<Trash size={14} /> Delete
 												</Button>
 											</div>
 										</div>
 										<div class="space-y-2 p-4">
-											<h3 class="font-semibold">{project.title}</h3>
+											<div class="flex flex-wrap items-center gap-2">
+												<h3 class="font-semibold">{project.title}</h3>
+												<span class="rounded-full border px-2 py-0.5 text-xs">
+													{project.confidential
+														? 'Confidential'
+														: publicProjectIds.includes(project.id)
+															? 'Public'
+															: 'Not on public site'}
+												</span>
+											</div>
 											<p class="line-clamp-2 text-sm text-muted-foreground">
 												{project.description}
 											</p>
@@ -492,7 +527,10 @@
 						onsubmit={updateContactInfo}
 						class="mb-20 space-y-5 rounded-xl border border-border bg-card p-6"
 					>
-						<h2 class="text-xl font-semibold">Contact Information</h2>
+						<h2 class="text-xl font-semibold">Stored contact details</h2>
+						<p class="text-sm text-muted-foreground">
+							These fields do not change the reviewed public links or the Brevo delivery address.
+						</p>
 						<div>
 							<label for="email" class="mb-1.5 block text-sm font-medium">Email</label>
 							<input

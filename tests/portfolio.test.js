@@ -132,3 +132,51 @@ test('portfolio links to the configured public Supabase PDF only', async () => {
 	])
 		assert.equal(await loadPortfolioResume(client(value)), null);
 });
+
+import { replacePortfolioResume } from '../src/lib/server/portfolio-resume.js';
+
+test('CV publishing stores a new PDF without replacing the previous storage object', async () => {
+	const changes = [];
+	const bytes = new File(['%PDF-1.7\n'], 'cv.pdf', { type: 'application/pdf' });
+	const mock = {
+		storage: {
+			from: (name) => {
+				assert.equal(name, 'files');
+				return {
+					upload: async (path, file, options) => {
+						assert.match(path, /^resumes\/[a-f0-9-]+\.pdf$/);
+						assert.equal(file, bytes);
+						assert.equal(options.upsert, false);
+						changes.push(path);
+						return { error: null };
+					},
+					getPublicUrl: (path) => ({ data: { publicUrl: 'https://storage.example/' + path } })
+				};
+			}
+		},
+		from: (table) => {
+			assert.equal(table, 'info');
+			return {
+				update: (fields) => {
+					assert.deepEqual(Object.keys(fields), ['resume']);
+					changes.push(fields.resume);
+					return {
+						eq: (key, id) => {
+							assert.deepEqual([key, id], ['id', 1]);
+							return { select: () => ({ single: async () => ({ error: null }) }) };
+						}
+					};
+				}
+			};
+		}
+	};
+	assert.equal(
+		(await replacePortfolioResume(mock, new File(['not a pdf'], 'bad.pdf'))).status,
+		400
+	);
+	assert.deepEqual(changes, []);
+	const result = await replacePortfolioResume(mock, bytes);
+	assert.equal(result.status, 200);
+	assert.equal(result.resume, 'https://storage.example/' + changes[0]);
+	assert.equal(changes[1], result.resume);
+});
