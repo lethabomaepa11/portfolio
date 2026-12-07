@@ -4,7 +4,6 @@
 	import Seo from '$lib/custom_components/SEO.svelte';
 	import Contact from '$lib/pages/Contact.svelte';
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
-	import MosaicDemo from '$lib/components/portfolio/MosaicDemo.svelte';
 	import { trackRecruiterAction } from '$lib/recruiter-tools.js';
 	import { ArrowUpRight, ArrowDown } from 'lucide-svelte';
 	let { data } = $props();
@@ -19,11 +18,6 @@
 			.filter(Boolean)
 	);
 	let selected = $state('');
-	let mosaicSelection = $state(0);
-	function selectProject(slug) {
-		selected = slug;
-		if (slug === 'mosaic' || slug === 'mosaic-apps') mosaicSelection++;
-	}
 	const current = $derived(featured.find((p) => p.slug === selected) ?? featured[0] ?? projects[0]);
 	const profile = $derived(page.url.searchParams.get('view') === 'profile');
 </script>
@@ -54,28 +48,22 @@
 			<div class="showcase">
 				<div class="choices" aria-label="Featured projects" role="group">
 					{#each featured as item (item.slug)}
-						<button
-							aria-pressed={current.slug === item.slug}
-							onclick={() => selectProject(item.slug)}
+						<button aria-pressed={current.slug === item.slug} onclick={() => (selected = item.slug)}
 							>{item.slug === 'nwu-vaal-gkss' ? 'GKSS' : item.title}</button
 						>
 					{/each}
 				</div>
-				{#if current.slug === 'mosaic' || current.slug === 'mosaic-apps'}
-					<MosaicDemo selection={mosaicSelection} />
-				{:else}
-					<a
-						class="visual"
-						href={'/projects/' + current.slug}
-						aria-label={'Read about ' + current.title}
-					>
-						{#if current.image}<img
-								src={current.image}
-								alt={current.title + ' project image'}
-								fetchpriority="high"
-							/>{:else}<strong>{current.title}</strong>{/if}
-					</a>
-				{/if}
+				<a
+					class="visual"
+					href={'/projects/' + current.slug}
+					aria-label={'Read about ' + current.title}
+				>
+					{#if current.image}<img
+							src={current.image}
+							alt={current.title + ' project image'}
+							fetchpriority="high"
+						/>{:else}<strong>{current.title}</strong>{/if}
+				</a>
 				<div class="caption" aria-live="polite">
 					<small class="muted mb-1 block">{current.status}</small>
 					<a href={'/projects/' + current.slug}
