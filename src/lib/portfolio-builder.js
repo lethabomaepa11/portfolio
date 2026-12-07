@@ -35,7 +35,7 @@ export function pageKey(path) {
 	if (parts.length === 2 && Object.hasOwn(templates, parts[0])) return templates[parts[0]];
 }
 export const defaultPalette = { light: '#075fc3', dark: '#80bbff' };
-const homeKeys = ['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact'];
+const homeKeys = ['intro', 'experience', 'work', 'projects', 'exploring', 'about', 'contact'];
 export const newSection = (type, id) => ({
 	id,
 	type,

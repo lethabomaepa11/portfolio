@@ -36,9 +36,10 @@
 				<p class="role">{info.headline}</p>
 				<p class="lead">{info.intro}</p>
 				<nav aria-label="Introduction">
-					<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a><a
-						href={info.github}>GitHub ↗</a
-					><a href={info.linkedin}>LinkedIn ↗</a>
+					<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a>
+					<a href="#experience">My story</a><a href={info.github}>GitHub ↗</a><a
+						href={info.linkedin}>LinkedIn ↗</a
+					>
 					{#if info.resume}
 						<a
 							href={info.resume}
