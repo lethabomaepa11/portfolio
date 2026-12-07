@@ -1,0 +1,41 @@
+name: Portfolio database checks
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/portfolio-database-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migration-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-only-fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local-only-fixture
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check shell syntax and verify PostgreSQL fixtures
+        run: |
+          bash -n supabase/release/portfolio-release.sh
+          bash supabase/release/test-migrations.sh

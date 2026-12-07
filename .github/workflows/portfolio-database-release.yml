@@ -1,0 +1,41 @@
+name: Portfolio database release
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Inspect the pending migrations or apply the reviewed release
+        required: true
+        type: choice
+        default: inspect
+        options:
+          - inspect
+          - apply
+      confirmation:
+        description: For apply, enter APPLY PORTFOLIO MIGRATIONS
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production-database
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: portfolio-production
+    env:
+      DATABASE_URL: ${{ secrets.PORTFOLIO_SUPABASE_DB_URL }}
+      OPERATION: ${{ inputs.operation }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preflight and inspect or apply
+        run: bash supabase/release/portfolio-release.sh

@@ -40,9 +40,7 @@ create table if not exists public.p (
 
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('files', 'files', true, 10485760)
-on conflict (id) do update
-set public = excluded.public,
-	file_size_limit = excluded.file_size_limit;
+on conflict (id) do nothing;
 
 grant select on table public.info, public.projects, public.skills to anon, authenticated;
 grant all on table public.info, public.projects, public.skills to service_role;
