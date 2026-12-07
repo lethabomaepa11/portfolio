@@ -86,6 +86,9 @@ test('public portfolio explains the graduate role without exposing implementatio
 	assert.equal(careerHighlights.find((item) => item.id === 'graduate').title, profile.role);
 	assert.equal(careerHighlights[0].id, 'loopy');
 	assert.equal(careerHighlights.at(-1).id, 'graduate');
+	const hackathons = careerHighlights.find(({ id }) => id === 'hackathons');
+	assert.match(hackathons.description, /Kasikhaya.*AgroConnectSA/);
+	assert.match(hackathons.proof, /mentor in 2026/);
 	assert.match(careerHighlights[0].links[0].url, /Loopy-Web-Projects/);
 	assert.match(careerHighlights.find((item) => item.id === 'music-player').links[1].url, /youtube/);
 	assert.match(careerHighlights.at(-1).description, /C#, ABP/);
