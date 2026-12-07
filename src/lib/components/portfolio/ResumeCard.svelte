@@ -57,12 +57,9 @@
 	}
 </script>
 
-<section
-	class="mb-6 rounded-xl border border-border bg-card p-4 sm:p-6"
-	aria-labelledby="resume-editor-title"
->
+<section class="studio-card studio-card__pad min-w-0" aria-labelledby="resume-editor-title">
 	<div class="mb-4 flex items-start gap-3">
-		<FileText size={22} class="mt-0.5 text-primary" aria-hidden="true" />
+		<span class="studio-lock"><FileText size={20} aria-hidden="true" /></span>
 		<div>
 			<h2 id="resume-editor-title" class="text-xl font-semibold">Public CV</h2>
 			<p class="mt-1 text-sm text-muted-foreground">
@@ -72,24 +69,33 @@
 	</div>
 
 	{#if hosted}
-		<div class="mb-4 flex flex-wrap items-center gap-3">
-			<Button
-				type="button"
-				variant="outline"
-				aria-expanded={viewerOpen}
-				aria-controls="current-cv-viewer"
-				onclick={() => (viewerOpen = !viewerOpen)}
-			>
-				{viewerOpen ? 'Hide current CV' : 'Preview current CV'}
-			</Button>
-			<a
-				href={hosted}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4"
-			>
-				Open PDF <ExternalLink size={14} aria-hidden="true" />
-			</a>
+		<div class="mb-4 rounded-xl border bg-muted/20 p-3.5">
+			<div class="mb-3 flex items-center justify-between gap-3">
+				<div>
+					<p class="text-sm font-semibold">Current document</p>
+					<p class="text-xs text-muted-foreground">Hosted in Supabase</p>
+				</div>
+				<span class="studio-pill is-public">PDF</span>
+			</div>
+			<div class="flex flex-wrap items-center gap-3">
+				<Button
+					type="button"
+					variant="outline"
+					aria-expanded={viewerOpen}
+					aria-controls="current-cv-viewer"
+					onclick={() => (viewerOpen = !viewerOpen)}
+				>
+					{viewerOpen ? 'Hide current CV' : 'Preview current CV'}
+				</Button>
+				<a
+					href={hosted}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4"
+				>
+					Open PDF <ExternalLink size={14} aria-hidden="true" />
+				</a>
+			</div>
 		</div>
 		<div id="current-cv-viewer" hidden={!viewerOpen} class="mb-5">
 			{#if viewerOpen}
@@ -118,7 +124,7 @@
 			bind:this={input}
 			onchange={selectFile}
 			disabled={saving}
-			class="w-full min-w-0 rounded-md border bg-background text-sm file:mr-3 file:border-0 file:bg-primary/10 file:px-3 file:py-2.5 file:font-medium file:text-primary"
+			class="w-full min-w-0 rounded-lg border border-dashed bg-background text-sm file:mr-3 file:border-0 file:bg-primary/10 file:px-3 file:py-2.5 file:font-medium file:text-primary"
 			type="file"
 			accept=".pdf,application/pdf"
 			aria-describedby="editor-resume-help"

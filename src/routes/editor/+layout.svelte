@@ -1,93 +1,84 @@
 <script>
-	import { browser } from '$app/environment';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Button from '$lib/components/ui/button/button.svelte';
+	import ModeToggle from '$lib/custom_components/ModeToggle.svelte';
 	import { auth } from '$lib/state.svelte';
-	import { ArrowLeftFromLine, LogOut } from 'lucide-svelte';
-	import { onDestroy, onMount } from 'svelte';
+	import { ArrowUpRight, ChevronLeft, LockKeyhole, LogOut, PanelTop } from 'lucide-svelte';
+	import { onMount } from 'svelte';
+	import './workspace.css';
 
 	let { children } = $props();
-
 	let password = $state('');
-	let isLoading = $state(false);
-	let error = $state('');
-	let showIntro = $state(true);
-	let isLeaving = $state(false);
+	let checking = $state(true);
+	let busy = $state(false);
+	let message = $state('');
+	const detailPage = $derived(page.url.pathname.replace(/\/+$/, '') !== '/editor');
 
-	const loginErrors = [
-		'That key is not valid for editor access.',
-		'Access denied. Please try again.',
-		'Incorrect key. Try once more.',
-		'Authentication failed. Check your key.'
-	];
+	onMount(() => {
+		let alive = true;
+		try {
+			localStorage.removeItem('a');
+		} catch {
+			/* Storage is optional. */
+		}
+		fetch('/api/auth', { cache: 'no-store' })
+			.then((response) => {
+				if (alive) auth.isAuthenticated = response.ok;
+			})
+			.catch(() => {
+				if (alive) auth.isAuthenticated = false;
+			})
+			.finally(() => {
+				if (alive) checking = false;
+			});
+		return () => {
+			alive = false;
+		};
+	});
 
-	let removeBeforeUnloadListener = null;
-	let introTimer = null;
-
-	const handleLogin = async (event) => {
-		event?.preventDefault?.();
-		isLoading = true;
-		error = '';
-
+	async function signIn(event) {
+		event.preventDefault();
+		if (!password || busy) return;
+		busy = true;
+		message = '';
 		try {
 			const response = await fetch('/api/auth', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ key: password })
 			});
-			const res = await response.json();
-
-			if (res.success) {
+			const result = await response.json().catch(() => ({}));
+			if (response.ok && result.success) {
 				password = '';
 				auth.isAuthenticated = true;
+			} else if (response.status === 429) {
+				message = 'Too many attempts. Wait a moment and try again.';
+			} else if (response.status === 401 || response.status === 403) {
+				message = 'That access key didn’t match.';
 			} else {
-				error = loginErrors[Math.floor(Math.random() * loginErrors.length)];
+				message = 'Sign-in is unavailable right now. Try again shortly.';
 			}
 		} catch {
-			error = 'Unable to reach auth service right now.';
+			message = 'Could not connect. Check your connection and try again.';
 		} finally {
-			isLoading = false;
+			busy = false;
 		}
-	};
+	}
 
-	const handleLogout = async () => {
-		await fetch('/api/auth', { method: 'DELETE' }).catch(() => {});
-		auth.isAuthenticated = false;
-	};
-
-	const isEditorDetailPage = $derived($page.url.pathname !== '/editor');
-
-	onMount(async () => {
-		localStorage.removeItem('a');
-		const handleBeforeUnload = () => {
-			isLeaving = true;
-			document.documentElement.classList.add('editor-page-leaving');
-		};
-
-		window.addEventListener('beforeunload', handleBeforeUnload);
-
-		removeBeforeUnloadListener = () =>
-			window.removeEventListener('beforeunload', handleBeforeUnload);
-
+	async function signOut() {
+		if (busy) return;
+		busy = true;
+		message = '';
 		try {
-			const response = await fetch('/api/auth');
-			auth.isAuthenticated = response.ok;
-		} catch {
+			const response = await fetch('/api/auth', { method: 'DELETE' });
+			if (!response.ok && response.status !== 401) throw new Error('Sign-out failed');
 			auth.isAuthenticated = false;
+		} catch {
+			message = 'Could not sign out. Try again before leaving this computer.';
+		} finally {
+			busy = false;
 		}
-
-		introTimer = window.setTimeout(() => {
-			showIntro = false;
-		}, 1400);
-	});
-
-	onDestroy(() => {
-		removeBeforeUnloadListener?.();
-		if (introTimer) window.clearTimeout(introTimer);
-		if (browser) {
-			document.documentElement.classList.remove('editor-page-leaving');
-		}
-	});
+	}
 </script>
 
 <svelte:head>
@@ -96,83 +87,71 @@
 	<script src="https://unpkg.com/trix@2.1.15/dist/trix.umd.min.js"></script>
 </svelte:head>
 
-<div class="editor-shell {isLeaving ? 'editor-shell-leaving' : 'editor-shell-ready'}">
-	{#if !auth.isAuthenticated}
-		<div class="editor-auth-wrap">
-			<form onsubmit={handleLogin} class="editor-auth-form">
-				<h2 class="editor-auth-title">Editor Access</h2>
-				<p class="editor-auth-copy">Enter your key to open the portfolio workspace.</p>
-				<input
-					type="password"
-					bind:value={password}
-					class="mb-4 w-full rounded border bg-background p-2"
-					placeholder="Enter access key"
-					disabled={isLoading}
-				/>
-				{#if error}
-					<p class="mb-4 text-sm text-red-500">{error}</p>
+<div class="studio">
+	<header class="studio-bar">
+		<div class="studio-bar__inner">
+			<a class="studio-brand" href="/editor" aria-label="Portfolio Studio dashboard">
+				<span class="studio-brand__mark"><PanelTop size={19} aria-hidden="true" /></span>
+				<span><strong>Portfolio Studio</strong><small>Lethabo Maepa</small></span>
+			</a>
+			<div class="studio-tools">
+				<a class="studio-tool" href="/" aria-label="View public portfolio"
+					><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></a
+				>
+				<ModeToggle />
+				{#if !checking && auth.isAuthenticated}
+					<button
+						class="studio-tool"
+						type="button"
+						onclick={signOut}
+						disabled={busy}
+						aria-label="Sign out"
+						><LogOut size={16} aria-hidden="true" /><span>Sign out</span></button
+					>
 				{/if}
-				<Button type="submit" class="w-full" disabled={isLoading}>
-					{isLoading ? 'Checking...' : 'Proceed'}
-				</Button>
-			</form>
+			</div>
+		</div>
+	</header>
+
+	{#if checking}
+		<div class="studio-gate">
+			<p class="studio-card studio-gate__loading" role="status">Checking your session…</p>
+		</div>
+	{:else if !auth.isAuthenticated}
+		<div class="studio-gate">
+			<section class="studio-gate__frame" aria-labelledby="editor-access-heading">
+				<div class="studio-gate__brand">
+					<span class="studio-kicker">Private workspace</span>
+					<p class="studio-gate__headline">Your portfolio,<br />behind the scenes.</p>
+					<p>Manage your CV, projects and posts in one place.</p>
+				</div>
+				<form class="studio-gate__form" onsubmit={signIn}>
+					<span class="studio-lock"><LockKeyhole size={20} aria-hidden="true" /></span>
+					<h1 id="editor-access-heading">Editor access</h1>
+					<p>Sign in with your portfolio editor key.</p>
+					<label for="studio-key">Access key</label>
+					<input
+						id="studio-key"
+						type="password"
+						autocomplete="current-password"
+						bind:value={password}
+						disabled={busy}
+						required
+					/>
+					{#if message}<p class="studio-error" role="alert">{message}</p>{/if}
+					<Button type="submit" class="w-full" disabled={busy || !password}
+						>{busy ? 'Signing in…' : 'Sign in'}</Button
+					>
+				</form>
+			</section>
 		</div>
 	{:else}
-		<!-- Editor header -->
-		<header class="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
-			<div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-				<a
-					href="/"
-					class="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-				>
-					<img src="/logo/logo.svg" alt="Lethabo Maepa" class="h-5 w-auto" />
-					<span class="hidden sm:inline">Portfolio</span>
-				</a>
-
-				<div class="flex items-center gap-1">
-					{#if isEditorDetailPage}
-						<a
-							href="/editor"
-							class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-						>
-							<ArrowLeftFromLine size={14} />
-							<span class="hidden sm:inline">Dashboard</span>
-						</a>
-					{/if}
-					<a
-						href="/"
-						class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-					>
-						View Site
-					</a>
-					<button
-						type="button"
-						onclick={handleLogout}
-						class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-red-500 transition-colors hover:bg-red-500/10"
-					>
-						<LogOut size={14} />
-						<span class="hidden sm:inline">Logout</span>
-					</button>
-				</div>
+		{#if message}<p class="studio-session-error studio-error" role="alert">{message}</p>{/if}
+		{#if detailPage}
+			<div class="studio-detail-nav">
+				<a href="/editor"><ChevronLeft size={17} aria-hidden="true" /> Back to workspace</a>
 			</div>
-		</header>
-
-		<div class="editor-content-shell">
-			{@render children()}
-		</div>
+		{/if}
+		{@render children()}
 	{/if}
 </div>
-
-{#if showIntro}
-	<div class="editor-intro-overlay" aria-hidden="true">
-		<p class="editor-intro-kicker">Portfolio Workspace</p>
-		<h1 class="editor-intro-name">Lethabo Maepa</h1>
-		<p class="editor-intro-sub">Loading Editor</p>
-	</div>
-{/if}
-
-{#if isLeaving}
-	<div class="editor-exit-overlay" aria-hidden="true">
-		<span class="editor-exit-text">Closing editor...</span>
-	</div>
-{/if}

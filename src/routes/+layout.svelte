@@ -10,6 +10,7 @@
 
 	let { children, data } = $props();
 	let menuOpen = $state(false);
+	const isEditor = $derived(/^\/editor(?:\/|$)/.test(page.url.pathname));
 
 	const navigation = [
 		{ label: 'Work', href: '/#professional-work' },
@@ -47,65 +48,67 @@
 <ModeWatcher />
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<header class="site-header">
-	<div class="site-header__inner">
-		<a
-			class="brand"
-			href={resolve('/')}
-			aria-label="Lethabo Maepa - home"
-			onclick={() => (menuOpen = false)}
-		>
-			<img class="brand__mark" src="/logo/mark.svg" width="46" height="33" alt="" />
-			<span>
-				<strong>{data.data.info.name}</strong>
-				<small>Software Engineer</small>
-			</span>
-		</a>
-
-		<nav class="desktop-navigation" aria-label="Primary navigation">
-			{#each navigation as item (item.href)}
-				<a href={resolve(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}
-					>{item.label}</a
-				>
-			{/each}
-		</nav>
-
-		<div class="site-header__actions">
-			{#if !page.url.pathname.startsWith('/editor')}<QuickAccess
-					portfolio={data.data}
-					{navigation}
-					closeMenu={() => (menuOpen = false)}
-				/>{/if}
-			<ModeToggle />
-			<button
-				type="button"
-				class="menu-button"
-				aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-				aria-expanded={menuOpen}
-				onclick={() => (menuOpen = !menuOpen)}
+{#if !isEditor}
+	<header class="site-header">
+		<div class="site-header__inner">
+			<a
+				class="brand"
+				href={resolve('/')}
+				aria-label="Lethabo Maepa - home"
+				onclick={() => (menuOpen = false)}
 			>
-				{#if menuOpen}<X size={20} />{:else}<Menu size={20} />{/if}
-			</button>
-		</div>
-	</div>
+				<img class="brand__mark" src="/logo/mark.svg" width="46" height="33" alt="" />
+				<span>
+					<strong>{data.data.info.name}</strong>
+					<small>Software Engineer</small>
+				</span>
+			</a>
 
-	{#if menuOpen}
-		<nav class="mobile-navigation" aria-label="Mobile navigation">
-			{#each navigation as item (item.href)}
-				<a
-					href={resolve(item.href)}
-					aria-current={isCurrent(item.href) ? 'page' : undefined}
-					onclick={() => (menuOpen = false)}
+			<nav class="desktop-navigation" aria-label="Primary navigation">
+				{#each navigation as item (item.href)}
+					<a href={resolve(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}
+						>{item.label}</a
+					>
+				{/each}
+			</nav>
+
+			<div class="site-header__actions">
+				{#if !page.url.pathname.startsWith('/editor')}<QuickAccess
+						portfolio={data.data}
+						{navigation}
+						closeMenu={() => (menuOpen = false)}
+					/>{/if}
+				<ModeToggle />
+				<button
+					type="button"
+					class="menu-button"
+					aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+					aria-expanded={menuOpen}
+					onclick={() => (menuOpen = !menuOpen)}
 				>
-					{item.label}
-				</a>
-			{/each}
-		</nav>
-	{/if}
-</header>
+					{#if menuOpen}<X size={20} />{:else}<Menu size={20} />{/if}
+				</button>
+			</div>
+		</div>
 
-<main id="main-content" class="site-main" tabindex="-1">
+		{#if menuOpen}
+			<nav class="mobile-navigation" aria-label="Mobile navigation">
+				{#each navigation as item (item.href)}
+					<a
+						href={resolve(item.href)}
+						aria-current={isCurrent(item.href) ? 'page' : undefined}
+						onclick={() => (menuOpen = false)}
+					>
+						{item.label}
+					</a>
+				{/each}
+			</nav>
+		{/if}
+	</header>
+{/if}
+
+<main id="main-content" class={isEditor ? undefined : 'site-main'} tabindex="-1">
 	{@render children()}
 </main>
 
-<Footer info={data.data.info} />
+{#if !isEditor}<Footer info={data.data.info} />{/if}
