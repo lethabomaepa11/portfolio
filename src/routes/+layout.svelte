@@ -3,6 +3,8 @@
 	import { resolve } from '$app/paths';
 	import QuickAccess from '$lib/components/portfolio/QuickAccess.svelte';
 	import Footer from '$lib/custom_components/Footer.svelte';
+	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
+	import { pageKey } from '$lib/portfolio-builder.js';
 	import ModeToggle from '$lib/custom_components/ModeToggle.svelte';
 	import { Menu, X } from 'lucide-svelte';
 	import { ModeWatcher } from 'mode-watcher';
@@ -21,6 +23,8 @@
 		{ label: 'Contact', href: '/#contact' }
 	];
 
+	const design = $derived(isEditor ? null : data.data.design);
+	const designPage = $derived(pageKey(page.url.pathname));
 	let active = $state('');
 	function updateSection() {
 		active =
@@ -107,8 +111,28 @@
 	</header>
 {/if}
 
-<main id="main-content" class={isEditor ? undefined : 'site-main'} tabindex="-1">
+<main
+	id="main-content"
+	class={isEditor ? undefined : 'site-main'}
+	tabindex="-1"
+	style:--portfolio-light-accent={design?.palette.light}
+	style:--portfolio-dark-accent={design?.palette.dark}
+>
 	{@render children()}
+	{#if designPage && designPage !== 'home'}
+		{#each design?.pages[designPage] ?? [] as block (block.id)}
+			<ReusableSection {block} topics={design.topics} />
+		{/each}
+	{/if}
 </main>
 
 {#if !isEditor}<Footer info={data.data.info} />{/if}
+
+<style>
+	.site-main {
+		--portfolio-accent: var(--portfolio-light-accent, #075fc3);
+	}
+	:global(.dark) .site-main {
+		--portfolio-accent: var(--portfolio-dark-accent, #80bbff);
+	}
+</style>

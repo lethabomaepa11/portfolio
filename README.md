@@ -61,3 +61,11 @@ Apply `supabase/migrations/0011_profile_copy.sql` to enable **Editor / Profile**
 The migration copies the legacy headline and About into a private draft, without publishing them
 or changing the existing public copy or CV. **Publish saved draft** makes both fields public.
 **Restore original public copy** switches back to the reviewed defaults and keeps the draft.
+
+### Visual portfolio designer
+
+Apply `supabase/migrations/20261207130000_portfolio_design.sql` to enable saving and publishing in **Editor / Design**. No changes appear publicly until **Publish saved design**. Restore keeps the draft while returning to the original public design.
+
+Home uses registered built-in sections with shared navigation anchors. All other supported public pages and detail templates retain their built-in view and accept registered reusable sections underneath it. Topics are shared across every Currently exploring section.
+
+To register a new reusable section, give it a stable key and declare its editable fields in `src/lib/portfolio-builder.js`. Add its plain-data validation and settings control if needed, then render the component in `ReusableSection.svelte`. Persist plain configuration only; the renderer is selected at build time, never by running user-supplied HTML or code.

@@ -4,12 +4,15 @@
 	import Seo from '$lib/custom_components/SEO.svelte';
 	import Contact from '$lib/pages/Contact.svelte';
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
+	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
+	import { defaultDesign, sectionRegistry } from '$lib/portfolio-builder.js';
 	import { trackRecruiterAction } from '$lib/recruiter-tools.js';
 	import { ArrowUpRight, ArrowDown } from 'lucide-svelte';
 	let { data } = $props();
 	const pageData = $derived(data.data ?? {});
 	const info = $derived(pageData.info ?? {});
 	const work = $derived(pageData.workCaseStudies ?? []);
+	const design = $derived(pageData.design ?? defaultDesign(pageData.interests));
 
 	const projects = $derived(pageData.caseStudies ?? []);
 	const featured = $derived(
@@ -24,115 +27,141 @@
 
 <Seo title="Software Engineer" desc={info.headline + ' · ' + info.location + '. ' + info.intro} />
 <div class="portfolio" class:profile>
-	<header class="opening">
-		<div class="identity">
-			<p class="location">{info.location}</p>
-			<h1>{info.name}<br /><span>Software engineer</span></h1>
-			<p class="role">{info.headline}</p>
-			<p class="lead">{info.intro}</p>
-			<nav aria-label="Introduction">
-				<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a><a
-					href={info.github}>GitHub ↗</a
-				><a href={info.linkedin}>LinkedIn ↗</a>
-				{#if info.resume}
-					<a
-						href={info.resume}
-						target="_blank"
-						rel="noreferrer"
-						onclick={() => trackRecruiterAction('hero_resume', { source: 'home' })}>CV ↗</a
-					>
-				{/if}
-			</nav>
-		</div>
-		{#if current}
-			<div class="showcase">
-				<div class="choices" aria-label="Featured projects" role="group">
-					{#each featured as item (item.slug)}
-						<button aria-pressed={current.slug === item.slug} onclick={() => (selected = item.slug)}
-							>{item.slug === 'nwu-vaal-gkss' ? 'GKSS' : item.title}</button
+	{#snippet introSection()}
+		<header class="opening">
+			<div class="identity">
+				<p class="location">{info.location}</p>
+				<h1>{info.name}<br /><span>Software engineer</span></h1>
+				<p class="role">{info.headline}</p>
+				<p class="lead">{info.intro}</p>
+				<nav aria-label="Introduction">
+					<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a><a
+						href={info.github}>GitHub ↗</a
+					><a href={info.linkedin}>LinkedIn ↗</a>
+					{#if info.resume}
+						<a
+							href={info.resume}
+							target="_blank"
+							rel="noreferrer"
+							onclick={() => trackRecruiterAction('hero_resume', { source: 'home' })}>CV ↗</a
 						>
+					{/if}
+				</nav>
+			</div>
+			{#if current}
+				<div class="showcase">
+					<div class="choices" aria-label="Featured projects" role="group">
+						{#each featured as item (item.slug)}
+							<button
+								aria-pressed={current.slug === item.slug}
+								onclick={() => (selected = item.slug)}
+								>{item.slug === 'nwu-vaal-gkss' ? 'GKSS' : item.title}</button
+							>
+						{/each}
+					</div>
+					<a
+						class="visual"
+						href={'/projects/' + current.slug}
+						aria-label={'Read about ' + current.title}
+					>
+						{#if current.image}<img
+								src={current.image}
+								alt={current.title + ' project image'}
+								fetchpriority="high"
+							/>{:else}<strong>{current.title}</strong>{/if}
+					</a>
+					<div class="caption" aria-live="polite">
+						<small class="muted mb-1 block">{current.status}</small>
+						<a href={'/projects/' + current.slug}
+							>{current.focus ?? current.title} <ArrowUpRight size={18} /></a
+						>
+						<p>{current.rationale ?? current.summary}</p>
+					</div>
+				</div>
+			{/if}
+		</header>
+	{/snippet}
+	{#snippet workSection()}
+		{#if work.length}
+			<section id="professional-work" class="split">
+				<div><h2>Professional work</h2></div>
+				<div class="space-y-6">
+					{#each work as study (study.slug)}
+						<article>
+							<p class="muted">{[study.organization, study.dates].filter(Boolean).join(' / ')}</p>
+							<h3>{study.title}</h3>
+							<p>{study.summary}</p>
+							<a href={resolve('/work/[slug]', { slug: study.slug })}>Read case study</a>
+						</article>
 					{/each}
 				</div>
-				<a
-					class="visual"
-					href={'/projects/' + current.slug}
-					aria-label={'Read about ' + current.title}
-				>
-					{#if current.image}<img
-							src={current.image}
-							alt={current.title + ' project image'}
-							fetchpriority="high"
-						/>{:else}<strong>{current.title}</strong>{/if}
-				</a>
-				<div class="caption" aria-live="polite">
-					<small class="muted mb-1 block">{current.status}</small>
-					<a href={'/projects/' + current.slug}
-						>{current.focus ?? current.title} <ArrowUpRight size={18} /></a
-					>
-					<p>{current.rationale ?? current.summary}</p>
-				</div>
-			</div>
+			</section>
 		{/if}
-	</header>
-	{#if work.length}
-		<section id="professional-work" class="split">
-			<div><h2>Professional work</h2></div>
-			<div class="space-y-6">
-				{#each work as study (study.slug)}
+	{/snippet}
+	{#snippet projectsSection()}
+		<section id="projects">
+			<div class="heading">
+				<h2>More projects</h2>
+				<a href="/projects">All projects ({projects.length}) →</a>
+			</div>
+			{#each projects.filter((p) => !featured.includes(p)).slice(0, 4) as project (project.slug)}
+				<CaseStudyCard {project} compact />
+			{:else}<p>Browse the project collection.</p>{/each}
+		</section>
+	{/snippet}
+	{#snippet experienceSection()}
+		<section id="experience" class="split">
+			<div>
+				<h2>Experience</h2>
+				<a href="/experience">Full timeline →</a>
+			</div>
+			<div>
+				{#each (pageData.careerHighlights ?? []).slice(0, 2) as item (item.id)}
 					<article>
-						<p class="muted">{[study.organization, study.dates].filter(Boolean).join(' / ')}</p>
-						<h3>{study.title}</h3>
-						<p>{study.summary}</p>
-						<a href={resolve('/work/[slug]', { slug: study.slug })}>Read case study</a>
+						<p class="muted">{item.dates}</p>
+						<h3>{item.title}, {item.organization}</h3>
+						<p>{item.proof || item.description}</p>
 					</article>
 				{/each}
 			</div>
 		</section>
+	{/snippet}
+	{#snippet aboutSection()}
+		<section id="about" class="split">
+			<h2>About me</h2>
+			<div>
+				<p>{info.about}</p>
+				<p>{info.growth}</p>
+				<a href="/about">Education and background →</a>
+				<a class="ml-6" id="skills" href="/skills">Technical skills →</a>
+				{#if info.github}<a class="ml-6" href={info.github}>GitHub ↗</a>{/if}
+			</div>
+		</section>
+	{/snippet}
+	{#snippet contactSection()}
+		<Contact {pageData} />
+	{/snippet}
+	{#if design}
+		{@const native = {
+			intro: introSection,
+			work: workSection,
+			projects: projectsSection,
+			experience: experienceSection,
+			about: aboutSection,
+			contact: contactSection
+		}}
+		{#each design.pages.home as block (block.id)}
+			{#if sectionRegistry[block.type]?.native && native[block.type]}
+				{@render native[block.type]()}
+			{:else}
+				<ReusableSection
+					{block}
+					topics={design.topics}
+					anchor={block.id === 'exploring' ? 'ai' : undefined}
+				/>
+			{/if}
+		{/each}
 	{/if}
-	<section id="projects">
-		<div class="heading">
-			<h2>More projects</h2>
-			<a href="/projects">All projects ({projects.length}) →</a>
-		</div>
-		{#each projects.filter((p) => !featured.includes(p)).slice(0, 4) as project (project.slug)}
-			<CaseStudyCard {project} compact />
-		{:else}<p>Browse the project collection.</p>{/each}
-	</section>
-	<section id="experience" class="split">
-		<div>
-			<h2>Experience</h2>
-			<a href="/experience">Full timeline →</a>
-		</div>
-		<div>
-			{#each (pageData.careerHighlights ?? []).slice(0, 2) as item (item.id)}
-				<article>
-					<p class="muted">{item.dates}</p>
-					<h3>{item.title}, {item.organization}</h3>
-					<p>{item.proof || item.description}</p>
-				</article>
-			{/each}
-		</div>
-	</section>
-	<section id="ai" class="split">
-		<h2>Currently exploring</h2>
-		<div>
-			{#each pageData.interests as item (item.title)}<details>
-					<summary>{item.title}</summary>
-					<p>{item.detail}</p>
-				</details>{/each}
-		</div>
-	</section>
-	<section id="about" class="split">
-		<h2>About me</h2>
-		<div>
-			<p>{info.about}</p>
-			<p>{info.growth}</p>
-			<a href="/about">Education and background →</a>
-			<a class="ml-6" id="skills" href="/skills">Technical skills →</a>
-			{#if info.github}<a class="ml-6" href={info.github}>GitHub ↗</a>{/if}
-		</div>
-	</section>
-	<Contact {pageData} />
 </div>
 
 <style>
@@ -140,10 +169,10 @@
 		--ink: hsl(var(--foreground));
 		--quiet: hsl(var(--muted-foreground));
 		--line: hsl(var(--border));
-		--blue: #075fc3;
+		--blue: var(--portfolio-accent, #075fc3);
 	}
 	:global(.dark) .portfolio {
-		--blue: #80bbff;
+		--blue: var(--portfolio-accent, #80bbff);
 	}
 	.opening,
 	.split {
@@ -305,16 +334,6 @@
 	}
 	article + article {
 		margin-top: 2rem;
-	}
-	details {
-		padding: 0.85rem 0;
-		border-bottom: 1px solid var(--line);
-	}
-	summary {
-		cursor: pointer;
-	}
-	details:last-of-type {
-		margin-bottom: 1.5rem;
 	}
 	.profile .opening {
 		grid-template-columns: 1fr;

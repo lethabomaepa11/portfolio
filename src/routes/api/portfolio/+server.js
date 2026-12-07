@@ -3,14 +3,16 @@ import { json } from '@sveltejs/kit';
 import { publicProjects } from '$lib/server/recent-projects.js';
 import { loadPortfolioResume } from '$lib/server/portfolio-resume.js';
 import { readPublicProfile } from '$lib/server/portfolio-profile.js';
+import { publicDesign } from '$lib/server/portfolio-design.js';
 import { readPublicPortfolioEntries } from '$lib/server/portfolio-entries.js';
-import { profile, skillGroups, interests, services } from '$lib/server/portfolio-content.js';
+import { profile, skillGroups, services } from '$lib/server/portfolio-content.js';
 
 export const GET = async ({ locals: { supabase }, fetch, url }) => {
 	const entries = Promise.all([
 		readPublicPortfolioEntries(supabase, 'work'),
 		readPublicPortfolioEntries(supabase, 'experience'),
-		readPublicProfile(supabase)
+		readPublicProfile(supabase),
+		publicDesign(supabase)
 	]);
 	let rows;
 	let resume = null;
@@ -32,7 +34,7 @@ export const GET = async ({ locals: { supabase }, fetch, url }) => {
 		}
 	}
 	const projects = publicProjects(rows ?? []);
-	const [workCaseStudies, experienceEntries, publicProfile] = await entries;
+	const [workCaseStudies, experienceEntries, publicProfile, design] = await entries;
 	return json({
 		success: true,
 		info: { ...publicProfile, resume },
@@ -42,7 +44,8 @@ export const GET = async ({ locals: { supabase }, fetch, url }) => {
 		workCaseStudies,
 		professionalCaseStudy: workCaseStudies[0] ?? null,
 		skillGroups,
-		interests,
+		interests: design.topics,
+		design,
 		services,
 		skills: skillGroups.flatMap((group) =>
 			group.items.map((name) => ({ name, category: group.name }))
