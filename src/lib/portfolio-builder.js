@@ -1,5 +1,6 @@
 // Persist stable keys and plain settings, never component names, HTML or code.
 export const sectionRegistry = {
+	'page-content': { label: 'Existing page content', native: true, required: true, template: true },
 	intro: { label: 'Introduction & featured project', native: true, required: true },
 	work: { label: 'Professional work', native: true, required: true },
 	projects: { label: 'More projects', native: true },
@@ -81,6 +82,20 @@ export function sectionItems(block, data) {
 	return Array.isArray(source) ? source.slice(0, block.limit ?? 3) : [];
 }
 
+export const surfaceOptions = { none: 'Default', muted: 'Muted background', bordered: 'Bordered' };
+export const spacingOptions = { none: 'Default', small: '16 px', large: '48 px' };
+
+export function sectionsFor(design, page) {
+	const blocks = design?.pages[page] ?? [];
+	if (
+		page === 'home' ||
+		!Object.hasOwn(pageRegistry, page) ||
+		blocks.some((block) => block.type === 'page-content')
+	)
+		return blocks;
+	return [{ id: 'page-content', type: 'page-content' }, ...blocks];
+}
+
 export const defaultPalette = { light: '#075fc3', dark: '#80bbff' };
 const homeKeys = ['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact'];
 export const newSection = (type, id) => ({
@@ -155,13 +170,22 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				!Object.hasOwn(sectionRegistry, block.type) ||
 				typeof block.id !== 'string' ||
 				!/^[a-zA-Z0-9-]{1,64}$/.test(block.id) ||
-				ids.has(block.id)
+				ids.has(block.id) ||
+				(block.id === 'page-content') !== (block.type === 'page-content')
 			)
 				throw new Error('Use only registered sections with distinct IDs.');
 			ids.add(block.id);
 			const config = sectionRegistry[block.type];
-			if (config.native && (page !== 'home' || native.has(block.type)))
-				throw new Error('Built-in home sections can only be used once on Home.');
+			if (
+				config.native &&
+				(native.has(block.type) || (config.template ? page === 'home' : page !== 'home'))
+			)
+				throw new Error('A built-in layer can only appear once and only on its original page.');
+			if (
+				(block.surface !== undefined && !Object.hasOwn(surfaceOptions, block.surface)) ||
+				(block.spacing !== undefined && !Object.hasOwn(spacingOptions, block.spacing))
+			)
+				throw new Error('Choose an available section appearance.');
 			if (config.native) native.add(block.type);
 			const binding = block.binding ?? 'manual';
 			const limit = block.limit ?? 3;
@@ -172,6 +196,8 @@ export function normalizeDesign(input, { publish = false } = {}) {
 			return {
 				id: block.id,
 				type: block.type,
+				...(block.surface && block.surface !== 'none' ? { surface: block.surface } : {}),
+				...(block.spacing && block.spacing !== 'none' ? { spacing: block.spacing } : {}),
 				...(config.fields?.includes('heading')
 					? { heading: clean(block.heading, 100, publish) }
 					: {}),
@@ -181,6 +207,7 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				...(config.limit ? { limit } : {})
 			};
 		});
+		if (page !== 'home') pages[page] = sectionsFor({ pages }, page);
 	}
 	if (
 		!pages.home ||

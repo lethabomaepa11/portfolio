@@ -5,7 +5,8 @@ import {
 	moveSection,
 	newSection,
 	normalizeDesign,
-	pageKey
+	pageKey,
+	sectionsFor
 } from '../src/lib/portfolio-builder.js';
 import { publicDesign, saveDesign } from '../src/lib/server/portfolio-design.js';
 
@@ -15,7 +16,7 @@ test('registered sections reorder, reuse, and preserve the homepage navigation a
 	design.pages.home = moveSection(design.pages.home, 4, 1);
 	design.pages.about = [newSection('text', 'custom-1'), newSection('exploring', 'custom-2')];
 	assert.equal(normalizeDesign(design).pages.home[1].type, 'exploring');
-	assert.equal(normalizeDesign(design).pages.about[1].type, 'exploring');
+	assert.equal(normalizeDesign(design).pages.about[2].type, 'exploring');
 	assert.equal(original[1], 'work');
 	assert.equal(pageKey('/projects/mosaic'), 'project-detail');
 	assert.equal(pageKey('/editor'), undefined);
@@ -75,4 +76,27 @@ test('saving a design keeps existing public topics until the saved version is pu
 	await saveDesign(db, { action: 'restore', revision: state.revision });
 	assert.deepEqual(await publicDesign(db), original);
 	assert.equal(state.draft.topics[0].title, 'New private topic');
+});
+
+test('an inner route retains its required native layer and supports placement on both sides', () => {
+	const design = defaultDesign();
+	const header = { ...newSection('text', 'header'), spacing: 'small', surface: 'bordered' };
+	const footer = newSection('exploring', 'footer');
+	design.pages.about = [header, footer];
+	assert.deepEqual(
+		sectionsFor(design, 'about').map(({ id }) => id),
+		['page-content', 'header', 'footer']
+	);
+	design.pages.about = moveSection(sectionsFor(design, 'about'), 0, 1);
+	const validated = normalizeDesign(design);
+	assert.deepEqual(
+		validated.pages.about.map(({ id }) => id),
+		['header', 'page-content', 'footer']
+	);
+	assert.equal(validated.pages.about[0].surface, 'bordered');
+	design.pages.about[0].spacing = 'url(https://invalid.example)';
+	assert.throws(() => normalizeDesign(design), /section appearance/);
+	design.pages.about[0].spacing = 'small';
+	design.pages.home.push({ id: 'page-content', type: 'page-content' });
+	assert.throws(() => normalizeDesign(design), /original page/);
 });

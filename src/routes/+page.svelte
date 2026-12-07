@@ -8,6 +8,7 @@
 	import Experience from '$lib/pages/Experience.svelte';
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
+	import PortfolioBlockFrame from '$lib/components/portfolio/PortfolioBlockFrame.svelte';
 	import { defaultDesign, sectionRegistry } from '$lib/portfolio-builder.js';
 	import { trackRecruiterAction } from '$lib/recruiter-tools.js';
 	import { ArrowUpRight, ArrowDown } from 'lucide-svelte';
@@ -153,13 +154,9 @@
 					/>
 				{/if}
 			{/snippet}
-			{#if canvas?.active}
-				<div data-portfolio-block={block.id} data-portfolio-block-type={block.type}>
-					{@render content()}
-				</div>
-			{:else}
+			<PortfolioBlockFrame {block} canvas={Boolean(canvas?.active)}>
 				{@render content()}
-			{/if}
+			</PortfolioBlockFrame>
 		{/each}
 	{/if}
 </div>

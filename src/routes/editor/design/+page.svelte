@@ -35,6 +35,9 @@
 		sectionBody,
 		sectionItems,
 		sectionRegistry,
+		sectionsFor,
+		spacingOptions,
+		surfaceOptions,
 		textBindings
 	} from '$lib/portfolio-builder.js';
 	import './designer.css';
@@ -52,6 +55,8 @@
 		blog: '/blog'
 	};
 	const sourceRules = {
+		'page-content':
+			'Published route content. Move this layer as a whole without changing its internal template.',
 		intro: 'Profile, hosted CV, and featured public projects.',
 		work: 'Only published work case studies.',
 		projects: 'Reviewed public projects.',
@@ -91,7 +96,7 @@
 	let redoStack = $state([]);
 
 	const pageId = $derived(route === 'home-profile' ? 'home' : route);
-	const blocks = $derived(draft?.pages[pageId] ?? []);
+	const blocks = $derived(sectionsFor(draft, pageId));
 	const selected = $derived(blocks.find((block) => block.id === selectedId));
 	const dirty = $derived(Boolean(draft && JSON.stringify(draft) !== saved));
 	const records = $derived(
@@ -123,7 +128,8 @@
 	const available = $derived(
 		Object.entries(sectionRegistry).filter(
 			([type, spec]) =>
-				!spec.native || (pageId === 'home' && !blocks.some((block) => block.type === type))
+				!spec.native ||
+				(!spec.template && pageId === 'home' && !blocks.some((block) => block.type === type))
 		)
 	);
 	let dragTarget = $state('');
@@ -206,7 +212,7 @@
 	});
 
 	function select(id, fromCanvas = false) {
-		if (id !== 'page-content' && !blocks.some((block) => block.id === id)) return;
+		if (!blocks.some((block) => block.id === id)) return;
 		selectedId = id;
 		library = false;
 		if (fromCanvas && window.matchMedia('(max-width: 760px)').matches) pane = 'inspect';
@@ -227,7 +233,7 @@
 						? posts
 						: [];
 		chosenRecord = recordsForRoute?.[0]?.slug ?? '';
-		selectedId = draft?.pages[route === 'home-profile' ? 'home' : route]?.[0]?.id ?? 'page-content';
+		selectedId = sectionsFor(draft, route === 'home-profile' ? 'home' : route)[0]?.id ?? '';
 		reloadFrame();
 	}
 	function chooseRecord(event) {
@@ -482,17 +488,9 @@
 					<p class="ui-copy">
 						{pageId === 'home'
 							? 'Drag a layer or move it with the arrow buttons.'
-							: 'The existing page stays in place. Add reusable layers beneath it.'}
+							: 'Place reusable layers above or below the existing page content.'}
 					</p>
 					<ol class="visual-layer-list">
-						{#if pageId !== 'home'}<li>
-								<button
-									type="button"
-									class="layer-name"
-									aria-current={selectedId === 'page-content' ? 'true' : undefined}
-									onclick={() => select('page-content')}>Existing page content</button
-								>
-							</li>{/if}
 						{#each blocks as block, index (block.id)}
 							<li
 								class:target={dragTarget === block.id}
@@ -684,6 +682,45 @@
 							</select>
 						{/if}
 					</div>
+					<div class="inspect-group">
+						<h3>Appearance</h3>
+						<label for="inspector-surface">Section surface</label>
+						<select
+							id="inspector-surface"
+							value={selected.surface ?? 'none'}
+							disabled={busy}
+							onchange={(event) => {
+								changed();
+								const value = event.currentTarget.value;
+								const next = blocks.map((block) =>
+									block.id === selectedId ? { ...block, surface: value } : block
+								);
+								draft.pages[pageId] = next;
+							}}
+						>
+							{#each Object.entries(surfaceOptions) as [value, label] (value)}<option {value}
+									>{label}</option
+								>{/each}
+						</select>
+						<label for="inspector-spacing">Spacing above</label>
+						<select
+							id="inspector-spacing"
+							value={selected.spacing ?? 'none'}
+							disabled={busy}
+							onchange={(event) => {
+								changed();
+								const value = event.currentTarget.value;
+								const next = blocks.map((block) =>
+									block.id === selectedId ? { ...block, spacing: value } : block
+								);
+								draft.pages[pageId] = next;
+							}}
+						>
+							{#each Object.entries(spacingOptions) as [value, label] (value)}<option {value}
+									>{label}</option
+								>{/each}
+						</select>
+					</div>
 					{#if sectionRegistry[selected.type].fields}
 						<div class="inspect-group">
 							<h3>Content</h3>
@@ -763,14 +800,6 @@
 								>{/if}
 						</div>
 					{/if}
-				{:else if selectedId === 'page-content'}
-					<div class="inspect-group">
-						<h3>Existing page content</h3>
-						<p class="ui-copy">
-							This is the real route and its published data. Add registered components after it;
-							this template’s built-in layout is not editable yet.
-						</p>
-					</div>
 				{:else}
 					<div class="inspect-group">
 						<h3>Accent colors</h3>

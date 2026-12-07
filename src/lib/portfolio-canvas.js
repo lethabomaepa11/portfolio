@@ -46,11 +46,7 @@ export function connectPortfolioCanvas({ channel, update }) {
 		if (node) node.setAttribute('data-portfolio-selected', '');
 		const bounds = node?.getBoundingClientRect();
 		grip.hidden =
-			!bounds ||
-			selected === 'page-content' ||
-			bounds.bottom < 70 ||
-			bounds.top + 8 > innerHeight ||
-			bounds.right < 100;
+			!bounds || bounds.bottom < 70 || bounds.top + 8 > innerHeight || bounds.right < 100;
 		if (!grip.hidden) {
 			grip.style.top = Math.max(64, bounds.top + 8) + 'px';
 			grip.style.left =
@@ -95,8 +91,7 @@ export function connectPortfolioCanvas({ channel, update }) {
 			dragTarget?.removeAttribute('data-portfolio-drop');
 			dragTarget = block;
 			const to = block?.getAttribute('data-portfolio-block');
-			if (to && to !== dragged && to !== 'page-content')
-				block.setAttribute('data-portfolio-drop', '');
+			if (to && to !== dragged) block.setAttribute('data-portfolio-drop', '');
 		}
 	}
 
@@ -167,7 +162,7 @@ export function connectPortfolioCanvas({ channel, update }) {
 		(event) => {
 			suppress(event);
 			const to = blockAt(event.target)?.getAttribute('data-portfolio-block');
-			if (dragged && validBlockId(to) && to !== dragged && to !== 'page-content') {
+			if (dragged && validBlockId(to) && to !== dragged) {
 				emit('move', { from: dragged, to });
 			}
 			stopDragging();

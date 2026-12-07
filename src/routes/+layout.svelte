@@ -6,7 +6,8 @@
 	import QuickAccess from '$lib/components/portfolio/QuickAccess.svelte';
 	import Footer from '$lib/custom_components/Footer.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
-	import { pageKey } from '$lib/portfolio-builder.js';
+	import { pageKey, sectionsFor } from '$lib/portfolio-builder.js';
+	import PortfolioBlockFrame from '$lib/components/portfolio/PortfolioBlockFrame.svelte';
 	import ModeToggle from '$lib/custom_components/ModeToggle.svelte';
 	import { Menu, X } from 'lucide-svelte';
 	import { ModeWatcher } from 'mode-watcher';
@@ -146,23 +147,18 @@
 	style:--portfolio-light-accent={design?.palette.light}
 	style:--portfolio-dark-accent={design?.palette.dark}
 >
-	{#if inCanvas && designPage && designPage !== 'home'}
-		<div data-portfolio-block="page-content" data-portfolio-block-type="page-content">
-			{@render children()}
-		</div>
+	{#if designPage && designPage !== 'home' && !isEditor}
+		{#each sectionsFor(design, designPage) as block (block.id)}
+			<PortfolioBlockFrame {block} canvas={inCanvas}>
+				{#if block.type === 'page-content'}
+					{@render children()}
+				{:else}
+					<ReusableSection {block} topics={design?.topics} pageData={data.data} />
+				{/if}
+			</PortfolioBlockFrame>
+		{/each}
 	{:else}
 		{@render children()}
-	{/if}
-	{#if designPage && designPage !== 'home'}
-		{#each design?.pages[designPage] ?? [] as block (block.id)}
-			{#if inCanvas}
-				<div data-portfolio-block={block.id} data-portfolio-block-type={block.type}>
-					<ReusableSection {block} topics={design.topics} pageData={data.data} />
-				</div>
-			{:else}
-				<ReusableSection {block} topics={design.topics} pageData={data.data} />
-			{/if}
-		{/each}
 	{/if}
 </main>
 

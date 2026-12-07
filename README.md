@@ -66,7 +66,7 @@ or changing the existing public copy or CV. **Publish saved draft** makes both f
 
 Apply `supabase/migrations/20261207130000_portfolio_design.sql` to enable saving and publishing in **Editor / Design**. No changes appear publicly until **Publish saved design**. Restore keeps the draft while returning to the original public design.
 
-Home uses registered built-in sections with shared navigation anchors. All other supported public pages and detail templates retain their built-in view and accept registered reusable sections underneath it. Topics are shared across every Currently exploring section.
+Home uses registered built-in sections with shared navigation anchors. All other supported public pages and detail templates retain their built-in view and accept registered reusable layers above or below it. Topics are shared across every Currently exploring section.
 
 To register a new reusable section, give it a stable key and declare its editable fields in `src/lib/portfolio-builder.js`. Add its plain-data validation and settings control if needed, then render the component in `ReusableSection.svelte`. Persist plain configuration only; the renderer is selected at build time, never by running user-supplied HTML or code.
 
@@ -76,4 +76,6 @@ Open **Editor / Design** to use `/editor/design`. The middle frame loads an auth
 
 The workspace consumes the backend with the generated Orval client. Edit `openapi/portfolio.json` to change the contract and run `npm run openapi:generate` to regenerate it. Plain-text sections may use manual text or an allowed public profile text field; project and work collections use their matching list renderer and never bind to arbitrary URLs, API paths or HTML.
 
-The Home layout is editable. Other routes show their existing published template with reusable layers underneath. Changes to those built-in templates, absolute positioning and pixel-level style overrides are not implemented.
+Arrange registered layers on Home and place reusable layers before or after the existing content on supported routes. Layer appearance supports spacing and surfaces. The built-in detail templates still move as a whole: editing their individual fields, absolute positioning and pixel-level overrides are not implemented.
+
+To run the isolated full-browser test, build first (`npm run build`), then run `node tests/portfolio-designer.browser.mjs`. It exercises actual local routes with a fake backend and cannot write to production. Set `DESIGNER_TEST_BROWSER` if Edge is installed elsewhere.

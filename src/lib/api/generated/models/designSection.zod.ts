@@ -13,11 +13,13 @@ export const designSectionLimitMax = 6;
 
 export const DesignSection = zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
-  "limit": zod.int().min(designSectionLimitMin).max(designSectionLimitMax).optional()
+  "limit": zod.int().min(designSectionLimitMin).max(designSectionLimitMax).optional(),
+  "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
+  "spacing": zod.enum(['none', 'small', 'large']).optional()
 })
 
 export type DesignSection = zod.input<typeof DesignSection>;

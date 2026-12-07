@@ -232,7 +232,8 @@
               "contact",
               "text",
               "project-list",
-              "work-list"
+              "work-list",
+              "page-content"
             ]
           },
           "heading": {
@@ -254,6 +255,22 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 6
+          },
+          "surface": {
+            "type": "string",
+            "enum": [
+              "none",
+              "muted",
+              "bordered"
+            ]
+          },
+          "spacing": {
+            "type": "string",
+            "enum": [
+              "none",
+              "small",
+              "large"
+            ]
           }
         },
         "required": [
