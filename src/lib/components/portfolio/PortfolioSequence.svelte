@@ -4,10 +4,9 @@
 	import { page } from '$app/state';
 
 	let { name = 'Lethabo Maepa' } = $props();
-	let phase = $state('');
+	let phase = $state('initial');
 	let timeout;
 	let release;
-	let windowShown = false;
 	let openingQueued = false;
 	let generation = 0;
 
@@ -37,10 +36,26 @@
 	}
 
 	function onWindowShow(event) {
-		if (windowShown && !event?.persisted) return;
-		windowShown = true;
+		// New documents paint the initial shutters in server-rendered HTML.
+		// A back/forward-cache restore instead replays them when the window returns.
+		if (!event.persisted) return;
 		openingQueued = isPublic(page.url) && !location.hash && scrollY < 20;
 		showQueuedOpening();
+	}
+
+	function playOutbound(event) {
+		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey ||
+			event.ctrlKey || event.shiftKey || !motionAllowed() || !isPublic(page.url)) return;
+		const link = event.composedPath().find((element) => element instanceof HTMLAnchorElement);
+		if (!link?.hasAttribute('href') || link.hasAttribute('download') || link.hasAttribute('ping') ||
+			link.hasAttribute('referrerpolicy') || link.relList.contains('noreferrer') ||
+			(link.target && link.target.toLowerCase() !== '_self')) return;
+		const url = new URL(link.href, location.href);
+		if (!['http:', 'https:'].includes(url.protocol) || url.origin === location.origin) return;
+		event.preventDefault();
+		clearSignal();
+		phase = 'closing';
+		timeout = setTimeout(() => location.assign(url.href), 250);
 	}
 
 	function showQueuedOpening() {
@@ -56,14 +71,16 @@
 	}
 
 	onMount(() => {
-		// Hydration can finish after pageshow on a cached or fast connection.
-		if (document.readyState === 'complete') onWindowShow();
+		if (location.hash || !motionAllowed() || scrollY > 20) clearSignal();
+		else timeout = setTimeout(clearSignal, 760);
+		window.addEventListener('click', playOutbound);
 		const media = matchMedia('(prefers-reduced-motion: reduce)');
 		const onMotionChange = () => {
 			if (media.matches) onWindowHide();
 		};
 		media.addEventListener('change', onMotionChange);
 		return () => {
+			window.removeEventListener('click', playOutbound);
 			media.removeEventListener('change', onMotionChange);
 			onWindowHide();
 		};
@@ -107,7 +124,8 @@
 		<div
 			class="opening-signal"
 			class:closing={phase === 'closing'}
-			data-portfolio-opening={phase === 'opening' ? '' : undefined}
+			class:initial={phase === 'initial'}
+			data-portfolio-opening={phase !== 'closing' ? '' : undefined}
 			data-portfolio-closing={phase === 'closing' ? '' : undefined}
 			aria-hidden="true"
 		>
@@ -137,6 +155,12 @@
 			overflow: hidden;
 			isolation: isolate;
 			pointer-events: none;
+		}
+		.initial {
+			animation: clear-initial 0s linear 0.76s forwards;
+		}
+		:global(html:has(:target)) .initial {
+			display: none;
 		}
 		.shutter {
 			position: absolute;
@@ -197,6 +221,9 @@
 		.closing .signal-core {
 			animation: close-core 0.24s ease-out both;
 		}
+	}
+	@keyframes clear-initial {
+		to { visibility: hidden; }
 	}
 	@keyframes close-core {
 		from {
