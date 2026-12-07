@@ -6,6 +6,7 @@
 	import Loading from '$lib/custom_components/Loading.svelte';
 	import ResumeCard from '$lib/components/portfolio/ResumeCard.svelte';
 	import ContentEditor from '$lib/components/portfolio/ContentEditor.svelte';
+	import ProfileCopyEditor from '$lib/components/portfolio/ProfileCopyEditor.svelte';
 
 	import {
 		Plus,
@@ -28,7 +29,6 @@
 	let { data } = $props();
 	let projects = $state([]);
 	let skills = $state([]);
-	let aboutInfo = $state({ about: '', headline: '' });
 	let recordsLoading = $state(true);
 	let recordsError = $state('');
 	let retry = $state(0);
@@ -52,7 +52,7 @@
 			id: 'home',
 			label: 'Profile',
 			title: 'Profile & CV',
-			description: 'Preview the PDF visitors see, or update it without touching your profile copy.',
+			description: 'Edit your public headline and About text, or manage the PDF visitors see.',
 			icon: House
 		},
 		{
@@ -88,12 +88,14 @@
 	];
 	let activeTab = $state('home');
 	let contentEditor = $state();
+	let profileEditor = $state();
 	const currentSection = $derived(
 		sections.find((section) => section.id === activeTab) ?? sections[0]
 	);
 	function selectSection(id) {
-		if (activeTab === id || (activeTab === 'content' && contentEditor && !contentEditor.canLeave()))
-			return;
+		if (activeTab === id) return;
+		if (activeTab === 'content' && contentEditor && !contentEditor.canLeave()) return;
+		if (activeTab === 'home' && profileEditor && !profileEditor.canLeave()) return;
 		activeTab = id;
 		if (id === 'blog') void fetchBlogPosts();
 	}
@@ -193,31 +195,6 @@
 		}
 	};
 
-	const updateInfo = async (e) => {
-		e.preventDefault();
-		isLoading = true;
-		try {
-			const formData = new FormData();
-			formData.append('id', 1);
-			formData.append('about', aboutInfo.about);
-			formData.append('headline', aboutInfo.headline);
-			const response = await fetch('/api/info/update', {
-				method: 'POST',
-				body: formData
-			});
-			const res = await response.json();
-			if (res.success) {
-				showToast('Stored profile notes saved');
-			} else {
-				showToast(res.error || 'Failed to update info', 'error');
-			}
-		} catch {
-			showToast('Network error updating info', 'error');
-		} finally {
-			isLoading = false;
-		}
-	};
-
 	const updateContactInfo = async (e) => {
 		e.preventDefault();
 		isLoading = true;
@@ -300,7 +277,6 @@
 			publicProjectIds = rows.publicProjectIds ?? [];
 			skills = rows.skills ?? [];
 			contactInfo = { ...rows.info };
-			aboutInfo = { about: rows.info?.about ?? '', headline: rows.info?.headline ?? '' };
 		} catch {
 			if (!signal.aborted)
 				recordsError = 'Could not load the editor records. Your saved data has not changed.';
@@ -354,9 +330,7 @@
 				</button>
 			{/each}
 		</nav>
-		<p class="studio-rail__note">
-			Public copy is reviewed in GitHub. Private notes stay in the editor.
-		</p>
+		<p class="studio-rail__note">Drafts stay private until you choose to publish them.</p>
 	</aside>
 
 	<section class="studio-content" aria-labelledby="studio-section-heading">
@@ -375,40 +349,7 @@
 			<div class="studio-grid">
 				<ResumeCard currentResume={data?.data?.info?.resume ?? null} />
 				<div class="studio-stack">
-					<details class="studio-card studio-fold">
-						<summary
-							><span>Profile notes<small>Private notes · not live</small></span><ChevronDown
-								size={16}
-								aria-hidden="true"
-							/></summary
-						>
-						<form onsubmit={updateInfo} class="studio-card__pad space-y-4">
-							<p class="text-sm text-muted-foreground">
-								These notes do not overwrite the reviewed headline or About page.
-							</p>
-							<div>
-								<label for="about" class="mb-1.5 block text-sm font-medium">About</label>
-								<textarea
-									id="about"
-									class="w-full rounded-lg border border-border bg-background p-3 text-sm"
-									rows="5"
-									placeholder="Write your about section..."
-									bind:value={aboutInfo.about}></textarea>
-							</div>
-							<div>
-								<label for="headline" class="mb-1.5 block text-sm font-medium">Headline</label>
-								<input
-									id="headline"
-									class="w-full rounded-lg border border-border bg-background p-3 text-sm"
-									placeholder="e.g. Full-Stack Developer"
-									bind:value={aboutInfo.headline}
-								/>
-							</div>
-							<Button type="submit" class="w-full md:w-auto"
-								><Save class="mr-2" size={16} /> Save notes</Button
-							>
-						</form>
-					</details>
+					<ProfileCopyEditor bind:this={profileEditor} />
 					<details class="studio-card studio-fold">
 						<summary
 							><span>Stored skills<small>{skills.length} saved · not live</small></span><ChevronDown

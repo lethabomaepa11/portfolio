@@ -54,3 +54,10 @@ not overwrite existing entries or modify the resume. Both tables are private and
 needs its existing `SUPABASE_SERVICE_ROLE_KEY` to access them. Do not add the key to GitHub.
 Without the migration the public site uses the existing reviewed copy and the editor shows a
 setup message. Apply the migration through the normal reviewed Supabase release process.
+
+### Profile headline and About
+
+Apply `supabase/migrations/0011_profile_copy.sql` to enable **Editor / Profile** copy editing.
+The migration copies the legacy headline and About into a private draft, without publishing them
+or changing the existing public copy or CV. **Publish saved draft** makes both fields public.
+**Restore original public copy** switches back to the reviewed defaults and keeps the draft.

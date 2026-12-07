@@ -2,13 +2,15 @@ import { readProject } from '$lib/server/project-fields.js';
 import { json } from '@sveltejs/kit';
 import { publicProjects } from '$lib/server/recent-projects.js';
 import { loadPortfolioResume } from '$lib/server/portfolio-resume.js';
+import { readPublicProfile } from '$lib/server/portfolio-profile.js';
 import { readPublicPortfolioEntries } from '$lib/server/portfolio-entries.js';
 import { profile, skillGroups, interests, services } from '$lib/server/portfolio-content.js';
 
 export const GET = async ({ locals: { supabase }, fetch, url }) => {
 	const entries = Promise.all([
 		readPublicPortfolioEntries(supabase, 'work'),
-		readPublicPortfolioEntries(supabase, 'experience')
+		readPublicPortfolioEntries(supabase, 'experience'),
+		readPublicProfile(supabase)
 	]);
 	let rows;
 	let resume = null;
@@ -30,10 +32,10 @@ export const GET = async ({ locals: { supabase }, fetch, url }) => {
 		}
 	}
 	const projects = publicProjects(rows ?? []);
-	const [workCaseStudies, experienceEntries] = await entries;
+	const [workCaseStudies, experienceEntries, publicProfile] = await entries;
 	return json({
 		success: true,
-		info: { ...profile, resume },
+		info: { ...publicProfile, resume },
 		projects,
 		caseStudies: projects,
 		careerHighlights: experienceEntries,
