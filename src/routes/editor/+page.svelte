@@ -312,6 +312,23 @@
 {/if}
 
 <div class="studio-board">
+	<header class="studio-hero">
+		<div>
+			<span class="studio-kicker">Portfolio Studio</span>
+			<h1 id="studio-section-heading">{currentSection.title}</h1>
+			<p>{currentSection.description}</p>
+		</div>
+		{#if !recordsLoading && !recordsError && activeTab === 'home'}
+			<div class="studio-hero__meta">
+				<span class="studio-pill is-public"
+					>{publicProjectIds.length} public {publicProjectIds.length === 1
+						? 'project'
+						: 'projects'}</span
+				>
+				{#if data?.data?.info?.resume}<span class="studio-pill">Supabase CV linked</span>{/if}
+			</div>
+		{/if}
+	</header>
 	<aside class="studio-rail">
 		<span class="studio-kicker">Workspace</span>
 		<nav class="studio-nav" aria-label="Editor sections">
@@ -330,332 +347,313 @@
 		</p>
 	</aside>
 
-	<div class="studio-content">
-		<header class="studio-hero">
-			<div>
-				<span class="studio-kicker">Portfolio Studio</span>
-				<h1 id="studio-section-heading">{currentSection.title}</h1>
-				<p>{currentSection.description}</p>
+	<section class="studio-content" aria-labelledby="studio-section-heading">
+		{#if recordsLoading}
+			<p class="studio-card studio-card__pad text-sm text-muted-foreground" role="status">
+				Loading your editor records…
+			</p>
+		{:else if recordsError}
+			<div class="studio-card studio-card__pad">
+				<p role="alert">{recordsError}</p>
+				<Button class="mt-3" onclick={() => retry++}>Retry</Button>
 			</div>
-			{#if !recordsLoading && !recordsError && activeTab === 'home'}
-				<div class="studio-hero__meta">
-					<span class="studio-pill is-public"
-						>{publicProjectIds.length} public {publicProjectIds.length === 1
-							? 'project'
-							: 'projects'}</span
-					>
-					{#if data?.data?.info?.resume}<span class="studio-pill">Supabase CV linked</span>{/if}
-				</div>
-			{/if}
-		</header>
-
-		<section aria-labelledby="studio-section-heading">
-			{#if recordsLoading}
-				<p class="studio-card studio-card__pad text-sm text-muted-foreground" role="status">
-					Loading your editor records…
-				</p>
-			{:else if recordsError}
-				<div class="studio-card studio-card__pad">
-					<p role="alert">{recordsError}</p>
-					<Button class="mt-3" onclick={() => retry++}>Retry</Button>
-				</div>
-			{:else if activeTab === 'home' && !isLoading}
-				<div class="studio-grid">
-					<ResumeCard currentResume={data?.data?.info?.resume ?? null} />
-					<div class="studio-stack">
-						<details class="studio-card studio-fold">
-							<summary
-								><span>Profile notes<small>Private notes · not live</small></span><ChevronDown
-									size={16}
-									aria-hidden="true"
-								/></summary
-							>
-							<form onsubmit={updateInfo} class="studio-card__pad space-y-4">
-								<p class="text-sm text-muted-foreground">
-									These notes do not overwrite the reviewed headline or About page.
-								</p>
-								<div>
-									<label for="about" class="mb-1.5 block text-sm font-medium">About</label>
-									<textarea
-										id="about"
-										class="w-full rounded-lg border border-border bg-background p-3 text-sm"
-										rows="5"
-										placeholder="Write your about section..."
-										bind:value={aboutInfo.about}></textarea>
-								</div>
-								<div>
-									<label for="headline" class="mb-1.5 block text-sm font-medium">Headline</label>
-									<input
-										id="headline"
-										class="w-full rounded-lg border border-border bg-background p-3 text-sm"
-										placeholder="e.g. Full-Stack Developer"
-										bind:value={aboutInfo.headline}
-									/>
-								</div>
-								<Button type="submit" class="w-full md:w-auto"
-									><Save class="mr-2" size={16} /> Save notes</Button
-								>
-							</form>
-						</details>
-						<details class="studio-card studio-fold">
-							<summary
-								><span>Stored skills<small>{skills.length} saved · not live</small></span
-								><ChevronDown size={16} aria-hidden="true" /></summary
-							>
-							<div class="studio-card__pad">
-								<p class="mb-4 text-sm text-muted-foreground">
-									The public skills list is reviewed separately in GitHub.
-								</p>
-								<div class="mb-4 flex gap-2">
-									<input
-										bind:value={newSkill}
-										class="flex-1 rounded-lg border border-border bg-background p-2.5 text-sm"
-										placeholder="Add a new skill..."
-										onkeydown={(e) => {
-											if (e.key === 'Enter') {
-												e.preventDefault();
-												addSkill();
-											}
-										}}
-									/>
-									<Button onclick={addSkill} disabled={!newSkill.trim()}>
-										<Plus class="mr-2" size={16} /> Add
-									</Button>
-								</div>
-								{#if skills.length === 0}
-									<p class="text-sm text-muted-foreground">
-										No skills yet. Add your first one above.
-									</p>
-								{:else}
-									<div class="flex flex-wrap gap-2">
-										{#each skills as skill (skill.id)}
-											<div
-												class="group flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm"
-											>
-												{skill.skill ?? skill}
-												<button
-													type="button"
-													onclick={() => deleteSkill(skill.id)}
-													class="rounded-full p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-red-500 group-hover:opacity-100"
-													aria-label="Remove {skill.skill ?? skill}"
-												>
-													<X size={12} />
-												</button>
-											</div>
-										{/each}
-									</div>
-								{/if}
-							</div>
-						</details>
-					</div>
-				</div>
-			{:else if activeTab === 'projects' && !isLoading}
+		{:else if activeTab === 'home' && !isLoading}
+			<div class="studio-grid">
+				<ResumeCard currentResume={data?.data?.info?.resume ?? null} />
 				<div class="studio-stack">
-					<div class="studio-card studio-card__pad">
-						<div class="flex flex-wrap items-end justify-between gap-3">
-							<div class="min-w-0 flex-1">
-								<label for="project-query" class="mb-1.5 block text-sm font-semibold"
-									>Find a project</label
-								>
+					<details class="studio-card studio-fold">
+						<summary
+							><span>Profile notes<small>Private notes · not live</small></span><ChevronDown
+								size={16}
+								aria-hidden="true"
+							/></summary
+						>
+						<form onsubmit={updateInfo} class="studio-card__pad space-y-4">
+							<p class="text-sm text-muted-foreground">
+								These notes do not overwrite the reviewed headline or About page.
+							</p>
+							<div>
+								<label for="about" class="mb-1.5 block text-sm font-medium">About</label>
+								<textarea
+									id="about"
+									class="w-full rounded-lg border border-border bg-background p-3 text-sm"
+									rows="5"
+									placeholder="Write your about section..."
+									bind:value={aboutInfo.about}></textarea>
+							</div>
+							<div>
+								<label for="headline" class="mb-1.5 block text-sm font-medium">Headline</label>
 								<input
-									id="project-query"
-									type="search"
-									bind:value={projectQuery}
-									placeholder="Search title or slug"
-									class="w-full rounded-lg border bg-background p-2.5 text-base sm:text-sm"
+									id="headline"
+									class="w-full rounded-lg border border-border bg-background p-3 text-sm"
+									placeholder="e.g. Full-Stack Developer"
+									bind:value={aboutInfo.headline}
 								/>
 							</div>
-							<Button onclick={() => goto('/editor/project')}><Plus size={16} /> Add project</Button
+							<Button type="submit" class="w-full md:w-auto"
+								><Save class="mr-2" size={16} /> Save notes</Button
 							>
-						</div>
-						<p class="mt-3 text-sm text-muted-foreground">
-							{filteredProjects.length} shown · {publicProjectIds.length} public of {projects.length}
-							stored
-						</p>
-					</div>
-					{#if filteredProjects.length === 0}
-						<div class="studio-card studio-card__pad text-sm text-muted-foreground">
-							{projects.length ? 'No projects match your search.' : 'No projects yet.'}
-						</div>
-					{:else}
-						<div class="studio-projects">
-							{#each filteredProjects as project (project.id)}
-								{@const isPublic = publicProjectIds.includes(project.id)}
-								<article class="studio-card">
-									<div class="studio-project-cover">
-										{#if project.image}<img src={project.image} alt="" loading="lazy" />
-										{:else}<FolderCode size={30} aria-hidden="true" />{/if}
-									</div>
-									<div class="space-y-2 p-4">
-										<span class="studio-pill" class:is-public={isPublic}
-											>{project.confidential
-												? 'Confidential'
-												: isPublic
-													? 'Public'
-													: 'Not public'}</span
+						</form>
+					</details>
+					<details class="studio-card studio-fold">
+						<summary
+							><span>Stored skills<small>{skills.length} saved · not live</small></span><ChevronDown
+								size={16}
+								aria-hidden="true"
+							/></summary
+						>
+						<div class="studio-card__pad">
+							<p class="mb-4 text-sm text-muted-foreground">
+								The public skills list is reviewed separately in GitHub.
+							</p>
+							<div class="mb-4 flex gap-2">
+								<input
+									bind:value={newSkill}
+									class="flex-1 rounded-lg border border-border bg-background p-2.5 text-sm"
+									placeholder="Add a new skill..."
+									onkeydown={(e) => {
+										if (e.key === 'Enter') {
+											e.preventDefault();
+											addSkill();
+										}
+									}}
+								/>
+								<Button onclick={addSkill} disabled={!newSkill.trim()}>
+									<Plus class="mr-2" size={16} /> Add
+								</Button>
+							</div>
+							{#if skills.length === 0}
+								<p class="text-sm text-muted-foreground">
+									No skills yet. Add your first one above.
+								</p>
+							{:else}
+								<div class="flex flex-wrap gap-2">
+									{#each skills as skill (skill.id)}
+										<div
+											class="group flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm"
 										>
-										<h2 class="break-words text-base font-semibold">{project.title}</h2>
-										<p class="line-clamp-2 text-sm text-muted-foreground">{project.description}</p>
-									</div>
-									<div class="studio-project-actions">
-										<Button variant="outline" size="sm" onclick={() => editProject(project)}
-											><Edit size={14} /> Edit</Button
-										>
-										{#if isPublic}<a
-												class="studio-tool"
-												href={'/projects/' + encodeURIComponent(project.slug)}>View</a
-											>{/if}
-										<Button
-											variant="ghost"
-											size="sm"
-											class="ml-auto text-destructive"
-											onclick={() =>
-												confirmThen(
-													'Delete project',
-													'Permanently delete "' + project.title + '"?',
-													() => deleteProject(project.id)
-												)}><Trash size={14} /> Delete</Button
-										>
-									</div>
-								</article>
-							{/each}
-						</div>
-					{/if}
-				</div>
-			{:else if activeTab === 'contact' && !isLoading}
-				<form onsubmit={updateContactInfo} class="studio-card studio-card__pad max-w-2xl space-y-5">
-					<h2 class="text-xl font-semibold">Stored contact details</h2>
-					<p class="text-sm text-muted-foreground">
-						These fields do not change the reviewed public links or the Brevo delivery address.
-					</p>
-					<div>
-						<label for="email" class="mb-1.5 block text-sm font-medium">Email</label>
-						<input
-							id="email"
-							name="email"
-							type="email"
-							bind:value={contactInfo.email}
-							class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
-						/>
-					</div>
-					<div>
-						<label for="phone" class="mb-1.5 block text-sm font-medium">Phone</label>
-						<input
-							id="phone"
-							name="phone"
-							bind:value={contactInfo.phone}
-							class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
-						/>
-					</div>
-					<div>
-						<label for="linkedin" class="mb-1.5 block text-sm font-medium">LinkedIn</label>
-						<input
-							id="linkedin"
-							name="linkedin"
-							type="url"
-							bind:value={contactInfo.linkedin}
-							class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
-							placeholder="https://linkedin.com/in/..."
-						/>
-					</div>
-					<div>
-						<label for="github" class="mb-1.5 block text-sm font-medium">GitHub</label>
-						<input
-							id="github"
-							name="github"
-							type="url"
-							bind:value={contactInfo.github}
-							class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
-							placeholder="https://github.com/..."
-						/>
-					</div>
-					<Button type="submit" class="w-full md:w-auto"
-						><Save class="mr-2" size={16} /> Save Contact Info</Button
-					>
-				</form>
-			{:else if activeTab === 'blog'}
-				<div class="mb-20">
-					<div class="mb-6 flex items-center justify-between">
-						<h2 class="text-xl font-semibold">Manage Blog Posts</h2>
-						<Button onclick={() => goto('/editor/blog')}>
-							<Plus class="mr-2" size={16} /> Add Post
-						</Button>
-					</div>
-
-					{#if blogLoading}
-						<div class="flex items-center justify-center py-12">
-							<p class="text-sm text-muted-foreground">Loading posts...</p>
-						</div>
-					{:else if blogPosts.length === 0}
-						<div class="rounded-xl border border-border bg-card p-12 text-center">
-							<p class="text-sm text-muted-foreground">No blog posts yet.</p>
-						</div>
-					{:else}
-						<div class="space-y-3">
-							{#each blogPosts as post (post.id)}
-								<div
-									class="flex items-center justify-between rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/30"
-								>
-									<div class="min-w-0 flex-1">
-										<div class="flex items-center gap-2">
-											<h3 class="font-semibold">{post.title}</h3>
-											<span
-												class="rounded-full px-2 py-0.5 text-xs font-medium {post.published
-													? 'bg-green-500/10 text-green-600'
-													: 'bg-yellow-500/10 text-yellow-600'}"
+											{skill.skill ?? skill}
+											<button
+												type="button"
+												onclick={() => deleteSkill(skill.id)}
+												class="rounded-full p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-red-500 group-hover:opacity-100"
+												aria-label="Remove {skill.skill ?? skill}"
 											>
-												{post.published ? 'Published' : 'Draft'}
-											</span>
+												<X size={12} />
+											</button>
 										</div>
-										<p class="mt-0.5 truncate text-sm text-muted-foreground">/{post.slug}</p>
-										<div class="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-											<span>{post.view_count ?? 0} views</span>
-											<span>&middot;</span>
-											<span>{new Date(post.created_at).toLocaleDateString()}</span>
-										</div>
+									{/each}
+								</div>
+							{/if}
+						</div>
+					</details>
+				</div>
+			</div>
+		{:else if activeTab === 'projects' && !isLoading}
+			<div class="studio-stack">
+				<div class="studio-card studio-card__pad">
+					<div class="flex flex-wrap items-end justify-between gap-3">
+						<div class="min-w-0 flex-1">
+							<label for="project-query" class="mb-1.5 block text-sm font-semibold"
+								>Find a project</label
+							>
+							<input
+								id="project-query"
+								type="search"
+								bind:value={projectQuery}
+								placeholder="Search title or slug"
+								class="w-full rounded-lg border bg-background p-2.5 text-base sm:text-sm"
+							/>
+						</div>
+						<Button onclick={() => goto('/editor/project')}><Plus size={16} /> Add project</Button>
+					</div>
+					<p class="mt-3 text-sm text-muted-foreground">
+						{filteredProjects.length} shown · {publicProjectIds.length} public of {projects.length}
+						stored
+					</p>
+				</div>
+				{#if filteredProjects.length === 0}
+					<div class="studio-card studio-card__pad text-sm text-muted-foreground">
+						{projects.length ? 'No projects match your search.' : 'No projects yet.'}
+					</div>
+				{:else}
+					<div class="studio-projects">
+						{#each filteredProjects as project (project.id)}
+							{@const isPublic = publicProjectIds.includes(project.id)}
+							<article class="studio-card">
+								<div class="studio-project-cover">
+									{#if project.image}<img src={project.image} alt="" loading="lazy" />
+									{:else}<FolderCode size={30} aria-hidden="true" />{/if}
+								</div>
+								<div class="space-y-2 p-4">
+									<span class="studio-pill" class:is-public={isPublic}
+										>{project.confidential
+											? 'Confidential'
+											: isPublic
+												? 'Public'
+												: 'Not public'}</span
+									>
+									<h2 class="break-words text-base font-semibold">{project.title}</h2>
+									<p class="line-clamp-2 text-sm text-muted-foreground">{project.description}</p>
+								</div>
+								<div class="studio-project-actions">
+									<Button variant="outline" size="sm" onclick={() => editProject(project)}
+										><Edit size={14} /> Edit</Button
+									>
+									{#if isPublic}<a
+											class="studio-tool"
+											href={'/projects/' + encodeURIComponent(project.slug)}>View</a
+										>{/if}
+									<Button
+										variant="ghost"
+										size="sm"
+										class="ml-auto text-destructive"
+										onclick={() =>
+											confirmThen(
+												'Delete project',
+												'Permanently delete "' + project.title + '"?',
+												() => deleteProject(project.id)
+											)}><Trash size={14} /> Delete</Button
+									>
+								</div>
+							</article>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{:else if activeTab === 'contact' && !isLoading}
+			<form onsubmit={updateContactInfo} class="studio-card studio-card__pad max-w-2xl space-y-5">
+				<h2 class="text-xl font-semibold">Stored contact details</h2>
+				<p class="text-sm text-muted-foreground">
+					These fields do not change the reviewed public links or the Brevo delivery address.
+				</p>
+				<div>
+					<label for="email" class="mb-1.5 block text-sm font-medium">Email</label>
+					<input
+						id="email"
+						name="email"
+						type="email"
+						bind:value={contactInfo.email}
+						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
+					/>
+				</div>
+				<div>
+					<label for="phone" class="mb-1.5 block text-sm font-medium">Phone</label>
+					<input
+						id="phone"
+						name="phone"
+						bind:value={contactInfo.phone}
+						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
+					/>
+				</div>
+				<div>
+					<label for="linkedin" class="mb-1.5 block text-sm font-medium">LinkedIn</label>
+					<input
+						id="linkedin"
+						name="linkedin"
+						type="url"
+						bind:value={contactInfo.linkedin}
+						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
+						placeholder="https://linkedin.com/in/..."
+					/>
+				</div>
+				<div>
+					<label for="github" class="mb-1.5 block text-sm font-medium">GitHub</label>
+					<input
+						id="github"
+						name="github"
+						type="url"
+						bind:value={contactInfo.github}
+						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
+						placeholder="https://github.com/..."
+					/>
+				</div>
+				<Button type="submit" class="w-full md:w-auto"
+					><Save class="mr-2" size={16} /> Save Contact Info</Button
+				>
+			</form>
+		{:else if activeTab === 'blog'}
+			<div class="mb-20">
+				<div class="mb-6 flex items-center justify-between">
+					<h2 class="text-xl font-semibold">Manage Blog Posts</h2>
+					<Button onclick={() => goto('/editor/blog')}>
+						<Plus class="mr-2" size={16} /> Add Post
+					</Button>
+				</div>
+
+				{#if blogLoading}
+					<div class="flex items-center justify-center py-12">
+						<p class="text-sm text-muted-foreground">Loading posts...</p>
+					</div>
+				{:else if blogPosts.length === 0}
+					<div class="rounded-xl border border-border bg-card p-12 text-center">
+						<p class="text-sm text-muted-foreground">No blog posts yet.</p>
+					</div>
+				{:else}
+					<div class="space-y-3">
+						{#each blogPosts as post (post.id)}
+							<div
+								class="flex items-center justify-between rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/30"
+							>
+								<div class="min-w-0 flex-1">
+									<div class="flex items-center gap-2">
+										<h3 class="font-semibold">{post.title}</h3>
+										<span
+											class="rounded-full px-2 py-0.5 text-xs font-medium {post.published
+												? 'bg-green-500/10 text-green-600'
+												: 'bg-yellow-500/10 text-yellow-600'}"
+										>
+											{post.published ? 'Published' : 'Draft'}
+										</span>
 									</div>
-									<div class="flex gap-2">
-										<Button
-											size="sm"
-											variant="outline"
-											onclick={() => {
-												localStorage.setItem(
-													'blogPostData',
-													JSON.stringify({
-														id: post.id,
-														title: post.title,
-														slug: post.slug,
-														excerpt: post.excerpt || '',
-														content: post.content || '',
-														cover_image: post.cover_image || '',
-														tags: (post.tags ?? []).join(', '),
-														published: post.published
-													})
-												);
-												goto('/editor/blog');
-											}}
-										>
-											<Edit size={14} />
-										</Button>
-										<Button
-											size="sm"
-											variant="outline"
-											onclick={() =>
-												confirmThen('Delete Blog Post', `Permanently delete "${post.title}"?`, () =>
-													deleteBlogPost(post.id)
-												)}
-										>
-											<Trash size={14} />
-										</Button>
+									<p class="mt-0.5 truncate text-sm text-muted-foreground">/{post.slug}</p>
+									<div class="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+										<span>{post.view_count ?? 0} views</span>
+										<span>&middot;</span>
+										<span>{new Date(post.created_at).toLocaleDateString()}</span>
 									</div>
 								</div>
-							{/each}
-						</div>
-					{/if}
-				</div>
-			{/if}
-		</section>
-	</div>
+								<div class="flex gap-2">
+									<Button
+										size="sm"
+										variant="outline"
+										onclick={() => {
+											localStorage.setItem(
+												'blogPostData',
+												JSON.stringify({
+													id: post.id,
+													title: post.title,
+													slug: post.slug,
+													excerpt: post.excerpt || '',
+													content: post.content || '',
+													cover_image: post.cover_image || '',
+													tags: (post.tags ?? []).join(', '),
+													published: post.published
+												})
+											);
+											goto('/editor/blog');
+										}}
+									>
+										<Edit size={14} />
+									</Button>
+									<Button
+										size="sm"
+										variant="outline"
+										onclick={() =>
+											confirmThen('Delete Blog Post', `Permanently delete "${post.title}"?`, () =>
+												deleteBlogPost(post.id)
+											)}
+									>
+										<Trash size={14} />
+									</Button>
+								</div>
+							</div>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
+	</section>
 </div>
 
 <ConfirmDialog

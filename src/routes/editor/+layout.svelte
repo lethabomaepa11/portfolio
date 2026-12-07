@@ -88,31 +88,6 @@
 </svelte:head>
 
 <div class="studio">
-	<header class="studio-bar">
-		<div class="studio-bar__inner">
-			<a class="studio-brand" href="/editor" aria-label="Portfolio Studio dashboard">
-				<span class="studio-brand__mark"><PanelTop size={19} aria-hidden="true" /></span>
-				<span><strong>Portfolio Studio</strong><small>Lethabo Maepa</small></span>
-			</a>
-			<div class="studio-tools">
-				<a class="studio-tool" href="/" aria-label="View public portfolio"
-					><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></a
-				>
-				<ModeToggle />
-				{#if !checking && auth.isAuthenticated}
-					<button
-						class="studio-tool"
-						type="button"
-						onclick={signOut}
-						disabled={busy}
-						aria-label="Sign out"
-						><LogOut size={16} aria-hidden="true" /><span>Sign out</span></button
-					>
-				{/if}
-			</div>
-		</div>
-	</header>
-
 	{#if checking}
 		<div class="studio-gate">
 			<p class="studio-card studio-gate__loading" role="status">Checking your session…</p>
@@ -154,4 +129,28 @@
 		{/if}
 		{@render children()}
 	{/if}
+	<footer class="studio-footer" aria-label="Editor utilities">
+		<div class="studio-footer__inner">
+			<a class="studio-brand" href="/editor" aria-label="Portfolio Studio dashboard">
+				<span class="studio-brand__mark"><PanelTop size={19} aria-hidden="true" /></span>
+				<span><strong>Portfolio Studio</strong><small>Lethabo Maepa</small></span>
+			</a>
+			<div class="studio-tools">
+				<a class="studio-tool" href="/" aria-label="View public portfolio"
+					><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></a
+				>
+				<ModeToggle />
+				{#if !checking && auth.isAuthenticated}
+					<button
+						class="studio-tool"
+						type="button"
+						onclick={signOut}
+						disabled={busy}
+						aria-label="Sign out"
+						><LogOut size={16} aria-hidden="true" /><span>Sign out</span></button
+					>
+				{/if}
+			</div>
+		</div>
+	</footer>
 </div>
