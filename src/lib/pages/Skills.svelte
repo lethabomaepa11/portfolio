@@ -1,28 +1,42 @@
 <script>
-	import { portfolioContext } from '$lib/state.svelte';
+	import { Braces, CloudCog, Code2, Database, MonitorSmartphone, Workflow } from 'lucide-svelte';
 	import { fade } from 'svelte/transition';
+
+	let { pageData } = $props();
+	const groups = $derived(pageData?.skillGroups ?? []);
+	const icons = [Braces, Code2, MonitorSmartphone, Database, CloudCog, Workflow];
 </script>
 
-<section id="skills" class="section-wrap border-t border-white/10 py-10 md:py-12" in:fade={{ duration: 220 }}>
-	<div class="panel">
-		<p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Skills</p>
-		<h2 class="mt-2 text-2xl font-bold md:text-3xl">Technical capabilities</h2>
-
-		<div class="mt-6 grid gap-3 md:grid-cols-2">
-			{#each portfolioContext.skills as skill}
-				<div class="item-card">
-					<div class="flex items-center justify-between gap-3">
-						<div class="flex items-center gap-2">
-							<skill.icon class="h-4 w-4 text-primary" />
-							<p class="font-semibold">{skill.name}</p>
-						</div>
-						{#if skill.level}
-							<p class="text-xs text-muted-foreground">{skill.level}%</p>
-						{/if}
-					</div>
-					<p class="mt-1 text-sm text-muted-foreground">{skill.tools}</p>
-				</div>
-			{/each}
+<section
+	id="skills"
+	class="section-wrap border-t border-border/70 py-12 md:py-16"
+	in:fade={{ duration: 220 }}
+>
+	<div class="section-heading">
+		<div>
+			<p class="eyebrow">Technical capabilities</p>
+			<h2>Skills and learning</h2>
+			<p>My day-to-day engineering work, personal projects and what I’m learning.</p>
 		</div>
+	</div>
+
+	<div class="skill-group-grid mt-8">
+		{#each groups as group, index (group.name)}
+			{@const Icon = icons[index % icons.length]}
+			<article class="skill-group-card">
+				<div class="skill-group-card__heading">
+					<div class="lab-card__icon"><Icon size={19} /></div>
+					<div>
+						<h3>{group.name}</h3>
+						<p>{group.description}</p>
+					</div>
+				</div>
+				<ul class="skill-group-card__items">
+					{#each group.items as item (item)}
+						<li>{item}</li>
+					{/each}
+				</ul>
+			</article>
+		{/each}
 	</div>
 </section>

@@ -1,305 +1,411 @@
 <script>
-	import Button from '$lib/components/ui/button/button.svelte';
-	import About from '$lib/pages/About.svelte';
-	import Contact from '$lib/pages/Contact.svelte';
-	import Experience from '$lib/pages/Experience.svelte';
-	import Services from '$lib/pages/Services.svelte';
-	import Skills from '$lib/pages/Skills.svelte';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import Seo from '$lib/custom_components/SEO.svelte';
-	import NetworkScene from '$lib/custom_components/NetworkScene.svelte';
+	import Contact from '$lib/pages/Contact.svelte';
+	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
+	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
+	import { defaultDesign, sectionRegistry } from '$lib/portfolio-builder.js';
 	import { trackRecruiterAction } from '$lib/recruiter-tools.js';
-	import { portfolioContext } from '$lib/state.svelte';
-	import { getVariant, trackEvent } from '$lib/ab-testing.svelte.js';
-	import { ArrowRight, Download, Github, Linkedin, Mail } from 'lucide-svelte';
-	import { fade } from 'svelte/transition';
-
+	import { ArrowUpRight, ArrowDown } from 'lucide-svelte';
 	let { data } = $props();
+	const pageData = $derived(data.data ?? {});
+	const info = $derived(pageData.info ?? {});
+	const work = $derived(pageData.workCaseStudies ?? []);
+	const design = $derived(pageData.design ?? defaultDesign(pageData.interests));
 
-	const variantCta = $state(getVariant('hero_cta'));
-	const variantTagline = $state(getVariant('hero_tagline'));
-	const variantProjects = $state(getVariant('projects_style'));
-
-	const featuredProjects = $derived((data.data.projects ?? []).slice(0, 3));
-	const totalProjects = $derived((data.data.projects ?? []).length);
-	const uniqueTechCount = $derived.by(() => {
-		const stack = new Set();
-		for (const project of data.data.projects ?? []) {
-			for (const tech of project.technologies ?? []) {
-				stack.add(tech);
-			}
-		}
-		return stack.size;
-	});
-	const pricingPlans = $derived(portfolioContext.pricing ?? []);
-	const githubAvatar = 'https://avatars.githubusercontent.com/u/129387924?v=4';
-	const fitSnapshotItems = $derived.by(() => {
-		const experienceCount = portfolioContext.experience?.length ?? 0;
-		return [
-			{ label: 'Shipped Projects', value: String(totalProjects), note: 'Case studies available' },
-			{ label: 'Stack Breadth', value: `${uniqueTechCount}+`, note: 'Technologies across projects' },
-			{ label: 'Career Highlights', value: String(experienceCount), note: 'Recent milestones and roles' },
-			{ label: 'Pricing Clarity', value: '3 bands', note: 'Transparent scope-to-budget ranges' }
-		];
-	});
-	const recruiterSignals = [
-		'Currently employed; available for selective projects and strategic collaborations.',
-		'Shipped projects with source code and live demos',
-		'Clear case studies explaining problem-solving approach',
-		'Strong foundation in SvelteKit, JavaScript/TypeScript, and APIs',
-		'Transparent South African project pricing with clear scope bands'
-	];
-	const projectEvidenceTags = (project) => {
-		const tags = ['Case Study'];
-		if (project.demoUrl?.startsWith('https://')) tags.push('Live Demo');
-		if (project.githubUrl?.startsWith('https://')) tags.push('GitHub');
-		if (project.technologies?.length) tags.push(`${project.technologies.length} technologies`);
-		return tags;
-	};
-
-	const trackCta = (action, meta = {}) => {
-		trackRecruiterAction(action, { source: 'home', ...meta });
-	};
-
+	const projects = $derived(pageData.caseStudies ?? []);
+	const featured = $derived(
+		['mosaic', 'mosaic-apps', 'nwu-vaal-gkss', 'compoundhabits']
+			.map((key) => projects.find((p) => p.slug === key))
+			.filter(Boolean)
+	);
+	let selected = $state('');
+	const current = $derived(featured.find((p) => p.slug === selected) ?? featured[0] ?? projects[0]);
+	const profile = $derived(page.url.searchParams.get('view') === 'profile');
 </script>
 
-<Seo
-	title="Portfolio"
-	desc="Software developer currently employed and open to selective full-time opportunities and high-impact collaborations."
-/>
-
-<NetworkScene projectCount={totalProjects} skillCount={uniqueTechCount} />
-
-<section class="py-6 md:py-10" in:fade={{ duration: 240 }}>
-	<div class="panel">
-		<div class="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-			<div class="max-w-3xl">
-				<p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Software Developer</p>
-				<h1 class="mt-3 text-3xl font-bold leading-tight md:text-5xl">Lethabo Maepa</h1>
-				{#if variantTagline === 'value_prop'}
-					<p class="mt-4 text-base text-muted-foreground md:text-lg">
-						I build products that ship. From concept to deployment.
-					</p>
-				{:else if variantTagline === 'tech_focus'}
-					<p class="mt-4 text-base text-muted-foreground md:text-lg">
-						Full-Stack Developer — SvelteKit, Supabase, Tailwind
-					</p>
-				{:else}
-					<p class="mt-4 text-base text-muted-foreground md:text-lg">
-						{data.data.info.headline}
-					</p>
-				{/if}
-				<p class="mt-2 text-sm text-primary">
-					Currently employed and available for selective projects and strategic collaborations.
-				</p>
+<Seo title="Software Engineer" desc={info.headline + ' · ' + info.location + '. ' + info.intro} />
+<div class="portfolio" class:profile>
+	{#snippet introSection()}
+		<header class="opening">
+			<div class="identity">
+				<p class="location">{info.location}</p>
+				<h1>{info.name}<br /><span>Software engineer</span></h1>
+				<p class="role">{info.headline}</p>
+				<p class="lead">{info.intro}</p>
+				<nav aria-label="Introduction">
+					<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a><a
+						href={info.github}>GitHub ↗</a
+					><a href={info.linkedin}>LinkedIn ↗</a>
+					{#if info.resume}
+						<a
+							href={info.resume}
+							target="_blank"
+							rel="noreferrer"
+							onclick={() => trackRecruiterAction('hero_resume', { source: 'home' })}>CV ↗</a
+						>
+					{/if}
+				</nav>
 			</div>
-			<img
-				src={githubAvatar}
-				alt="Lethabo Maepa GitHub profile picture"
-				class="h-24 w-24 self-start rounded-full border border-white/15 object-cover ring-2 ring-primary/25 md:h-32 md:w-32"
-				loading="eager"
-				decoding="async"
-				referrerpolicy="no-referrer"
-			/>
-		</div>
-
-		<div class="mt-6 flex flex-wrap gap-3">
-			{#if variantCta === 'resume_first'}
-				{#if data.data.info.resume}
-					<Button
-						href={data.data.info.resume}
-						target="_blank"
-						onclick={() => { trackCta('hero_resume'); trackEvent('hero_cta', 'resume_first', 'conversion', { action: 'resume' }); }}
+			{#if current}
+				<div class="showcase">
+					<div class="choices" aria-label="Featured projects" role="group">
+						{#each featured as item (item.slug)}
+							<button
+								aria-pressed={current.slug === item.slug}
+								onclick={() => (selected = item.slug)}
+								>{item.slug === 'nwu-vaal-gkss' ? 'GKSS' : item.title}</button
+							>
+						{/each}
+					</div>
+					<a
+						class="visual"
+						href={'/projects/' + current.slug}
+						aria-label={'Read about ' + current.title}
 					>
-						<Download size={15} />
-						Download CV
-					</Button>
-				{/if}
-				<Button href="/projects" variant="outline" onclick={() => trackCta('hero_view_projects')}>View Projects</Button>
-				<Button href="/#contact" variant="outline" onclick={() => trackCta('hero_contact')}>Contact Me</Button>
-			{:else}
-				<Button href="/projects" onclick={() => trackCta('hero_view_projects')}>View Projects</Button>
-				<Button
-					href={data.data.info.github}
-					target="_blank"
-					rel="noreferrer"
-					variant="outline"
-					onclick={() => trackCta('hero_github_profile')}
-				>
-					<Github size={15} />
-					GitHub Profile
-				</Button>
-				<Button href="/#contact" variant="outline" onclick={() => trackCta('hero_contact')}>
-					Contact Me
-				</Button>
-			{/if}
-			<Button href="/pricing" variant="outline" onclick={() => trackCta('hero_pricing')}>
-				Pricing
-			</Button>
-			{#if data.data.info.resume}
-				<Button
-					href={data.data.info.resume}
-					target="_blank"
-					variant="outline"
-					onclick={() => trackCta('hero_resume')}
-				>
-					<Download size={15} />
-					Resume
-				</Button>
-			{/if}
-		</div>
-
-		<div class="mt-6 flex flex-wrap items-center gap-5 text-sm text-muted-foreground">
-			<a
-				href={data.data.info.linkedin}
-				target="_blank"
-				rel="noreferrer"
-				class="inline-flex items-center gap-2 hover:text-primary"
-				onclick={() => trackCta('social_linkedin')}
-			>
-				<Linkedin size={16} />
-				LinkedIn
-			</a>
-			<a
-				href={data.data.info.github}
-				target="_blank"
-				rel="noreferrer"
-				class="inline-flex items-center gap-2 hover:text-primary"
-				onclick={() => trackCta('social_github')}
-			>
-				<Github size={16} />
-				GitHub
-			</a>
-			<a
-				href={`mailto:${data.data.info.email}`}
-				class="inline-flex items-center gap-2 hover:text-primary"
-				onclick={() => trackCta('social_email')}
-			>
-				<Mail size={16} />
-				Email
-			</a>
-		</div>
-	</div>
-</section>
-
-<section id="projects" class="border-t border-white/10 py-8" in:fade={{ duration: 240, delay: 80 }}>
-	<div class="panel mb-6">
-		<p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Role Fit Snapshot</p>
-		<div class="mt-4 grid gap-3 md:grid-cols-4">
-			{#each fitSnapshotItems as item (item.label)}
-				<article class="item-card">
-					<p class="text-xs uppercase tracking-[0.12em] text-muted-foreground">{item.label}</p>
-					<p class="mt-2 text-2xl font-bold text-primary">{item.value}</p>
-					<p class="mt-1 text-xs text-muted-foreground">{item.note}</p>
-				</article>
-			{/each}
-		</div>
-		<div class="mt-4 flex flex-wrap gap-3">
-			<Button href="/projects" variant="outline" onclick={() => trackCta('fit_open_projects')}>
-				Review Projects
-			</Button>
-			<Button href="/pricing" variant="outline" onclick={() => trackCta('fit_open_pricing')}>
-				View Pricing
-			</Button>
-		</div>
-	</div>
-
-	<div class="panel mb-6">
-		<p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Recruiter Snapshot</p>
-		<ul class="mt-4 grid gap-2 md:grid-cols-2">
-			{#each recruiterSignals as signal, index (signal + index)}
-				<li class="text-sm text-muted-foreground">{signal}</li>
-			{/each}
-		</ul>
-	</div>
-
-	<div class="panel">
-		<div class="flex items-center justify-between gap-3">
-			<h2 class="text-xl font-semibold md:text-2xl">Featured Projects</h2>
-			<Button variant="outline" href="/projects" onclick={() => trackCta('featured_all_projects')}>
-				All Projects
-			</Button>
-		</div>
-
-		{#if variantProjects === 'compact'}
-			<div class="mt-5 space-y-2">
-				{#each featuredProjects as project (project.slug)}
-					<a href={`/projects/${project.slug}`} class="item-card flex items-center justify-between gap-4">
-						<div>
-							<p class="text-sm font-semibold">{project.title}</p>
-							<p class="mt-0.5 text-xs text-muted-foreground">{project.description}</p>
-						</div>
-						<div class="flex shrink-0 flex-wrap gap-1.5">
-							{#each (project.technologies ?? []).slice(0, 3) as tech}
-								<span class="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-									{tech}
-								</span>
-							{/each}
-						</div>
+						{#if current.image}<img
+								src={current.image}
+								alt={current.title + ' project image'}
+								fetchpriority="high"
+							/>{:else}<strong>{current.title}</strong>{/if}
 					</a>
-				{/each}
-			</div>
-		{:else}
-			<div class="mt-5 space-y-3">
-				{#each featuredProjects as project (project.slug)}
-					<a href={`/projects/${project.slug}`} class="item-card block">
-						<p class="text-base font-semibold">{project.title}</p>
-						<p class="mt-1 text-sm text-muted-foreground">{project.description}</p>
-						<div class="mt-3 flex flex-wrap gap-1.5">
-							{#each projectEvidenceTags(project) as tag (tag)}
-								<span
-									class="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary"
-								>
-									{tag}
-								</span>
-							{/each}
-						</div>
-						<p class="mt-2 inline-flex items-center gap-1 text-sm text-primary">
-							Read Case Study
-							<ArrowRight size={14} />
-						</p>
-					</a>
-				{/each}
-			</div>
+					<div class="caption" aria-live="polite">
+						<small class="muted mb-1 block">{current.status}</small>
+						<a href={'/projects/' + current.slug}
+							>{current.focus ?? current.title} <ArrowUpRight size={18} /></a
+						>
+						<p>{current.rationale ?? current.summary}</p>
+					</div>
+				</div>
+			{/if}
+		</header>
+	{/snippet}
+	{#snippet workSection()}
+		{#if work.length}
+			<section id="professional-work" class="split">
+				<div><h2>Professional work</h2></div>
+				<div class="space-y-6">
+					{#each work as study (study.slug)}
+						<article>
+							<p class="muted">{[study.organization, study.dates].filter(Boolean).join(' / ')}</p>
+							<h3>{study.title}</h3>
+							<p>{study.summary}</p>
+							<a href={resolve('/work/[slug]', { slug: study.slug })}>Read case study</a>
+						</article>
+					{/each}
+				</div>
+			</section>
 		{/if}
-	</div>
-</section>
+	{/snippet}
+	{#snippet projectsSection()}
+		<section id="projects">
+			<div class="heading">
+				<h2>More projects</h2>
+				<a href="/projects">All projects ({projects.length}) →</a>
+			</div>
+			{#each projects.filter((p) => !featured.includes(p)).slice(0, 4) as project (project.slug)}
+				<CaseStudyCard {project} compact />
+			{:else}<p>Browse the project collection.</p>{/each}
+		</section>
+	{/snippet}
+	{#snippet experienceSection()}
+		<section id="experience" class="split">
+			<div>
+				<h2>Experience</h2>
+				<a href="/experience">Full timeline →</a>
+			</div>
+			<div>
+				{#each (pageData.careerHighlights ?? []).slice(0, 2) as item (item.id)}
+					<article>
+						<p class="muted">{item.dates}</p>
+						<h3>{item.title}, {item.organization}</h3>
+						<p>{item.proof || item.description}</p>
+					</article>
+				{/each}
+			</div>
+		</section>
+	{/snippet}
+	{#snippet aboutSection()}
+		<section id="about" class="split">
+			<h2>About me</h2>
+			<div>
+				<p>{info.about}</p>
+				<p>{info.growth}</p>
+				<a href="/about">Education and background →</a>
+				<a class="ml-6" id="skills" href="/skills">Technical skills →</a>
+				{#if info.github}<a class="ml-6" href={info.github}>GitHub ↗</a>{/if}
+			</div>
+		</section>
+	{/snippet}
+	{#snippet contactSection()}
+		<Contact {pageData} />
+	{/snippet}
+	{#if design}
+		{@const native = {
+			intro: introSection,
+			work: workSection,
+			projects: projectsSection,
+			experience: experienceSection,
+			about: aboutSection,
+			contact: contactSection
+		}}
+		{#each design.pages.home as block (block.id)}
+			{#if sectionRegistry[block.type]?.native && native[block.type]}
+				{@render native[block.type]()}
+			{:else}
+				<ReusableSection
+					{block}
+					topics={design.topics}
+					anchor={block.id === 'exploring' ? 'ai' : undefined}
+				/>
+			{/if}
+		{/each}
+	{/if}
+</div>
 
-<section class="border-t border-white/10 py-8">
-	<div class="panel">
-		<About pageData={data.data} />
-	</div>
-</section>
-
-<Skills pageData={data.data} />
-<Experience />
-<Services />
-<section id="pricing" class="section-wrap border-t border-white/10 py-10 md:py-12">
-	<div class="panel">
-		<p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Pricing</p>
-		<h2 class="mt-2 text-2xl font-bold md:text-3xl">Project investment guide</h2>
-		<p class="mt-3 max-w-3xl text-sm text-muted-foreground">
-			Transparent packages for South African clients. Final investment depends on scope, integrations,
-			and delivery timeline.
-		</p>
-		<div class="mt-6 grid gap-3 md:grid-cols-3">
-			{#each pricingPlans as plan}
-				<article class="item-card">
-					<p class="text-sm font-semibold">{plan.name}</p>
-					<p class="mt-2 text-xl font-bold text-primary">{plan.range}</p>
-					<p class="mt-1 text-xs text-muted-foreground">{plan.timeline}</p>
-					<p class="mt-3 text-sm text-muted-foreground">{plan.ideal_for}</p>
-				</article>
-			{/each}
-		</div>
-		<div class="mt-6 flex flex-wrap gap-3">
-			<Button href="/#contact" onclick={() => trackCta('pricing_request_quote')}>Request Quote</Button>
-			<Button variant="outline" href="/pricing" onclick={() => trackCta('pricing_full_pricing')}>
-				Full Pricing
-			</Button>
-			<Button variant="outline" href="/projects" onclick={() => trackCta('pricing_full_projects')}>
-				Full Projects
-			</Button>
-		</div>
-	</div>
-</section>
-<Contact pageData={data.data} />
+<style>
+	.portfolio {
+		--ink: hsl(var(--foreground));
+		--quiet: hsl(var(--muted-foreground));
+		--line: hsl(var(--border));
+		--blue: var(--portfolio-accent, #075fc3);
+	}
+	:global(.dark) .portfolio {
+		--blue: var(--portfolio-accent, #80bbff);
+	}
+	.opening,
+	.split {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: clamp(2rem, 5vw, 5rem);
+		align-items: center;
+	}
+	.opening {
+		padding: clamp(3rem, 6vw, 6rem) 0;
+	}
+	.location,
+	.muted,
+	.role {
+		font-size: 0.93rem;
+		color: var(--quiet);
+	}
+	.location {
+		margin-bottom: 1.15rem;
+	}
+	h1 {
+		font-size: clamp(2.7rem, 4.6vw, 3.85rem);
+		font-weight: 650;
+		letter-spacing: -0.065em;
+		line-height: 1.02;
+	}
+	h1 span {
+		color: var(--blue);
+	}
+	.lead {
+		font-size: clamp(1.1rem, 1.5vw, 1.27rem);
+		line-height: 1.55;
+		max-width: 43ch;
+		letter-spacing: -0.015em;
+		margin: 1.65rem 0 1rem;
+	}
+	.role {
+		font-weight: 600;
+	}
+	nav,
+	.heading,
+	.choices {
+		display: flex;
+		align-items: center;
+		gap: 1.4rem;
+		flex-wrap: wrap;
+	}
+	nav {
+		margin-top: 2rem;
+	}
+	a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-weight: 600;
+		font-size: 0.95rem;
+	}
+	a:hover {
+		color: var(--blue);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.action {
+		padding: 0.8rem 1.15rem;
+		background: var(--ink);
+		color: hsl(var(--background));
+		border-radius: 0.35rem;
+	}
+	.action:hover {
+		background: var(--blue);
+		color: hsl(var(--background));
+		text-decoration: none;
+	}
+	.showcase,
+	.identity,
+	.split > * {
+		min-width: 0;
+	}
+	.choices {
+		gap: clamp(0.8rem, 2vw, 1.5rem);
+		border-bottom: 1px solid var(--line);
+		margin-bottom: 1rem;
+	}
+	button {
+		font-size: 0.89rem;
+		min-height: 44px;
+		color: var(--quiet);
+		border-bottom: 2px solid transparent;
+	}
+	button[aria-pressed='true'] {
+		font-weight: 650;
+		border-color: var(--blue);
+		color: var(--ink);
+	}
+	.visual {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16/9;
+		overflow: hidden;
+		background: #e1eaf6;
+		padding: 5% 6% 0;
+	}
+	.visual img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		object-fit: cover;
+		object-position: top;
+		box-shadow: 0 5px 20px #12345626;
+	}
+	.caption {
+		padding-top: 1.1rem;
+		min-height: 8.4rem;
+	}
+	.caption a {
+		font-size: 1.1rem;
+		line-height: 1.35;
+		letter-spacing: -0.02em;
+	}
+	.caption p {
+		color: var(--quiet);
+		margin-top: 0.5rem;
+		font-size: 0.95rem;
+		line-height: 1.55;
+	}
+	section {
+		scroll-margin-top: 4rem;
+		padding: 3.5rem 0;
+		border-top: 1px solid var(--line);
+	}
+	.split {
+		grid-template-columns: 2fr 3fr;
+		align-items: start;
+	}
+	h2 {
+		font-size: clamp(1.65rem, 3.2vw, 2.3rem);
+		letter-spacing: -0.045em;
+		line-height: 1.14;
+		margin-bottom: 0.75rem;
+	}
+	h3 {
+		font-size: 1.32rem;
+		line-height: 1.35;
+		letter-spacing: -0.025em;
+	}
+	.split p:not(.muted) {
+		line-height: 1.75;
+		margin: 0.75rem 0 1rem;
+	}
+	.split a,
+	.heading a {
+		color: var(--blue);
+	}
+	.heading {
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 1.3rem;
+	}
+	article + article {
+		margin-top: 2rem;
+	}
+	.profile .opening {
+		grid-template-columns: 1fr;
+	}
+	.profile .identity {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+		column-gap: 3rem;
+	}
+	.profile .location {
+		grid-column: 1/-1;
+	}
+	.profile h1 {
+		grid-row: 2/5;
+	}
+	.profile .lead {
+		margin-top: 0;
+	}
+	.profile .showcase {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+		column-gap: 3rem;
+	}
+	.profile .choices {
+		grid-column: 1/-1;
+	}
+	.profile .caption a {
+		font-size: 1.7rem;
+	}
+	@media (max-width: 850px) {
+		.opening,
+		.split,
+		.profile .identity,
+		.profile .showcase {
+			grid-template-columns: 1fr;
+			gap: 1.4rem;
+		}
+		.profile h1 {
+			grid-row: auto;
+		}
+		.profile .identity {
+			gap: 0.75rem;
+		}
+		.profile .showcase {
+			gap: 0;
+		}
+		.profile .caption a {
+			font-size: 1.1rem;
+		}
+		.opening {
+			padding: 2.4rem 0;
+		}
+		.choices {
+			gap: 0.9rem;
+		}
+		.choices button {
+			font-size: 0.81rem;
+		}
+		section {
+			padding: 2.4rem 0;
+		}
+		h1 {
+			font-size: clamp(2.2rem, 10.5vw, 4.5rem);
+		}
+		.caption {
+			min-height: 0;
+		}
+		.lead {
+			margin-top: 1.15rem;
+		}
+		nav {
+			margin-top: 1.4rem;
+		}
+	}
+</style>

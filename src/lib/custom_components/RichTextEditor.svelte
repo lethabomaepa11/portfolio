@@ -1,11 +1,28 @@
 <script>
 	import { supabase } from '$lib/supabase';
-	import { Bold, Italic, Heading1, Heading2, Heading3, Link, List, ListOrdered, Quote, Image, Undo, Redo } from 'lucide-svelte';
+	import {
+		Bold,
+		Italic,
+		Heading1,
+		Heading2,
+		Heading3,
+		Link,
+		List,
+		ListOrdered,
+		Quote,
+		Undo,
+		Redo
+	} from 'lucide-svelte';
 	import { onMount } from 'svelte';
 
-	let { value = $bindable(), id = 'rte', placeholder = 'Start writing...', minHeight = '300px' } = $props();
+	let {
+		value = $bindable(),
+		id = 'rte',
+		placeholder = 'Start writing...',
+		minHeight = '300px'
+	} = $props();
 
-	let editorEl;
+	let editorEl = $state();
 	let isFocused = $state(false);
 
 	const exec = (cmd, val = null) => {
@@ -43,7 +60,9 @@
 			const fileName = `editor/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 			const { error } = await supabase.storage.from('files').upload(fileName, file);
 			if (error) throw error;
-			const { data: { publicUrl } } = supabase.storage.from('files').getPublicUrl(fileName);
+			const {
+				data: { publicUrl }
+			} = supabase.storage.from('files').getPublicUrl(fileName);
 			return publicUrl;
 		} catch (err) {
 			console.error('Image upload failed:', err);
@@ -67,6 +86,7 @@
 
 	onMount(() => {
 		if (editorEl && value) {
+			// eslint-disable-next-line svelte/no-dom-manipulating
 			editorEl.innerHTML = value;
 		}
 	});
@@ -74,25 +94,80 @@
 
 <div class="rte-wrapper" class:rte-focused={isFocused}>
 	<div class="rte-toolbar" role="toolbar" aria-label="Text formatting">
-		<button type="button" onclick={handleToolbarAction(() => addHeading(1))} title="Heading 1" class="rte-btn"><Heading1 size={16} /></button>
-		<button type="button" onclick={handleToolbarAction(() => addHeading(2))} title="Heading 2" class="rte-btn"><Heading2 size={16} /></button>
-		<button type="button" onclick={handleToolbarAction(() => addHeading(3))} title="Heading 3" class="rte-btn"><Heading3 size={16} /></button>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => addHeading(1))}
+			title="Heading 1"
+			class="rte-btn"><Heading1 size={16} /></button
+		>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => addHeading(2))}
+			title="Heading 2"
+			class="rte-btn"><Heading2 size={16} /></button
+		>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => addHeading(3))}
+			title="Heading 3"
+			class="rte-btn"><Heading3 size={16} /></button
+		>
 		<span class="rte-separator"></span>
-		<button type="button" onclick={handleToolbarAction(() => exec('bold'))} title="Bold" class="rte-btn"><Bold size={16} /></button>
-		<button type="button" onclick={handleToolbarAction(() => exec('italic'))} title="Italic" class="rte-btn"><Italic size={16} /></button>
-		<button type="button" onclick={handleToolbarAction(insertLink)} title="Insert Link" class="rte-btn"><Link size={16} /></button>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => exec('bold'))}
+			title="Bold"
+			class="rte-btn"><Bold size={16} /></button
+		>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => exec('italic'))}
+			title="Italic"
+			class="rte-btn"><Italic size={16} /></button
+		>
+		<button
+			type="button"
+			onclick={handleToolbarAction(insertLink)}
+			title="Insert Link"
+			class="rte-btn"><Link size={16} /></button
+		>
 		<span class="rte-separator"></span>
-		<button type="button" onclick={handleToolbarAction(() => exec('insertUnorderedList'))} title="Bullet List" class="rte-btn"><List size={16} /></button>
-		<button type="button" onclick={handleToolbarAction(() => exec('insertOrderedList'))} title="Numbered List" class="rte-btn"><ListOrdered size={16} /></button>
-		<button type="button" onclick={handleToolbarAction(() => exec('formatBlock', '<blockquote>'))} title="Blockquote" class="rte-btn"><Quote size={16} /></button>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => exec('insertUnorderedList'))}
+			title="Bullet List"
+			class="rte-btn"><List size={16} /></button
+		>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => exec('insertOrderedList'))}
+			title="Numbered List"
+			class="rte-btn"><ListOrdered size={16} /></button
+		>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => exec('formatBlock', '<blockquote>'))}
+			title="Blockquote"
+			class="rte-btn"><Quote size={16} /></button
+		>
 		<span class="rte-separator"></span>
-		<button type="button" onclick={handleToolbarAction(() => exec('undo'))} title="Undo" class="rte-btn"><Undo size={16} /></button>
-		<button type="button" onclick={handleToolbarAction(() => exec('redo'))} title="Redo" class="rte-btn"><Redo size={16} /></button>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => exec('undo'))}
+			title="Undo"
+			class="rte-btn"><Undo size={16} /></button
+		>
+		<button
+			type="button"
+			onclick={handleToolbarAction(() => exec('redo'))}
+			title="Redo"
+			class="rte-btn"><Redo size={16} /></button
+		>
 	</div>
 
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		bind:this={editorEl}
+		{id}
 		contenteditable
 		role="textbox"
 		aria-multiline="true"
@@ -110,7 +185,7 @@
 	{/if}
 </div>
 
-<style>
+<style lang="postcss">
 	.rte-wrapper {
 		@apply rounded-lg border border-border bg-background transition-colors;
 	}

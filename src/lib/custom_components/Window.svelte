@@ -10,7 +10,10 @@
 	import Page from '../../routes/+page.svelte';
 
 	let { page, pageData } = $props();
-	let reactivePage = $state(page);
+	let reactivePage = $state();
+	$effect(() => {
+		reactivePage = page;
+	});
 	let targetEl = $state();
 	let triggerEl = $state();
 	let instanceOptions = $state();

@@ -1,3 +1,2 @@
-
-[functions."keep-alive"]
-schedule = "@daily"
+[build]
+command = "npm run build"

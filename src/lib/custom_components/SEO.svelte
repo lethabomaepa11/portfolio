@@ -5,45 +5,48 @@
 		title,
 		desc,
 		description,
-		img = 'https://lethabomaepa.netlify.app/coder.png',
-		langs = ['en-ZA', 'en-US']
+		img = '/android/android-launchericon-512-512.png',
+		type = 'website',
+		noindex = false
 	} = $props();
 
+	const siteUrl = 'https://lethabomaepa.netlify.app';
 	const metaDescription = $derived(
 		desc ||
 			description ||
-			'Software developer currently employed and open to selective full-time opportunities and high-impact collaborations.'
+			'Lethabo Maepa’s professional experience, education and software projects in South Africa.'
 	);
-
-	const iso15924to31661 = (lang) => {
-		if (lang === 'zh_hans') return 'zh-cn';
-		if (lang === 'zh_hant') return 'zh-tw';
-		return lang;
-	};
+	const pageTitle = $derived(title === 'Lethabo Maepa' ? title : `${title} | Lethabo Maepa`);
+	const canonicalUrl = $derived(`${siteUrl}${page.url.pathname}`);
+	const imageUrl = $derived(
+		img?.startsWith('http')
+			? img
+			: `${siteUrl}${img || '/android/android-launchericon-512-512.png'}`
+	);
 </script>
 
 <svelte:head>
-	<title>{title} | Lethabo Maepa</title>
+	<title>{pageTitle}</title>
 	<meta name="description" content={metaDescription} />
+	{#if noindex}<meta name="robots" content="noindex, nofollow" />{/if}
+
+	<meta property="og:type" content={type} />
+	<meta property="og:site_name" content="Lethabo Maepa" />
+	<meta property="og:locale" content="en_ZA" />
+	<meta property="og:title" content={pageTitle} />
+	<meta property="og:description" content={metaDescription} />
+	<meta property="og:image" content={imageUrl} />
+	<meta property="og:image:alt" content={`${title} - Lethabo Maepa`} />
+	<meta property="og:url" content={canonicalUrl} />
 
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={title} />
+	<meta name="twitter:title" content={pageTitle} />
 	<meta name="twitter:description" content={metaDescription} />
-	<meta name="twitter:image" content={img} />
-	<meta name="twitter:image:alt" content={title} />
+	<meta name="twitter:image" content={imageUrl} />
+	<meta name="twitter:image:alt" content={`${title} - Lethabo Maepa`} />
 
-	<meta property="og:title" content={title} />
-	<meta property="og:description" content={metaDescription} />
-	<meta property="og:image" content={img} />
-
-	<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
-	<link rel="canonical" href={`https://lethabomaepa.netlify.app${page.url.pathname}`} />
-
-	{#each langs as lang}
-		<link
-			rel="alternate"
-			hreflang={iso15924to31661(lang)}
-			href={`https://lethabomaepa.netlify.app${page.url.pathname}?lang=${lang}`}
-		/>
-	{/each}
+	<link rel="canonical" href={canonicalUrl} />
+	<link rel="alternate" hreflang="en-ZA" href={canonicalUrl} />
+	<link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+	<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 </svelte:head>

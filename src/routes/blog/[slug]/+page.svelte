@@ -9,8 +9,8 @@
 	let post = $derived(data.post);
 
 	let liked = $state(false);
-	let likeCount = $state(post.like_count ?? 0);
-	let viewCount = $state(post.view_count ?? 0);
+	let likeCount = $state(0);
+	let viewCount = $state(0);
 	let comments = $state([]);
 	let commentsLoading = $state(true);
 
@@ -79,6 +79,8 @@
 	};
 
 	onMount(async () => {
+		likeCount = post.like_count ?? 0;
+		viewCount = post.view_count ?? 0;
 		fetch(`/api/blog/${post.slug}/view`, { method: 'POST' });
 		viewCount += 1;
 		liked = localStorage.getItem(`blog-liked-${post.slug}`) === 'true';
@@ -129,7 +131,8 @@
 				class:text-red-400={liked}
 			>
 				<Heart size={13} fill={liked ? 'currentColor' : 'none'} />
-				{likeCount} {likeCount === 1 ? 'like' : 'likes'}
+				{likeCount}
+				{likeCount === 1 ? 'like' : 'likes'}
 			</button>
 			<span class="flex items-center gap-1">
 				<MessageCircle size={13} />
@@ -145,7 +148,7 @@
 			/>
 		{/if}
 
-		<div class="prose mt-6 max-w-none dark:prose-invert">
+		<div class="prose dark:prose-invert mt-6 max-w-none">
 			<TrixDisplay content={post.content} />
 		</div>
 
@@ -156,7 +159,10 @@
 			</h2>
 
 			<form
-				onsubmit={(e) => { e.preventDefault(); handleComment(); }}
+				onsubmit={(e) => {
+					e.preventDefault();
+					handleComment();
+				}}
 				class="mt-4 space-y-3 rounded-xl border border-border bg-background p-4"
 			>
 				<div class="flex gap-3">

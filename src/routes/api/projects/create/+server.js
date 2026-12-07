@@ -1,45 +1,40 @@
 import { json } from '@sveltejs/kit';
+import { projectFieldsFromForm, saveProject } from '$lib/server/project-fields.js';
 
-export const POST = async ({ request, locals:{ supabase } }) => {
-    const formData = await request.formData();
-    const project = Object.fromEntries(formData.entries());
-    if(project.image instanceof File) {
-        const { data, error } = await supabase
-        .storage
-        .from('files')
-        .update(`/projects/${Date.now()}.${project.image.name.substring(project.image.name.lastIndexOf('.') + 1)}`, project.image, {
-            cacheControl: '3600',
-            upsert: false
-        })
+import { projectImage } from '$lib/server/project-image.js';
 
-        if(error) {
-            console.log(error)
-        }
+export const POST = async ({ request, locals: { supabase } }) => {
+	const formData = await request.formData();
+	const project = Object.fromEntries(formData.entries());
+	const fields = projectFieldsFromForm(project);
+	const { title, description } = fields;
+	if (!title || !description) {
+		return json({ success: false, error: 'Title and description are required.' }, { status: 400 });
+	}
 
-        project.image = `https://hhzlebpsqquwvkfdilvn.supabase.co/storage/v1/object/public/files/${data.path}`;
-    }
+	let image = '';
+	if (project.image instanceof File && project.image.size > 0) {
+		const { path: filePath, contentType } = await projectImage(project.image);
+		const { error: uploadError } = await supabase.storage
+			.from('files')
+			.upload(filePath, project.image, { contentType, cacheControl: '3600', upsert: false });
+		if (uploadError) {
+			return json({ success: false, error: 'Could not store the project image.' }, { status: 500 });
+		}
+		image = supabase.storage.from('files').getPublicUrl(filePath).data.publicUrl;
+	}
 
-    const slug = project.title
-        .toLowerCase()
-        .replace(/ /g, '-')
-        .replace(/[^\w-]+/g, '');
+	const slug = title
+		.toLowerCase()
+		.replace(/\s+/g, '-')
+		.replace(/[^\w-]+/g, '')
+		.replace(/-+/g, '-')
+		.replace(/^-|-$/g, '');
 
-    const { data, error } = await supabase
-        .from('projects')
-        .insert({
-            title: project.title,
-            slug: slug,
-            description: project.description,
-            image: project.image,
-            githubUrl: project.githubUrl,
-            demoUrl: project.demoUrl,
-            technologies: project.technologies.split(','),
-            case_study: project.case_study
-        })
-        .single();
-    if (error) {
-        console.log(error)
-        return json({ success: false, error: error.message });
-    }
-    return json({ success: true, data });
+	const {data,error}=await saveProject(supabase,{...fields,slug,image});
+
+	if (error) {
+		return json({ success: false, error: 'Could not save the project.' }, { status: 500 });
+	}
+	return json({ success: true, data }, { status: 201 });
 };

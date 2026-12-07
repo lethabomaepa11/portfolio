@@ -1,18 +1,12 @@
 <script>
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import RichTextEditor from '$lib/custom_components/RichTextEditor.svelte';
 	import Toast from '$lib/custom_components/Toast.svelte';
 	import { ArrowLeft, Save, LoaderCircle } from 'lucide-svelte';
 	import { onMount } from 'svelte';
 	import { fly, fade } from 'svelte/transition';
-
-	let { data } = $props();
-	let projects = $state([]);
-
-	$effect(() => {
-		if (data?.data?.projects) projects = data.data.projects;
-	});
 
 	let projectData = $state({
 		state: false,
@@ -26,10 +20,21 @@
 			githubUrl: '',
 			demoUrl: '',
 			case_study: '',
-			technologies: ''
+			technologies: '',
+			project_type: 'Personal project',
+			status: 'Project',
+			summary: '',
+			problem: '',
+			solution: '',
+			contributions: '',
+			decisions: '',
+			features: '',
+			sort_order: 100,
+			featured: true,
+			confidential: false,
+			visibility_note: ''
 		}
 	});
-	let currentProject = $state(null);
 	let isSaving = $state(false);
 	let errors = $state({});
 
@@ -41,7 +46,9 @@
 		toastMessage = message;
 		toastType = type;
 		toastVisible = false;
-		queueMicrotask(() => { toastVisible = true; });
+		queueMicrotask(() => {
+			toastVisible = true;
+		});
 	};
 
 	const validate = () => {
@@ -66,6 +73,18 @@
 		fd.append('demoUrl', projectData.project.demoUrl);
 		fd.append('case_study', projectData.project.case_study);
 		fd.append('technologies', projectData.project.technologies);
+		fd.append('project_type', projectData.project.project_type);
+		fd.append('status', projectData.project.status);
+		fd.append('summary', projectData.project.summary);
+		fd.append('problem', projectData.project.problem);
+		fd.append('solution', projectData.project.solution);
+		fd.append('contributions', projectData.project.contributions);
+		fd.append('decisions', projectData.project.decisions);
+		fd.append('features', projectData.project.features);
+		fd.append('sort_order', String(projectData.project.sort_order));
+		fd.append('featured', String(projectData.project.featured));
+		fd.append('confidential', String(projectData.project.confidential));
+		fd.append('visibility_note', projectData.project.visibility_note);
 
 		if (projectData.project.imageFile) {
 			fd.append('image', projectData.project.imageFile);
@@ -81,7 +100,7 @@
 			if (res.success) {
 				showToast(isEdit ? 'Project updated' : 'Project created');
 				localStorage.removeItem('projectData');
-				setTimeout(() => goto('/editor'), 800);
+				setTimeout(() => goto(resolve('/editor')), 800);
 			} else {
 				showToast(res.error || 'Failed to save project', 'error');
 			}
@@ -109,11 +128,32 @@
 						githubUrl: parsed.project?.githubUrl ?? '',
 						demoUrl: parsed.project?.demoUrl ?? '',
 						case_study: parsed.project?.case_study ?? '',
-						technologies: Array.isArray(parsed.project?.technologies) ? parsed.project.technologies.join(', ') : (parsed.project?.technologies ?? '')
+						technologies: Array.isArray(parsed.project?.technologies)
+							? parsed.project.technologies.join(', ')
+							: (parsed.project?.technologies ?? ''),
+						project_type: parsed.project?.project_type ?? 'Personal project',
+						status: parsed.project?.status ?? 'Project',
+						summary: parsed.project?.summary ?? parsed.project?.description ?? '',
+						problem: parsed.project?.problem ?? '',
+						solution: parsed.project?.solution ?? '',
+						contributions: Array.isArray(parsed.project?.contributions)
+							? parsed.project.contributions.join('\n')
+							: (parsed.project?.contributions ?? ''),
+						decisions: Array.isArray(parsed.project?.decisions)
+							? parsed.project.decisions.join('\n')
+							: (parsed.project?.decisions ?? ''),
+						features: Array.isArray(parsed.project?.features)
+							? parsed.project.features.join('\n')
+							: (parsed.project?.features ?? ''),
+						sort_order: parsed.project?.sort_order ?? 100,
+						featured: parsed.project?.featured ?? true,
+						confidential: parsed.project?.confidential ?? false,
+						visibility_note: parsed.project?.visibility_note ?? ''
 					}
 				};
-				currentProject = parsed.project;
-			} catch { /* ignore corrupt data */ }
+			} catch {
+				/* ignore corrupt data */
+			}
 		}
 	});
 </script>
@@ -121,7 +161,12 @@
 <div class="editor-page-shell mx-auto max-w-3xl p-4 py-8 md:p-8">
 	<div class="mb-6 flex items-center justify-between">
 		<div class="flex items-center gap-3">
-			<Button onclick={() => goto('/editor')} variant="ghost" size="sm" class="text-muted-foreground">
+			<Button
+				onclick={() => goto(resolve('/editor'))}
+				variant="ghost"
+				size="sm"
+				class="text-muted-foreground"
+			>
 				<ArrowLeft size={18} />
 			</Button>
 			<h1 class="text-2xl font-bold">{isEdit ? 'Edit' : 'New'} Project</h1>
@@ -129,7 +174,7 @@
 		<Button
 			onclick={() => {
 				localStorage.removeItem('projectData');
-				goto('/editor');
+				goto(resolve('/editor'));
 			}}
 			variant="ghost"
 			size="sm"
@@ -147,13 +192,17 @@
 		class="space-y-5 rounded-xl border border-border bg-card p-6"
 	>
 		<div>
-			<label for="title" class="mb-1.5 block text-sm font-medium">Title <span class="text-red-500">*</span></label>
+			<label for="title" class="mb-1.5 block text-sm font-medium"
+				>Title <span class="text-red-500">*</span></label
+			>
 			<input
 				id="title"
 				name="title"
 				bind:value={projectData.project.title}
 				placeholder="Project Title"
-				class="w-full rounded-lg border bg-background p-2.5 text-sm {errors.title ? 'border-red-500' : 'border-border'}"
+				class="w-full rounded-lg border bg-background p-2.5 text-sm {errors.title
+					? 'border-red-500'
+					: 'border-border'}"
 			/>
 			{#if errors.title}
 				<p class="mt-1 text-xs text-red-500">{errors.title}</p>
@@ -161,15 +210,18 @@
 		</div>
 
 		<div>
-			<label for="description" class="mb-1.5 block text-sm font-medium">Description <span class="text-red-500">*</span></label>
+			<label for="description" class="mb-1.5 block text-sm font-medium"
+				>Description <span class="text-red-500">*</span></label
+			>
 			<textarea
 				id="description"
 				name="description"
 				bind:value={projectData.project.description}
 				placeholder="Project Description"
 				rows="4"
-				class="h-32 w-full rounded-lg border bg-background p-2.5 text-sm {errors.description ? 'border-red-500' : 'border-border'}"
-			></textarea>
+				class="h-32 w-full rounded-lg border bg-background p-2.5 text-sm {errors.description
+					? 'border-red-500'
+					: 'border-border'}"></textarea>
 			{#if errors.description}
 				<p class="mt-1 text-xs text-red-500">{errors.description}</p>
 			{/if}
@@ -184,6 +236,109 @@
 				placeholder="Svelte, Supabase, Tailwind (comma separated)"
 				class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
 			/>
+		</div>
+
+		<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+			<div>
+				<label for="project_type" class="mb-1.5 block text-sm font-medium">Project type</label>
+				<input
+					id="project_type"
+					bind:value={projectData.project.project_type}
+					placeholder="Open-source product"
+					class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
+				/>
+			</div>
+			<div>
+				<label for="status" class="mb-1.5 block text-sm font-medium">Status</label>
+				<input
+					id="status"
+					bind:value={projectData.project.status}
+					placeholder="Active development"
+					class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
+				/>
+			</div>
+			<div>
+				<label for="sort_order" class="mb-1.5 block text-sm font-medium">Display order</label>
+				<input
+					id="sort_order"
+					type="number"
+					bind:value={projectData.project.sort_order}
+					class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
+				/>
+			</div>
+		</div>
+
+		<fieldset class="space-y-4 rounded-lg border border-border p-4">
+			<legend class="px-2 text-sm font-semibold">Structured case study</legend>
+			<div>
+				<label for="summary" class="mb-1.5 block text-sm font-medium">Summary</label>
+				<textarea
+					id="summary"
+					bind:value={projectData.project.summary}
+					rows="3"
+					placeholder="A concise, recruiter-facing overview."
+					class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"></textarea>
+			</div>
+			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+				<div>
+					<label for="problem" class="mb-1.5 block text-sm font-medium">Problem</label>
+					<textarea
+						id="problem"
+						bind:value={projectData.project.problem}
+						rows="6"
+						placeholder="What problem did the project address?"
+						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"></textarea>
+				</div>
+				<div>
+					<label for="solution" class="mb-1.5 block text-sm font-medium">Solution</label>
+					<textarea
+						id="solution"
+						bind:value={projectData.project.solution}
+						rows="6"
+						placeholder="How did you solve it?"
+						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"></textarea>
+				</div>
+			</div>
+			{#each [{ id: 'contributions', label: 'My contributions', hint: 'One contribution per line' }, { id: 'decisions', label: 'Engineering decisions', hint: 'One decision per line' }, { id: 'features', label: 'Key features', hint: 'One feature per line' }] as field (field.id)}
+				<div>
+					<label for={field.id} class="mb-1.5 block text-sm font-medium">{field.label}</label>
+					<textarea
+						id={field.id}
+						bind:value={projectData.project[field.id]}
+						rows="5"
+						placeholder={field.hint}
+						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"></textarea>
+				</div>
+			{/each}
+		</fieldset>
+
+		<div class="grid gap-3 rounded-lg border border-border p-4 md:grid-cols-2">
+			<label class="flex items-center gap-3 text-sm">
+				<input
+					type="checkbox"
+					bind:checked={projectData.project.featured}
+					class="h-4 w-4 rounded border-border"
+				/>
+				Show this project publicly
+			</label>
+			<label class="flex items-center gap-3 text-sm">
+				<input
+					type="checkbox"
+					bind:checked={projectData.project.confidential}
+					class="h-4 w-4 rounded border-border"
+				/>
+				Confidential case study
+			</label>
+			<div class="md:col-span-2">
+				<label for="visibility_note" class="mb-1.5 block text-sm font-medium">Visibility note</label
+				>
+				<input
+					id="visibility_note"
+					bind:value={projectData.project.visibility_note}
+					placeholder="Explain intentionally omitted details when needed."
+					class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"
+				/>
+			</div>
 		</div>
 
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -215,7 +370,7 @@
 				id="image"
 				name="image"
 				type="file"
-				accept="image/*"
+				accept="image/png,image/jpeg,image/webp"
 				onchange={(e) => {
 					const file = e.target.files[0];
 					if (file) {
@@ -233,8 +388,14 @@
 		</div>
 
 		<div>
-			<label for="project-case-study" class="mb-1.5 block text-sm font-medium">Case Study / Long Description</label>
-			<RichTextEditor bind:value={projectData.project.case_study} id="project-case-study" placeholder="Write a detailed case study..." />
+			<label for="project-case-study" class="mb-1.5 block text-sm font-medium"
+				>Case Study / Long Description</label
+			>
+			<RichTextEditor
+				bind:value={projectData.project.case_study}
+				id="project-case-study"
+				placeholder="Write a detailed case study..."
+			/>
 		</div>
 
 		<Button type="submit" class="w-full" disabled={isSaving}>

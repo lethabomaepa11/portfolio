@@ -1,43 +1,46 @@
-
 import { json } from '@sveltejs/kit';
 
-export const POST = async ({ request, locals:{ supabase } }) => {
-    const formData = await request.formData();
-    const aboutInfo = Object.fromEntries(formData.entries());
+const MAX_RESUME_BYTES = 10 * 1024 * 1024;
 
-    if(aboutInfo.resume instanceof File) {
-        const { data, error } = await supabase
-        .storage
-        .from('files')
-        .update('resume.pdf', aboutInfo.resume, {
-            cacheControl: '3600',
-            upsert: false
-        })
+export const POST = async ({ request, locals: { supabase } }) => {
+	const formData = await request.formData();
+	const about = String(formData.get('about') ?? '').trim();
+	const headline = String(formData.get('headline') ?? '').trim();
+	const resume = formData.get('resume');
 
-        if(error) {
-            console.log(error)
-        }
+	if (!about || !headline) {
+		return json({ success: false, error: 'About and headline are required.' }, { status: 400 });
+	}
 
-        aboutInfo.resume = `https://hhzlebpsqquwvkfdilvn.supabase.co/storage/v1/object/public/files/${data.path}`;
+	const updateFields = { about, headline };
+	if (resume instanceof File && resume.size > 0) {
+		if (resume.type !== 'application/pdf' || resume.size > MAX_RESUME_BYTES) {
+			return json(
+				{ success: false, error: 'Use a PDF résumé smaller than 10 MB.' },
+				{ status: 400 }
+			);
+		}
 
-        const { data:info } = await supabase
-        .from('info')
-        .update({ about: aboutInfo.about, headline: aboutInfo.headline, resume: aboutInfo.resume })
-        .eq('id', 1).select();
+		const filePath = 'resume.pdf';
+		const { error: uploadError } = await supabase.storage
+			.from('files')
+			.upload(filePath, resume, { cacheControl: '3600', upsert: true });
 
-        if (error) {
-            console.log(error);
-            return { success: false, error: error.message };
-        }
-    } else {
-        const { data:info, error } = await supabase
-        .from('info')
-        .update({ about: aboutInfo.about, headline: aboutInfo.headline })
-        .eq('id', 1).select();
-        if (error) {
-            console.log(error);
-            return { success: false, error: error.message };
-        }
-    }
-    return json({ success: true });
+		if (uploadError) {
+			return json({ success: false, error: uploadError.message }, { status: 500 });
+		}
+		updateFields.resume = supabase.storage.from('files').getPublicUrl(filePath).data.publicUrl;
+	}
+
+	const { data, error } = await supabase
+		.from('info')
+		.update(updateFields)
+		.eq('id', 1)
+		.select()
+		.single();
+
+	if (error) {
+		return json({ success: false, error: error.message }, { status: 500 });
+	}
+	return json({ success: true, data });
 };

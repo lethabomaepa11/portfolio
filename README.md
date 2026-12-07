@@ -1,126 +1,71 @@
-# My Portfolio
+# Lethabo Maepa — Software Engineering Portfolio
 
-<img src="https://github.com/lethabomaepa11/lethabomaepa11/blob/main/assets/image.png" style="width: 100%; height: auto;" />
+A recruiter-focused portfolio presenting enterprise software delivery, applied AI engineering, selected products, technical capabilities, and career evidence.
 
-[`View Live Here`](https://lethabomaepa.netlify.app).
+## Stack
 
-# Features
+- SvelteKit 2 and Svelte 5
+- Tailwind CSS
+- Supabase
+- Netlify
+- Brevo transactional email
 
-- AI Assistant to guide my visitors about my skills, projects, experiences and services.
-- AI can auto redirect you to pages and explain the contents of that page
-- PWA, meaning offline access
-- Multipages on Desktop url/pathname based routing, single page on mobile hash based routing
+## Local development
 
-# Use this repo as template
+Create a `.env` file with the required public Supabase configuration and server-only email credential:
 
-Follow this to use this repo as a template.
+```env
+PUBLIC_SUPABASE_URL="your-project-url"
+PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+BREVO_API_KEY="your-server-only-key"
+```
 
-- Technologies used: Sveltekit, TailwindCss, BitsUI, Brevo, Supabase, Groq
-- If you are comfortable with the above listed technologies, you may proceed to read how to use this repo as a template for your portfolio
-- Groq models for the AI assistant, you will need to create an account here: [`Groq.com`](https://groq.com/)
-- Brevo transactional emails for the contact form, you will also need an account: ['Brevo'](https://brevo.com/)
-- I will not provide tutorials on how to get the api keys from groq or brevo.
-- Fork this repository
-- Open this repository in your code editor of choice, I used vscode
-- Create a .env at the root of the project, its contents must be like this
-  ```env.example
-  PUBLIC_SUPABASE_URL='https://<your supabase project id>.supabase.co'
-  PUBLIC_SUPABASE_ANON_KEY='<your supabase api key>'
-  GROQ_API_KEY='<your groq api key>'
-  BREVO_API_KEY='<your brevo api key>'
-  ```
-- When you are done, Run
+Then run:
 
 ```bash
-# installs the dependencies/packages such as nprogress, supabase, marked, bitsUI
 npm install
-
-# Run the local server
 npm run dev
 ```
 
-- Then go to [`localhost:5173`](https://localhost:5173).
+The development server is available at `http://localhost:5173`.
 
----
+## Validation
 
-# Setting up your email api
+```bash
+npm run build
+npm audit --omit=dev
+```
 
-- Go to [`/src/routes/api/contact/message/+server.js`](/src/routes/api/contact/message/%2Bserver.js)
+## Content and editor
 
-  ```javascript
-    //edit your logo to your liking
-    const logo = "https://lethabomaepa.netlify.app/coder.png"; // Logo URL
-    //replace the email and name with a sender you have set up in your brevo account
-    export const POST = async ({request}) => {
-    let { data } = await request.json(); //data sent through the api as json
-    //data object {email: string, subject: string, message: string}
+Public portfolio data flows through `/api/portfolio`. The editor lives at `/editor`; write endpoints require the secure editor session. Career highlights, comment moderation, and editor credential hardening are defined in the Supabase migrations under `supabase/migrations`.
 
-    // Use the Brevo API
-    try {
-      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'api-key': BREVO_API_KEY,
-        },
-        body: JSON.stringify({
-          sender: { email: '<your sender email>', name: '<your sender name>' },
-          to: [{ email: data.email }],
-          subject: data.subject,
-          htmlContent: emailTemplate(data.message, data.name),
-        }),
-      });
-    ... you can edit the emailTemplate to suit your needs.
-  ```
+Sensitive credentials must remain in environment variables and must never be committed.
 
-  # Setting up the AI assistant
+### Work and Experience
 
-  Head over to [`/src/lib/states.svelte.js`](/src/lib/states.svelte.js)
-  Locate the models state
+With migration `supabase/migrations/0010_managed_work_and_experience.sql` applied to the linked
+Supabase project, open **Editor / Work** and switch between **Work** and **Experience**.
+Use **Save draft** to write private changes and **Publish saved draft** to change what visitors see.
+**Unpublish** removes the public snapshot without deleting the draft.
 
-  ```javascript
-  export let models = $state({
-  	data: [], //you do not have to worry about this, in the root layout, all the models for your groq plan will be populated here.
+The migration copies the already reviewed work and experience copy as initial entries. It does
+not overwrite existing entries or modify the resume. Both tables are private and the server
+needs its existing `SUPABASE_SERVICE_ROLE_KEY` to access them. Do not add the key to GitHub.
+Without the migration the public site uses the existing reviewed copy and the editor shows a
+setup message. Apply the migration through the normal reviewed Supabase release process.
 
-  	question: '', //this will be the question from the visitor
+### Profile headline and About
 
-  	promptMessage: () => {
-  		//this will return the prompt sent to the model, containing all the context it needs
-  		return `You are an assistant for question-answering tasks. Use the following pieces of retrieved context to
-  	 answer the question, You may use your own words, but stick to the context. If you don't know the answer, just 
-  	 say that you don't know. Use three sentences maximum and keep the answer concise.You may return markdown\n
-  	 ${models.redirectRule()}\n
-    	Question: ${models.question}
-    	Context: ${JSON.stringify(portfolioContext)}`;
-  	},
-  	//note that there's a portfolioContext variable here, this will be all the data about your porfolio, must be in an object form, see below.
-  	getRandomModel: () => {
-  		//returns a random model from the list of models for your plan
-  		return models.data[Math.floor(Math.random() * models.data.length)];
-  	},
+Apply `supabase/migrations/0011_profile_copy.sql` to enable **Editor / Profile** copy editing.
+The migration copies the legacy headline and About into a private draft, without publishing them
+or changing the existing public copy or CV. **Publish saved draft** makes both fields public.
+**Restore original public copy** switches back to the reviewed defaults and keeps the draft.
 
-  	redirectRule: () => {
-  		//tells the assistant the rule they have to follow to redirect the user, in our code, we will use string manipulation to check for the code to redirect.
-  		return `If you wish to navigate the user to a specific page say: "redirect({page})", 
-  		replace {page} with any of the pages here [about me, projects, about, skills, experience, services, contact]
-  		and note that for a specific project, you can use its slug like so redirect({page/slug})`;
-  	},
+### Visual portfolio designer
 
-  	getModel: (index) => {
-  		//returns a specific model based on its index
-  		if (index >= models.data.length) return null;
-  		return models.data[index];
-  	}
-  });
+Apply `supabase/migrations/20261207130000_portfolio_design.sql` to enable saving and publishing in **Editor / Design**. No changes appear publicly until **Publish saved design**. Restore keeps the draft while returning to the original public design.
 
-  //the porfolio context object
-  export const portfolioContext = $state({
-  	//your portfolio info, it can be in any form, but must be an object, else, make sure that its sent as a string.
-  	skills: [],
-  	info: null,
-  	experience: [],
-  	services: []
-  });
-  ```
+Home uses registered built-in sections with shared navigation anchors. All other supported public pages and detail templates retain their built-in view and accept registered reusable sections underneath it. Topics are shared across every Currently exploring section.
 
-  Note that this code is used in the AIChat.svelte component in the custom_components folder in the lib dir
+To register a new reusable section, give it a stable key and declare its editable fields in `src/lib/portfolio-builder.js`. Add its plain-data validation and settings control if needed, then render the component in `ReusableSection.svelte`. Persist plain configuration only; the renderer is selected at build time, never by running user-supplied HTML or code.

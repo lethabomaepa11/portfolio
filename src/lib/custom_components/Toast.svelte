@@ -1,6 +1,5 @@
 <script>
 	import { CheckCircle, XCircle, AlertCircle, X } from 'lucide-svelte';
-	import { onMount } from 'svelte';
 
 	let { message = '', type = 'success', visible = $bindable(), duration = 3500 } = $props();
 
@@ -27,14 +26,22 @@
 		warning: 'border-yellow-500/30 bg-yellow-500/10 text-yellow-600 dark:text-yellow-400'
 	};
 
-	const Icon = icons[type] || icons.success;
+	const Icon = $derived(icons[type] || icons.success);
 </script>
 
 {#if visible}
-	<div class="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl border {styles[type]} px-4 py-3 shadow-xl backdrop-blur-md animate-in">
+	<div
+		class="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl border {styles[
+			type
+		]} px-4 py-3 shadow-xl backdrop-blur-md animate-in"
+	>
 		<Icon size={18} />
 		<p class="text-sm font-medium">{message}</p>
-		<button type="button" onclick={() => (visible = false)} class="ml-2 rounded-md p-0.5 opacity-60 hover:opacity-100">
+		<button
+			type="button"
+			onclick={() => (visible = false)}
+			class="ml-2 rounded-md p-0.5 opacity-60 hover:opacity-100"
+		>
 			<X size={14} />
 		</button>
 	</div>

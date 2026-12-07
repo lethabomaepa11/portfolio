@@ -1,0 +1,150 @@
+<script>
+	import Button from '$lib/components/ui/button/button.svelte';
+	import { FileText, ExternalLink, Upload } from 'lucide-svelte';
+	import { MAX_RESUME_BYTES } from '$lib/resume-upload.js';
+
+	let { currentResume = null } = $props();
+	let published = $state(null);
+	let selected = $state(null);
+	let input = $state(null);
+	let viewerOpen = $state(false);
+	let saving = $state(false);
+	let notice = $state('');
+	let error = $state('');
+	const hosted = $derived(published ?? currentResume);
+
+	function selectFile(event) {
+		notice = '';
+		error = '';
+		selected = event.currentTarget.files?.[0] ?? null;
+		if (!selected) return;
+		if (!selected.name.toLowerCase().endsWith('.pdf') || selected.size > MAX_RESUME_BYTES) {
+			error = 'Choose a PDF no larger than 4 MB.';
+			selected = null;
+			event.currentTarget.value = '';
+		}
+	}
+
+	function clearFile() {
+		selected = null;
+		if (input) input.value = '';
+	}
+
+	async function publish(event) {
+		event.preventDefault();
+		if (!selected || saving) return;
+		saving = true;
+		notice = '';
+		error = '';
+		try {
+			const form = new FormData();
+			form.append('resume', selected);
+			const response = await fetch('/api/editor/resume', { method: 'POST', body: form });
+			const result = await response.json().catch(() => ({}));
+			if (!response.ok || !result.resume) {
+				error =
+					result.error || 'Could not publish the PDF. Check the current link before retrying.';
+				return;
+			}
+			published = result.resume;
+			clearFile();
+			notice = 'New CV published. The viewer now shows the public file.';
+		} catch {
+			error = 'The connection dropped. Reload the editor to check your current CV before retrying.';
+		} finally {
+			saving = false;
+		}
+	}
+</script>
+
+<section class="studio-card studio-card__pad min-w-0" aria-labelledby="resume-editor-title">
+	<div class="mb-4 flex items-start gap-3">
+		<span class="studio-lock"><FileText size={20} aria-hidden="true" /></span>
+		<div>
+			<h2 id="resume-editor-title" class="text-xl font-semibold">Public CV</h2>
+			<p class="mt-1 text-sm text-muted-foreground">
+				This is the PDF visitors open from your portfolio.
+			</p>
+		</div>
+	</div>
+
+	{#if hosted}
+		<div class="mb-4 rounded-xl border bg-muted/20 p-3.5">
+			<div class="mb-3 flex items-center justify-between gap-3">
+				<div>
+					<p class="text-sm font-semibold">Current document</p>
+					<p class="text-xs text-muted-foreground">Hosted in Supabase</p>
+				</div>
+				<span class="studio-pill is-public">PDF</span>
+			</div>
+			<div class="flex flex-wrap items-center gap-3">
+				<Button
+					type="button"
+					variant="outline"
+					aria-expanded={viewerOpen}
+					aria-controls="current-cv-viewer"
+					onclick={() => (viewerOpen = !viewerOpen)}
+				>
+					{viewerOpen ? 'Hide current CV' : 'Preview current CV'}
+				</Button>
+				<a
+					href={hosted}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4"
+				>
+					Open PDF <ExternalLink size={14} aria-hidden="true" />
+				</a>
+			</div>
+		</div>
+		<div id="current-cv-viewer" hidden={!viewerOpen} class="mb-5">
+			{#if viewerOpen}
+				<iframe
+					title="Currently hosted CV"
+					src={hosted}
+					class="h-[65vh] min-h-80 w-full rounded-lg border bg-background"
+				></iframe>
+				<p class="mt-2 text-sm text-muted-foreground">
+					If the PDF doesn’t render here, use Open PDF above.
+				</p>
+			{/if}
+		</div>
+	{:else}
+		<p class="mb-4 rounded-md border p-3 text-sm text-muted-foreground">
+			No public Supabase PDF is linked.
+		</p>
+	{/if}
+
+	<form onsubmit={publish} class="space-y-3 border-t pt-4" aria-busy={saving}>
+		<label for="editor-resume-file" class="block text-sm font-semibold"
+			>Choose a replacement PDF</label
+		>
+		<input
+			id="editor-resume-file"
+			bind:this={input}
+			onchange={selectFile}
+			disabled={saving}
+			class="w-full min-w-0 rounded-lg border border-dashed bg-background text-sm file:mr-3 file:border-0 file:bg-primary/10 file:px-3 file:py-2.5 file:font-medium file:text-primary"
+			type="file"
+			accept=".pdf,application/pdf"
+			aria-describedby="editor-resume-help"
+		/>
+		<p id="editor-resume-help" class="text-sm text-muted-foreground">
+			PDF up to 4 MB. Choosing a file does not change the public CV.
+		</p>
+		{#if selected}
+			<p class="break-all text-sm"><strong>{selected.name}</strong> is selected but not public.</p>
+		{/if}
+		{#if error}<p role="alert" class="text-sm text-red-600 dark:text-red-300">{error}</p>{/if}
+		{#if notice}<p role="status" class="text-sm text-muted-foreground">{notice}</p>{/if}
+		<div class="flex flex-wrap gap-2">
+			<Button type="submit" disabled={!selected || saving}>
+				<Upload size={16} aria-hidden="true" />
+				{saving ? 'Publishing…' : 'Publish new CV'}
+			</Button>
+			{#if selected}<Button type="button" variant="ghost" onclick={clearFile} disabled={saving}
+					>Clear selection</Button
+				>{/if}
+		</div>
+	</form>
+</section>
