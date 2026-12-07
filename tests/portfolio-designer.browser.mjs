@@ -386,6 +386,40 @@ try {
 			),
 		'integrated designer loads real home canvas'
 	);
+	const pickZoom = (value) =>
+		js(
+			"(()=>{const el=document.querySelector('#designer-zoom');el.value=" +
+				JSON.stringify(value) +
+				";el.dispatchEvent(new Event('change',{bubbles:true}));})()"
+		);
+	await pickZoom('100');
+	await until(
+		() =>
+			js(
+				"document.querySelector('iframe').style.transform==='scale(1)' && document.querySelector('iframe').contentWindow.innerWidth===1440"
+			),
+		'100 percent zoom without changing the real desktop viewport'
+	);
+	await pickZoom('fit');
+	await until(
+		() => js("document.querySelector('iframe').style.transform!=='scale(1)'"),
+		'fit restores scaled artboard'
+	);
+	await js(
+		"[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Contact').click()"
+	);
+	await until(
+		() =>
+			js(
+				"(()=>{const frame=document.querySelector('iframe'); return frame.contentWindow.scrollY>240 && frame.contentDocument.querySelector('[data-portfolio-selected]')?.dataset.portfolioBlock==='contact';})()"
+			),
+		'selecting a layer reveals it in the private canvas'
+	);
+	assert.equal(await js('window.scrollY'), 0);
+	console.log(
+		'Verified native desktop viewport, zoom, and locate layer without scrolling the outer designer.'
+	);
+
 	const initialText = await js(
 		"document.querySelector('iframe').contentDocument.querySelector('#ai summary').textContent"
 	);

@@ -243,7 +243,7 @@
 	background: var(--ui-surface);
 }
 .canvas-toolbar > span {
-	min-width: 6.3rem;
+	min-width: 3.5rem;
 	text-align: center;
 	color: var(--ui-muted);
 	font-size: 0.72rem;
@@ -423,5 +423,19 @@
 	.visual-layers,
 	.visual-inspector {
 		border: 0;
+	}
+}
+
+.visual-studio select.canvas-zoom {
+	width: auto;
+	min-width: 4.2rem;
+	padding-inline: 0.4rem;
+}
+.inspector-locate {
+	justify-self: start;
+}
+@media (max-width: 420px) {
+	.canvas-toolbar > .canvas-dimension {
+		display: none;
 	}
 }

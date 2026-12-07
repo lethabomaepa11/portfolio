@@ -9,6 +9,7 @@
 		Database,
 		GripVertical,
 		Layers3,
+		LocateFixed,
 		Monitor,
 		Moon,
 		PanelRight,
@@ -88,6 +89,9 @@
 	let theme = $state('light');
 	let nonce = $state('');
 	let canvasFrame = $state(null);
+	let canvasRoot = $state(null);
+	let zoom = $state('fit');
+	let reveal = $state({ id: '', revision: 0 });
 	let frameReady = $state(false);
 	let canvasWidth = $state(0);
 	let canvasHeight = $state(0);
@@ -123,7 +127,8 @@
 			? path + (path.includes('?') ? '&' : '?') + 'studioCanvas=1&channel=' + nonce
 			: null
 	);
-	const canvasScale = $derived(Math.min(1, Math.max(0.1, (canvasWidth - 24) / widths[device])));
+	const fitScale = $derived(Math.min(1, Math.max(0.1, (canvasWidth - 24) / widths[device])));
+	const canvasScale = $derived(zoom === 'fit' ? fitScale : Number(zoom) / 100);
 	const frameHeight = $derived(Math.max(620, Math.round((canvasHeight - 36) / canvasScale)));
 	const available = $derived(
 		Object.entries(sectionRegistry).filter(
@@ -216,10 +221,27 @@
 		selectedId = id;
 		library = false;
 		if (fromCanvas && window.matchMedia('(max-width: 760px)').matches) pane = 'inspect';
+		if (!fromCanvas && !window.matchMedia('(max-width: 760px)').matches) locate(id);
+	}
+
+	function locate(id = selectedId) {
+		if (!id || !frameReady) return;
+		pane = 'canvas';
+		reveal = { id, revision: reveal.revision + 1 };
+	}
+	function changeZoom(event) {
+		zoom = event.currentTarget.value;
+		if (canvasRoot) canvasRoot.scrollLeft = 0;
+	}
+	function changeDevice(value) {
+		device = value;
+		zoom = 'fit';
+		if (canvasRoot) canvasRoot.scrollLeft = 0;
 	}
 
 	function reloadFrame() {
 		frameReady = false;
+		reveal = { id: '', revision: 0 };
 		nonce = crypto.randomUUID();
 	}
 	function choosePage(event) {
@@ -313,6 +335,7 @@
 			kind: 'design',
 			design: $state.snapshot(draft),
 			selectedId,
+			reveal: $state.snapshot(reveal),
 			viewportTheme: theme
 		};
 		canvasFrame.contentWindow?.postMessage(payload, window.location.origin);
@@ -562,24 +585,39 @@
 							class="ui-icon"
 							aria-label="Desktop viewport"
 							aria-pressed={device === 'desktop'}
-							onclick={() => (device = 'desktop')}><Monitor size={16} /></button
+							onclick={() => changeDevice('desktop')}><Monitor size={16} /></button
 						>
 						<button
 							type="button"
 							class="ui-icon"
 							aria-label="Tablet viewport"
 							aria-pressed={device === 'tablet'}
-							onclick={() => (device = 'tablet')}><Tablet size={16} /></button
+							onclick={() => changeDevice('tablet')}><Tablet size={16} /></button
 						>
 						<button
 							type="button"
 							class="ui-icon"
 							aria-label="Phone viewport"
 							aria-pressed={device === 'phone'}
-							onclick={() => (device = 'phone')}><Smartphone size={16} /></button
+							onclick={() => changeDevice('phone')}><Smartphone size={16} /></button
 						>
 					</div>
-					<span>{widths[device]} px · {Math.round(canvasScale * 100)}%</span>
+					<span class="canvas-dimension">{widths[device]} px</span>
+					<label class="sr-only" for="designer-zoom">Canvas zoom</label>
+					<select id="designer-zoom" class="canvas-zoom" value={zoom} onchange={changeZoom}>
+						<option value="fit">Fit ({Math.round(fitScale * 100)}%)</option>
+						{#each [25, 50, 75, 100, 125, 150] as percent (percent)}
+							<option value={String(percent)}>{percent}%</option>
+						{/each}
+					</select>
+					<button
+						class="ui-icon"
+						type="button"
+						disabled={!selected || !frameReady}
+						aria-label="Locate selected section"
+						title="Locate selected section"
+						onclick={() => locate()}><LocateFixed size={16} /></button
+					>
 					<button
 						type="button"
 						class="ui-icon"
@@ -591,7 +629,12 @@
 						{#if theme === 'light'}<Moon size={16} />{:else}<Sun size={16} />{/if}
 					</button>
 				</div>
-				<div class="visual-canvas" bind:clientWidth={canvasWidth} bind:clientHeight={canvasHeight}>
+				<div
+					class="visual-canvas"
+					bind:this={canvasRoot}
+					bind:clientWidth={canvasWidth}
+					bind:clientHeight={canvasHeight}
+				>
 					{#if frameUrl}
 						{#key frameUrl}
 							<div
@@ -642,6 +685,12 @@
 					<div class="inspect-group">
 						<h3><Database size={14} /> Data source</h3>
 						<p class="ui-copy">{sourceRules[selected.type]}</p>
+						<button
+							class="ui-button inspector-locate"
+							type="button"
+							disabled={!frameReady}
+							onclick={() => locate()}><LocateFixed size={14} /> Show on canvas</button
+						>
 						{#if selected.type === 'text'}
 							<label for="inspector-binding">Text source</label>
 							<select

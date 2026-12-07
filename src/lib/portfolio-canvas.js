@@ -20,6 +20,8 @@ export function connectPortfolioCanvas({ channel, update }) {
 	let dragged = null;
 	let dragTarget = null;
 	let frame = 0;
+	let focusRevision = 0;
+	let pendingFocus = null;
 	const findBlock = (id) =>
 		[...document.querySelectorAll(blockSelector)].find(
 			(node) => node.getAttribute('data-portfolio-block') === id
@@ -44,6 +46,17 @@ export function connectPortfolioCanvas({ channel, update }) {
 		}
 		const node = selected ? findBlock(selected) : undefined;
 		if (node) node.setAttribute('data-portfolio-selected', '');
+		if (pendingFocus) {
+			const target = findBlock(pendingFocus);
+			pendingFocus = null;
+			if (target) {
+				const header = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 55;
+				window.scrollTo({
+					top: Math.max(0, window.scrollY + target.getBoundingClientRect().top - header - 28),
+					behavior: 'instant'
+				});
+			}
+		}
 		const bounds = node?.getBoundingClientRect();
 		grip.hidden =
 			!bounds || bounds.bottom < 70 || bounds.top + 8 > innerHeight || bounds.right < 100;
@@ -121,6 +134,14 @@ export function connectPortfolioCanvas({ channel, update }) {
 					html.style.colorScheme = message.viewportTheme;
 				}
 				selected = validBlockId(message.selectedId) ? message.selectedId : null;
+				if (
+					Number.isSafeInteger(message.reveal?.revision) &&
+					message.reveal.revision > focusRevision &&
+					validBlockId(message.reveal.id)
+				) {
+					focusRevision = message.reveal.revision;
+					pendingFocus = message.reveal.id;
+				}
 				update(design);
 				refresh();
 			} catch {
