@@ -24,6 +24,7 @@ export const sectionRegistry = {
 };
 export const pageRegistry = {
 	home: 'Home',
+	'home-profile': 'Home · profile view',
 	about: 'About',
 	skills: 'Skills',
 	experience: 'Experience',
@@ -35,13 +36,16 @@ export const pageRegistry = {
 	blog: 'Blog index',
 	'blog-detail': 'Blog post template'
 };
+export const isHomeLayout = (page) => page === 'home' || page === 'home-profile';
+
 export function pageKey(path) {
 	if (path === '/') return 'home';
 	const parts = path.split('/').filter(Boolean);
 	if (
 		parts.length === 1 &&
 		Object.hasOwn(pageRegistry, parts[0]) &&
-		!['home', 'project-detail', 'work-detail', 'blog-detail'].includes(parts[0])
+		!isHomeLayout(parts[0]) &&
+		!['project-detail', 'work-detail', 'blog-detail'].includes(parts[0])
 	)
 		return parts[0];
 	const templates = { projects: 'project-detail', work: 'work-detail', blog: 'blog-detail' };
@@ -86,9 +90,10 @@ export const surfaceOptions = { none: 'Default', muted: 'Muted background', bord
 export const spacingOptions = { none: 'Default', small: '16 px', large: '48 px' };
 
 export function sectionsFor(design, page) {
-	const blocks = design?.pages[page] ?? [];
+	const blocks =
+		design?.pages?.[page] ?? (page === 'home-profile' ? design?.pages?.home : null) ?? [];
 	if (
-		page === 'home' ||
+		isHomeLayout(page) ||
 		!Object.hasOwn(pageRegistry, page) ||
 		blocks.some((block) => block.type === 'page-content')
 	)
@@ -178,7 +183,7 @@ export function normalizeDesign(input, { publish = false } = {}) {
 			const config = sectionRegistry[block.type];
 			if (
 				config.native &&
-				(native.has(block.type) || (config.template ? page === 'home' : page !== 'home'))
+				(native.has(block.type) || (config.template ? isHomeLayout(page) : !isHomeLayout(page)))
 			)
 				throw new Error('A built-in layer can only appear once and only on its original page.');
 			if (
@@ -207,15 +212,15 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				...(config.limit ? { limit } : {})
 			};
 		});
-		if (page !== 'home') pages[page] = sectionsFor({ pages }, page);
+		if (!isHomeLayout(page)) pages[page] = sectionsFor({ pages }, page);
 	}
-	if (
-		!pages.home ||
-		homeKeys.some(
-			(type) => sectionRegistry[type].required && !pages.home.some((block) => block.type === type)
-		)
-	)
-		throw new Error('Keep the homepage sections used by the navigation.');
+	const keepsAnchors = (blocks) =>
+		blocks &&
+		homeKeys.every(
+			(type) => !sectionRegistry[type].required || blocks.some((block) => block.type === type)
+		);
+	if (!keepsAnchors(pages.home) || (pages['home-profile'] && !keepsAnchors(pages['home-profile'])))
+		throw new Error('Keep the sections used by navigation on each home layout.');
 	return { palette, topics, pages };
 }
 export function moveSection(items, from, to) {

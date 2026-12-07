@@ -12,6 +12,9 @@ export const portfolioDesignPaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const portfolioDesignPagesHomeItemLimitMin = 1;
 export const portfolioDesignPagesHomeItemLimitMax = 6;
 
+export const portfolioDesignPagesHomeProfileItemLimitMin = 1;
+export const portfolioDesignPagesHomeProfileItemLimitMax = 6;
+
 export const portfolioDesignPagesAboutItemLimitMin = 1;
 export const portfolioDesignPagesAboutItemLimitMax = 6;
 
@@ -63,6 +66,16 @@ export const PortfolioDesign = zod.object({
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })),
+  "home-profile": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),
+  "heading": zod.string().optional(),
+  "body": zod.string().optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "limit": zod.int().min(portfolioDesignPagesHomeProfileItemLimitMin).max(portfolioDesignPagesHomeProfileItemLimitMax).optional(),
+  "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
+  "spacing": zod.enum(['none', 'small', 'large']).optional()
+})).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
   "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),

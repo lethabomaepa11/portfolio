@@ -33,6 +33,7 @@
 		newSection,
 		normalizeDesign,
 		pageRegistry,
+		isHomeLayout,
 		sectionBody,
 		sectionItems,
 		sectionRegistry,
@@ -99,7 +100,7 @@
 	let undoStack = $state([]);
 	let redoStack = $state([]);
 
-	const pageId = $derived(route === 'home-profile' ? 'home' : route);
+	const pageId = $derived(route);
 	const blocks = $derived(sectionsFor(draft, pageId));
 	const selected = $derived(blocks.find((block) => block.id === selectedId));
 	const dirty = $derived(Boolean(draft && JSON.stringify(draft) !== saved));
@@ -134,7 +135,7 @@
 		Object.entries(sectionRegistry).filter(
 			([type, spec]) =>
 				!spec.native ||
-				(!spec.template && pageId === 'home' && !blocks.some((block) => block.type === type))
+				(!spec.template && isHomeLayout(pageId) && !blocks.some((block) => block.type === type))
 		)
 	);
 	let dragTarget = $state('');
@@ -194,7 +195,7 @@
 			setDraft(
 				entry?.draft ?? design.preview ?? portfolio.design ?? defaultDesign(portfolio.interests)
 			);
-			if (!selectedId && pageId === 'home') selectedId = draft.pages.home[0]?.id ?? '';
+			if (!selectedId && isHomeLayout(pageId)) selectedId = sectionsFor(draft, pageId)[0]?.id ?? '';
 			void fetchEditorBlogPosts(undefined, { signal })
 				.then((response) => {
 					posts = response.posts.filter((post) => post.published === true);
@@ -255,8 +256,15 @@
 						? posts
 						: [];
 		chosenRecord = recordsForRoute?.[0]?.slug ?? '';
-		selectedId = sectionsFor(draft, route === 'home-profile' ? 'home' : route)[0]?.id ?? '';
+		selectedId = sectionsFor(draft, route)[0]?.id ?? '';
 		reloadFrame();
+	}
+	function resetProfileLayout() {
+		if (busy || pageId !== 'home-profile' || !draft.pages['home-profile']) return;
+		changed();
+		delete draft.pages['home-profile'];
+		selectedId = sectionsFor(draft, 'home-profile')[0]?.id ?? '';
+		notice = 'Profile view now follows Home again.';
 	}
 	function chooseRecord(event) {
 		chosenRecord = event.currentTarget.value;
@@ -398,7 +406,6 @@
 			<select id="canvas-page" value={route} onchange={choosePage} disabled={!draft}>
 				{#each Object.entries(pageRegistry) as [key, name] (key)}<option value={key}>{name}</option
 					>{/each}
-				<option value="home-profile">Home · profile view</option>
 			</select>
 			{#if records.length}
 				<label class="sr-only" for="canvas-record">Record to preview</label>
@@ -509,10 +516,22 @@
 					</ul>
 				{:else}
 					<p class="ui-copy">
-						{pageId === 'home'
+						{isHomeLayout(pageId)
 							? 'Drag a layer or move it with the arrow buttons.'
 							: 'Place reusable layers above or below the existing page content.'}
 					</p>
+					{#if pageId === 'home-profile'}
+						<p class="ui-copy">
+							{draft.pages['home-profile']
+								? 'This layout is separate from Home. Both use the same portfolio content.'
+								: 'This view follows Home until you change a layer here.'}
+						</p>
+						{#if draft.pages['home-profile']}
+							<button type="button" class="ui-button" disabled={busy} onclick={resetProfileLayout}
+								>Follow Home layout</button
+							>
+						{/if}
+					{/if}
 					<ol class="visual-layer-list">
 						{#each blocks as block, index (block.id)}
 							<li

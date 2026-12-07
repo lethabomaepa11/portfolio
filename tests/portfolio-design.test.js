@@ -100,3 +100,19 @@ test('an inner route retains its required native layer and supports placement on
 	design.pages.home.push({ id: 'page-content', type: 'page-content' });
 	assert.throws(() => normalizeDesign(design), /original page/);
 });
+
+test('profile view inherits Home until edited, then normalizes and renders independently', () => {
+	const design = defaultDesign();
+	const first = design.pages.home[0].id;
+	assert.equal(sectionsFor(design, 'home-profile')[0].id, first);
+	design.pages['home-profile'] = moveSection(sectionsFor(design, 'home-profile'), 0, 2);
+	const saved = normalizeDesign(design, { publish: true });
+	assert.equal(sectionsFor(saved, 'home')[0].id, first);
+	assert.notEqual(sectionsFor(saved, 'home-profile')[0].id, first);
+	saved.pages['home-profile'] = saved.pages['home-profile'].filter(
+		(block) => block.type !== 'contact'
+	);
+	assert.throws(() => normalizeDesign(saved, { publish: true }), /navigation/);
+	delete saved.pages['home-profile'];
+	assert.deepEqual(sectionsFor(saved, 'home-profile'), sectionsFor(saved, 'home'));
+});

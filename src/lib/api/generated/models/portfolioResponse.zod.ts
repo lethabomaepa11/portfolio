@@ -12,6 +12,9 @@ export const portfolioResponseDesignPaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f
 export const portfolioResponseDesignPagesHomeItemLimitMin = 1;
 export const portfolioResponseDesignPagesHomeItemLimitMax = 6;
 
+export const portfolioResponseDesignPagesHomeProfileItemLimitMin = 1;
+export const portfolioResponseDesignPagesHomeProfileItemLimitMax = 6;
+
 export const portfolioResponseDesignPagesAboutItemLimitMin = 1;
 export const portfolioResponseDesignPagesAboutItemLimitMax = 6;
 
@@ -169,6 +172,16 @@ export const PortfolioResponse = zod.object({
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })),
+  "home-profile": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),
+  "heading": zod.string().optional(),
+  "body": zod.string().optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "limit": zod.int().min(portfolioResponseDesignPagesHomeProfileItemLimitMin).max(portfolioResponseDesignPagesHomeProfileItemLimitMax).optional(),
+  "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
+  "spacing": zod.enum(['none', 'small', 'large']).optional()
+})).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
   "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),

@@ -12,6 +12,9 @@ export const editorDesignConfiguredEntryDraftPaletteDarkRegExp = new RegExp('^#[
 export const editorDesignConfiguredEntryDraftPagesHomeItemLimitMin = 1;
 export const editorDesignConfiguredEntryDraftPagesHomeItemLimitMax = 6;
 
+export const editorDesignConfiguredEntryDraftPagesHomeProfileItemLimitMin = 1;
+export const editorDesignConfiguredEntryDraftPagesHomeProfileItemLimitMax = 6;
+
 export const editorDesignConfiguredEntryDraftPagesAboutItemLimitMin = 1;
 export const editorDesignConfiguredEntryDraftPagesAboutItemLimitMax = 6;
 
@@ -46,6 +49,9 @@ export const editorDesignConfiguredEntryPublishedOnePaletteLightRegExp = new Reg
 export const editorDesignConfiguredEntryPublishedOnePaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignConfiguredEntryPublishedOnePagesHomeItemLimitMin = 1;
 export const editorDesignConfiguredEntryPublishedOnePagesHomeItemLimitMax = 6;
+
+export const editorDesignConfiguredEntryPublishedOnePagesHomeProfileItemLimitMin = 1;
+export const editorDesignConfiguredEntryPublishedOnePagesHomeProfileItemLimitMax = 6;
 
 export const editorDesignConfiguredEntryPublishedOnePagesAboutItemLimitMin = 1;
 export const editorDesignConfiguredEntryPublishedOnePagesAboutItemLimitMax = 6;
@@ -101,6 +107,16 @@ export const EditorDesignConfigured = zod.object({
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })),
+  "home-profile": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),
+  "heading": zod.string().optional(),
+  "body": zod.string().optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesHomeProfileItemLimitMin).max(editorDesignConfiguredEntryDraftPagesHomeProfileItemLimitMax).optional(),
+  "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
+  "spacing": zod.enum(['none', 'small', 'large']).optional()
+})).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
   "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),
@@ -223,6 +239,16 @@ export const EditorDesignConfigured = zod.object({
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })),
+  "home-profile": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),
+  "heading": zod.string().optional(),
+  "body": zod.string().optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesHomeProfileItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesHomeProfileItemLimitMax).optional(),
+  "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
+  "spacing": zod.enum(['none', 'small', 'large']).optional()
+})).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
   "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content']),

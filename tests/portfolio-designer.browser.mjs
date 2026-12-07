@@ -366,16 +366,10 @@ try {
 		mobile: false
 	});
 	await send('Page.navigate', { url: base + '/editor' });
-	await until(async () => {
-		const clicked = await js(
-			"(()=>{const node=[...document.querySelectorAll('button')].find(el=>el.textContent.trim()==='Design');if(!node)return false;node.click();return true;})()"
-		);
-		return clicked;
-	}, 'open the designer from the editor');
 	await until(
 		() =>
 			js(
-				"location.pathname==='/editor/design' && !!document.querySelector('iframe[title=\"Live portfolio design canvas\"]')"
+				"(()=>{const iframe=document.querySelector('iframe[title=\"Live portfolio design canvas\"]');if(location.pathname==='/editor/design'&&iframe)return true;if(location.pathname==='/editor'){const node=[...document.querySelectorAll('button')].find(el=>el.textContent.trim()==='Design');node?.click();}return false;})()"
 			),
 		'dedicated designer route'
 	);
@@ -444,6 +438,52 @@ try {
 	console.log(
 		'Integrated designer: Editor > Design navigates, real Home canvas loads, clicking Currently exploring opens its inspector, and changing a topic updates the iframe only.'
 	);
+
+	const layoutOrder = () =>
+		js(
+			`Array.from(document.querySelector('iframe').contentDocument.querySelectorAll('[data-portfolio-block]'), el => el.dataset.portfolioBlock).join(',')`
+		);
+	const homeOrder = await layoutOrder();
+	const [homeFirst, homeSecond, ...homeRest] = homeOrder.split(',');
+	assert.equal(homeFirst, 'intro');
+	assert.ok(homeSecond);
+	const openLayout = (key) =>
+		js(
+			`(()=>{let el=document.querySelector('#canvas-page');el.value='${key}';el.dispatchEvent(new Event('change',{bubbles:true}));})()`
+		);
+	const profileLoaded = () =>
+		js(
+			`document.querySelector('iframe').contentWindow.location.search.includes('view=profile') && !document.querySelector('.canvas-loading')`
+		);
+	await openLayout('home-profile');
+	await until(profileLoaded, 'actual profile variant canvas');
+	assert.equal(await layoutOrder(), homeOrder);
+	const moveProfileLayer = () =>
+		js(
+			`document.querySelector('.visual-layer-list li:nth-child(2) button[aria-label^="Move"][aria-label$="up"]').click()`
+		);
+	const changedOrder = [homeSecond, homeFirst, ...homeRest].join(',');
+	await moveProfileLayer();
+	await until(async () => (await layoutOrder()) === changedOrder, 'profile only reorder');
+	await js(
+		`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Follow Home layout').click()`
+	);
+	await until(async () => (await layoutOrder()) === homeOrder, 'profile inherits Home again');
+	await moveProfileLayer();
+	await until(
+		async () => (await layoutOrder()) === changedOrder,
+		'profile layout can separate again'
+	);
+	await openLayout('home');
+	await until(
+		() =>
+			js(
+				`!document.querySelector('iframe').contentWindow.location.search.includes('view=profile') && !document.querySelector('.canvas-loading')`
+			),
+		'Home canvas reopens'
+	);
+	assert.equal(await layoutOrder(), homeOrder);
+	console.log('Verified independent Profile reorder and reset against the real canvas.');
 
 	await js('document.querySelector(\'button[aria-label="Phone viewport"]\').click()');
 	await until(
@@ -545,6 +585,8 @@ try {
 		'publish authenticated design'
 	);
 	const published = await (await fetch(base + '/api/portfolio')).json();
+	assert.equal(published.design.pages.home[0].id, 'intro');
+	assert.equal(published.design.pages['home-profile'][0].id, homeSecond);
 	assert.deepEqual(
 		published.design.pages.about.map((b) => b.type),
 		['text', 'page-content']
