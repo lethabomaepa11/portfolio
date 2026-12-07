@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import LiveJourney from '$lib/journey/LiveJourney.svelte';
 	import { ArrowUpRight, BriefcaseBusiness, Code2, GraduationCap, Users } from 'lucide-svelte';
 
 	let { pageData, home = false } = $props();
@@ -163,12 +164,9 @@
 	{#if count}
 		<div class="journey-body">
 			<figure class="motif">
-				<div
-					class="illustrated-stage"
-					aria-hidden="true"
-					data-journey-scene={scenes[visibleScene].key}
-				>
-					<div class="stage-art">
+				<div class="illustrated-stage" data-journey-scene={scenes[visibleScene].key}>
+					<LiveJourney frame={scenes[visibleScene]} {progress} enabled={motion} />
+					<div class="stage-art" aria-hidden="true">
 						{#each scenes as frame, i (frame.file)}
 							<img
 								class="stage-frame"
@@ -193,7 +191,6 @@
 					{#key visibleScene}
 						<span class="stage-detail" aria-hidden="true">{scenes[visibleScene].details}</span>
 					{/key}
-					<small class="stage-credit">3D chapter artwork</small>
 				</figcaption>
 			</figure>
 
@@ -346,12 +343,6 @@
 		font-size: 0.66rem;
 		font-weight: 650;
 		text-align: center;
-	}
-	.stage-credit {
-		color: var(--muted);
-		font-size: 0.63rem;
-		text-align: center;
-		line-height: 1.3;
 	}
 
 	.chapter-count {
@@ -568,8 +559,7 @@
 			margin-top: 0;
 		}
 		.stage-label,
-		.stage-detail,
-		.stage-credit {
+		.stage-detail {
 			text-align: left;
 		}
 
