@@ -7,18 +7,79 @@
 	let motion = $state(false);
 	let active = $state(0);
 	let progress = $state(0);
-	let nearStory = $state(false);
 	let seen = $state(new Set());
 	const highlights = $derived(pageData?.careerHighlights ?? []);
 	const count = $derived(highlights.length);
 	const stage = $derived(count > 1 ? active / (count - 1) : 1);
 	const scenes = [
-		{ file: 'laying.svg', label: 'First lines of code' },
-		{ file: 'reading.svg', label: 'Finding my footing' },
-		{ file: 'sleek.svg', label: 'Building with others' },
-		{ file: 'sprinting.svg', label: 'Graduate engineer' }
+		{
+			key: 'loopy',
+			file: 'laying.svg',
+			label: 'Coding on my phone',
+			details: 'PHP · MySQL · JavaScript'
+		},
+		{
+			key: 'university',
+			file: 'learn.svg',
+			label: 'Learning at NWU',
+			details: 'Campus projects · Self-study'
+		},
+		{
+			key: 'music-player',
+			file: 'music.svg',
+			label: 'Building a music player',
+			details: 'HTML · CSS · JavaScript'
+		},
+		{
+			key: 'frontend-apis',
+			file: 'web.svg',
+			label: 'From interfaces to APIs',
+			details: 'React · Svelte · REST'
+		},
+		{
+			key: 'student',
+			file: 'team.svg',
+			label: 'Building for the campus community',
+			details: 'GKSS · Dev Unity'
+		},
+		{
+			key: 'hackathons',
+			file: 'hack.svg',
+			label: 'Building at hackathons',
+			details: 'Kasikhaya · AgroConnectSA'
+		},
+		{
+			key: 'mentoring',
+			file: 'mentor.svg',
+			label: 'Returning as a mentor',
+			details: 'Geekulcha · 2026'
+		},
+		{
+			key: 'backend',
+			file: 'backend.svg',
+			label: 'Learning backend engineering',
+			details: 'C# · Java · Spring Boot'
+		},
+		{
+			key: 'degree',
+			file: 'degree.svg',
+			label: 'Graduating from NWU',
+			details: 'BSc Information Technology'
+		},
+		{
+			key: 'graduate',
+			file: 'engineer.svg',
+			label: 'Working as a graduate engineer',
+			details: 'C# · ABP · Enterprise software'
+		}
 	];
-	const scene = $derived(stage < 0.12 ? 0 : stage < 0.49 ? 1 : stage < 0.92 ? 2 : 3);
+	const chapterProgress = $derived(Math.min(1, Math.max(0, progress * (count - 1) - active)));
+	const scene = $derived.by(() => {
+		const chapter = highlights[active]?.id;
+		const key = chapter === 'hackathons' && chapterProgress > 0.55 ? 'mentoring' : chapter;
+		return scenes.findIndex((frame) => frame.key === key);
+	});
+	const visibleScene = $derived(scene < 0 ? 0 : scene);
 
 	const chapterNumber = (index) => String(index + 1).padStart(2, '0');
 	const iconFor = (category) =>
@@ -40,8 +101,6 @@
 		const measure = () => {
 			tick = 0;
 			const point = window.innerHeight * 0.52;
-			const area = list.getBoundingClientRect();
-			nearStory = area.top < window.innerHeight && area.bottom > 0;
 			const tops = entries.map((entry) => entry.getBoundingClientRect().top);
 			const reached = tops.findLastIndex((top) => top <= point);
 			active = Math.max(0, reached);
@@ -59,7 +118,6 @@
 			motion = !media.matches;
 			observer?.disconnect();
 			if (!motion) {
-				nearStory = false;
 				cancelAnimationFrame(tick);
 				tick = 0;
 				return;
@@ -106,14 +164,18 @@
 	{#if count}
 		<div class="journey-body">
 			<figure class="motif" style:--stage={stage}>
-				<div class="illustrated-stage" aria-hidden="true" data-journey-scene={scene}>
+				<div
+					class="illustrated-stage"
+					aria-hidden="true"
+					data-journey-scene={scenes[visibleScene].key}
+				>
 					<div class="stage-orbit"></div>
 					<div class="stage-ground"></div>
 					<div class="stage-art">
 						{#each scenes as frame, i (frame.file)}
 							<img
 								class="stage-frame"
-								class:visible={i === scene && !(i === 3 && motion && nearStory)}
+								class:visible={i === visibleScene}
 								src={'/journey/' + frame.file}
 								alt=""
 								width="280"
@@ -122,16 +184,6 @@
 								decoding="async"
 							/>
 						{/each}
-						{#if scene === 3 && motion && nearStory}
-							<img
-								class="stage-frame sprint-frame visible"
-								src="/journey/sprinting.gif"
-								alt=""
-								width="280"
-								height="240"
-								decoding="async"
-							/>
-						{/if}
 					</div>
 				</div>
 				<figcaption class="stage-meta">
@@ -140,11 +192,13 @@
 						<strong>{chapterNumber(active)}</strong>
 						<span class="chapter-total">/ {String(count).padStart(2, '0')}</span>
 					</div>
-					<div class="stage-label" aria-hidden="true">{scenes[scene].label}</div>
+					<div class="stage-label" aria-hidden="true">{scenes[visibleScene].label}</div>
+					{#key visibleScene}
+						<span class="stage-detail" aria-hidden="true">{scenes[visibleScene].details}</span>
+					{/key}
 					<small class="stage-credit">
-						<a href="https://www.opendoodles.com/about"
-							>Art and sprint animation by Pablo Stanley · Open Doodles</a
-						>
+						<a href="https://www.opendoodles.com/about">Open Doodles</a> ·
+						<a href="https://undraw.co/license">unDraw</a>
 					</small>
 				</figcaption>
 			</figure>
@@ -298,9 +352,6 @@
 		opacity: 0;
 		transform: translateX(-0.32rem) translateY(0.35rem);
 	}
-	.sprint-frame {
-		mix-blend-mode: multiply;
-	}
 	.stage-frame.visible {
 		opacity: 1;
 		transform: translate(0, 0);
@@ -315,6 +366,12 @@
 		font-size: 0.7rem;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
+		text-align: center;
+	}
+	.stage-detail {
+		color: var(--accent);
+		font-size: 0.66rem;
+		font-weight: 650;
 		text-align: center;
 	}
 	.stage-credit {
@@ -480,10 +537,10 @@
 				opacity 0.42s ease,
 				transform 0.54s cubic-bezier(0.2, 0.75, 0.25, 1);
 		}
-		.motion .sprint-frame {
+
+		.motion .stage-detail {
 			animation: enter-stage 0.48s ease-out both;
 		}
-
 		.motion .rail-segment > span {
 			opacity: 1;
 			transform: scaleY(var(--rail-step));
@@ -546,6 +603,7 @@
 			justify-items: start;
 		}
 		.stage-label,
+		.stage-detail,
 		.stage-credit {
 			text-align: left;
 		}
