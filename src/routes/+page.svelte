@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Seo from '$lib/custom_components/SEO.svelte';
 	import Contact from '$lib/pages/Contact.svelte';
+	import Experience from '$lib/pages/Experience.svelte';
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
 	import { defaultDesign, sectionRegistry } from '$lib/portfolio-builder.js';
@@ -35,9 +36,10 @@
 				<p class="role">{info.headline}</p>
 				<p class="lead">{info.intro}</p>
 				<nav aria-label="Introduction">
-					<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a><a
-						href={info.github}>GitHub ↗</a
-					><a href={info.linkedin}>LinkedIn ↗</a>
+					<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a>
+					<a href="#experience">My story</a><a href={info.github}>GitHub ↗</a><a
+						href={info.linkedin}>LinkedIn ↗</a
+					>
 					{#if info.resume}
 						<a
 							href={info.resume}
@@ -110,21 +112,7 @@
 		</section>
 	{/snippet}
 	{#snippet experienceSection()}
-		<section id="experience" class="split">
-			<div>
-				<h2>Experience</h2>
-				<a href="/experience">Full timeline →</a>
-			</div>
-			<div>
-				{#each (pageData.careerHighlights ?? []).slice(0, 2) as item (item.id)}
-					<article>
-						<p class="muted">{item.dates}</p>
-						<h3>{item.title}, {item.organization}</h3>
-						<p>{item.proof || item.description}</p>
-					</article>
-				{/each}
-			</div>
-		</section>
+		<Experience {pageData} home />
 	{/snippet}
 	{#snippet aboutSection()}
 		<section id="about" class="split">
@@ -196,7 +184,7 @@
 	h1 {
 		font-size: clamp(2.7rem, 4.6vw, 3.85rem);
 		font-weight: 650;
-		letter-spacing: -0.065em;
+		letter-spacing: -0.045em;
 		line-height: 1.02;
 	}
 	h1 span {

@@ -1,6 +1,7 @@
 <script>
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import PortfolioSequence from '$lib/components/portfolio/PortfolioSequence.svelte';
 	import QuickAccess from '$lib/components/portfolio/QuickAccess.svelte';
 	import Footer from '$lib/custom_components/Footer.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
@@ -50,6 +51,9 @@
 	}}
 />
 <ModeWatcher />
+{#if !isEditor && !page.url.searchParams.has('studioCanvas')}
+	<PortfolioSequence name={data.data.info.name} />
+{/if}
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
 {#if !isEditor}
@@ -130,9 +134,11 @@
 
 <style>
 	.site-main {
+		--font-heading: 'Oxanium', 'Segoe UI', system-ui, sans-serif;
 		--portfolio-accent: var(--portfolio-light-accent, #075fc3);
 	}
 	:global(.dark) .site-main {
+		--font-heading: 'Oxanium', 'Segoe UI', system-ui, sans-serif;
 		--portfolio-accent: var(--portfolio-dark-accent, #80bbff);
 	}
 </style>

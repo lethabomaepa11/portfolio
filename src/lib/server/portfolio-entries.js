@@ -78,12 +78,34 @@ const defaultRows = {
 	}))
 };
 
+// Old seeded public snapshots are not allowed to reintroduce retired work details.
+function reviewedPublicCopy(kind, id, published) {
+	const replacement = defaultRows[kind].find((row) => row.id === id)?.published;
+
+	const original =
+		/form designer|across forms|on[- ]site discovery|september 2026|agricultural operations/i;
+	if (
+		(kind === 'work' && id === 'boxfusion') ||
+		(kind === 'experience' && ['graduate', 'shesha-contributions'].includes(id))
+	) {
+		const content = JSON.stringify(published);
+		if (original.test(content) || /shesha-framework\/pull\/(5699|5730)/i.test(content)) {
+			return replacement
+				? { ...replacement, sortOrder: published.sortOrder ?? replacement.sortOrder }
+				: null;
+		}
+	}
+	return published;
+}
+
 export function publicPortfolioSnapshots(kind, rows) {
 	return (rows ?? [])
 		.flatMap(({ id, published }) => {
 			if (!isPortfolioEntryId(id) || !published) return [];
 			try {
-				const entry = normalizePortfolioEntry(kind, published);
+				const copy = reviewedPublicCopy(kind, id, published);
+				if (!copy) return [];
+				const entry = normalizePortfolioEntry(kind, copy);
 				return [{ ...entry, ...(kind === 'work' ? { slug: id } : { id }) }];
 			} catch {
 				return [];

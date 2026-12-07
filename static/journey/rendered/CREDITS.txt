@@ -1,0 +1,5 @@
+Portfolio journey scenes: 3D geometry, materials, lighting, and camera composed and rendered in Blender for this portfolio.
+The recurring character is a stylized representation, not a portrait.
+The Oxanium variable display font is distributed under the SIL Open Font License 1.1. See /fonts/OFL-Oxanium.txt.
+Laptop mesh in the music, campus, hackathon, mentor and graduate scenes: Kenney, Furniture Kit, CC0 1.0.
+https://kenney.nl/assets/furniture-kit

@@ -81,15 +81,17 @@ test('legacy data retains privacy and editor notes without publishing raw conten
 import { careerHighlights, profile } from '../src/lib/server/portfolio-content.js';
 import { projectCatalog } from '../src/lib/server/recent-projects.js';
 
-test('public portfolio uses the official role and links to submitted contributions', () => {
+test('public portfolio explains the graduate role without exposing implementation details', () => {
 	assert.equal(profile.headline, 'Graduate Software Engineer at Boxfusion');
 	assert.equal(careerHighlights.find((item) => item.id === 'graduate').title, profile.role);
-	const contributions = careerHighlights.find((item) => item.id === 'shesha-contributions');
-	assert.match(contributions.description, /submitted two pull requests/);
-	assert.deepEqual(
-		contributions.links.map(({ url }) => url.split('/').pop()),
-		['5699', '5730']
-	);
+	assert.equal(careerHighlights[0].id, 'loopy');
+	assert.equal(careerHighlights.at(-1).id, 'graduate');
+	const hackathons = careerHighlights.find(({ id }) => id === 'hackathons');
+	assert.match(hackathons.description, /Kasikhaya.*AgroConnectSA/);
+	assert.match(hackathons.proof, /mentor in 2026/);
+	assert.match(careerHighlights[0].links[0].url, /Loopy-Web-Projects/);
+	assert.match(careerHighlights.find((item) => item.id === 'music-player').links[1].url, /youtube/);
+	assert.match(careerHighlights.at(-1).description, /C#, ABP/);
 	const compoundHabits = projectCatalog.find(({ slug }) => slug === 'compoundhabits');
 	assert.match(compoundHabits.solution, /review before saving/);
 });
@@ -316,4 +318,14 @@ test('content actions separate private saves from publication and use optimistic
 	});
 	assert.equal(removed.entry.published, null);
 	assert.equal(removed.entry.draft.title, 'Second');
+});
+
+test('legacy seeded work details cannot leak through a stored public snapshot', () => {
+	const entries = publicPortfolioSnapshots('experience', [
+		{
+			id: 'shesha-contributions',
+			published: { title: 'Old contribution', description: 'Old form designer copy', sortOrder: 42 }
+		}
+	]);
+	assert.deepEqual(entries, []);
 });
