@@ -18,6 +18,7 @@ for name in portfolio_release_fresh portfolio_release_legacy; do
     done
     read_sql --file=supabase/release/test-legacy.sql
     read_sql --file=supabase/release/preflight.sql
+    read_sql --command='alter table public.skills rename column skill to name'
     read_sql --command='alter table public.info alter column id type smallint'
     read_sql --file=supabase/release/preflight.sql
     read_sql --command='alter table public.info alter column id type text'

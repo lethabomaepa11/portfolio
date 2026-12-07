@@ -9,7 +9,7 @@ declare
 begin
   foreach required in array array[
     'info:id:integer', 'info:headline:text', 'info:about:text', 'info:resume:text',
-    'projects:id:', 'projects:slug:', 'skills:skill:', 'p:id:', 'p:keys:',
+    'projects:id:', 'projects:slug:', 'skills:id:', 'p:id:', 'p:keys:',
     'blog_comments:id:', 'blog_posts:id:', 'project_comments:id:',
     'ab_experiments:id:', 'ab_variants:id:', 'ab_assignments:id:', 'ab_events:id:',
     'blog_likes:id:'
@@ -32,6 +32,12 @@ begin
       raise notice 'Verified public.%.% (%)', tbl, col, actual_type;
     end if;
   end loop;
+  -- The release grants privileges on skills but never reads or writes a skill label.
+  -- Report the legacy shape without logging any stored values.
+  raise notice 'Legacy skills columns: %', (
+    select string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position)
+    from information_schema.columns where table_schema = 'public' and table_name = 'skills'
+  );
   if not exists (select 1 from storage.buckets where id = 'files') then
     raise exception 'Expected existing files bucket is missing; stop before handling the hosted resume';
   end if;
