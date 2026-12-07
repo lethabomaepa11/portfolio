@@ -1,0 +1,985 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Portfolio designer API",
+    "version": "1.0.0",
+    "description": "Existing application endpoints consumed by the visual designer. Only published data is available publicly."
+  },
+  "paths": {
+    "/api/portfolio": {
+      "get": {
+        "operationId": "getPublicPortfolio",
+        "summary": "Read public portfolio data and the currently published design",
+        "responses": {
+          "200": {
+            "description": "Current publicly rendered content. No drafts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/editor/design": {
+      "get": {
+        "operationId": "getEditorDesign",
+        "summary": "Load the saved draft and published design or an unconfigured preview",
+        "security": [
+          {
+            "editorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configured editor or preview when migration has not been applied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorDesignResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing editor session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Design is temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postEditorDesign",
+        "summary": "Save, publish the saved revision, or restore the public design",
+        "security": [
+          {
+            "editorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated editor entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid action, revision or design",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing editor session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The revision has changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Design is temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/blog/list": {
+      "get": {
+        "operationId": "getEditorBlogPosts",
+        "summary": "List stored editor blog entries for route selection",
+        "security": [
+          {
+            "editorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored blog entries, including unpublished entries displayed only in the editor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditorBlogListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing editor session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogAuthError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The blog list is unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "BlogAuthError": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "const": false
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "Topic": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "detail"
+        ]
+      },
+      "DesignSection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "work",
+              "projects",
+              "experience",
+              "exploring",
+              "about",
+              "contact",
+              "text",
+              "project-list",
+              "work-list"
+            ]
+          },
+          "heading": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "binding": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "profile-intro",
+              "profile-about",
+              "profile-growth"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ]
+      },
+      "PortfolioDesign": {
+        "type": "object",
+        "properties": {
+          "palette": {
+            "type": "object",
+            "properties": {
+              "light": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "dark": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            },
+            "required": [
+              "light",
+              "dark"
+            ]
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Topic"
+            }
+          },
+          "pages": {
+            "type": "object",
+            "properties": {
+              "home": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "about": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "experience": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "contact": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "services": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "projects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "project-detail": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "work-detail": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "blog": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              },
+              "blog-detail": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DesignSection"
+                }
+              }
+            },
+            "required": [
+              "home"
+            ]
+          }
+        },
+        "required": [
+          "palette",
+          "topics",
+          "pages"
+        ]
+      },
+      "PortfolioInfo": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "employer": {
+            "type": "string"
+          },
+          "github": {
+            "type": "string"
+          },
+          "linkedin": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "degree": {
+            "type": "string"
+          },
+          "university": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "growth": {
+            "type": "string"
+          },
+          "education": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "resume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "location",
+          "role",
+          "employer",
+          "github",
+          "linkedin",
+          "website",
+          "degree",
+          "university",
+          "intro",
+          "about",
+          "growth",
+          "education",
+          "headline",
+          "resume"
+        ]
+      },
+      "PortfolioWork": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "dates": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "contributions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Topic"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "organization",
+          "dates",
+          "role",
+          "summary",
+          "sortOrder",
+          "contributions"
+        ]
+      },
+      "PortfolioExperience": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "dates": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "proof": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "url"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "organization",
+          "dates",
+          "category",
+          "description",
+          "proof",
+          "sortOrder",
+          "links"
+        ]
+      },
+      "PortfolioProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "solution": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "stack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "technologies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "githubUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "demoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "focus": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docsUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "type",
+          "status",
+          "summary",
+          "solution",
+          "description",
+          "stack",
+          "technologies",
+          "githubUrl",
+          "demoUrl",
+          "image"
+        ]
+      },
+      "PortfolioResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "info": {
+            "$ref": "#/components/schemas/PortfolioInfo"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioProject"
+            }
+          },
+          "caseStudies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioProject"
+            }
+          },
+          "careerHighlights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioExperience"
+            }
+          },
+          "workCaseStudies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioWork"
+            }
+          },
+          "professionalCaseStudy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioWork"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skillGroups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "description",
+                "items"
+              ]
+            }
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Topic"
+            }
+          },
+          "design": {
+            "$ref": "#/components/schemas/PortfolioDesign"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "text"
+              ]
+            }
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "category"
+              ]
+            }
+          },
+          "projectsAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "info",
+          "projects",
+          "caseStudies",
+          "careerHighlights",
+          "workCaseStudies",
+          "professionalCaseStudy",
+          "skillGroups",
+          "interests",
+          "design",
+          "services",
+          "skills",
+          "projectsAvailable"
+        ]
+      },
+      "DesignEntry": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/PortfolioDesign"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioDesign"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hasSavedDraft": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "draft",
+          "published",
+          "revision",
+          "hasSavedDraft"
+        ]
+      },
+      "EditorDesignConfigured": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "const": true
+          },
+          "entry": {
+            "$ref": "#/components/schemas/DesignEntry"
+          }
+        },
+        "required": [
+          "configured",
+          "entry"
+        ]
+      },
+      "EditorDesignWithoutMigration": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "const": false
+          },
+          "preview": {
+            "$ref": "#/components/schemas/PortfolioDesign"
+          }
+        },
+        "required": [
+          "configured",
+          "preview"
+        ]
+      },
+      "EditorDesignResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/EditorDesignConfigured"
+          },
+          {
+            "$ref": "#/components/schemas/EditorDesignWithoutMigration"
+          }
+        ]
+      },
+      "DesignWriteRequest": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "save",
+              "publish",
+              "restore"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/PortfolioDesign"
+          }
+        },
+        "required": [
+          "action",
+          "revision"
+        ]
+      },
+      "DesignWriteResponse": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/DesignEntry"
+          }
+        },
+        "required": [
+          "entry"
+        ]
+      },
+      "EditorBlogPost": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "published"
+        ]
+      },
+      "EditorBlogListResponse": {
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorBlogPost"
+            }
+          }
+        },
+        "required": [
+          "posts"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "editorSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "portfolio_editor_session"
+      }
+    }
+  }
+}
