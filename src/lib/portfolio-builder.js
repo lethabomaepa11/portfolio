@@ -318,6 +318,19 @@ export function pageSnapshot(design, page, rows) {
 	};
 }
 
+export function importPageLayout(design, page, snapshot) {
+	if (
+		!Object.hasOwn(pageRegistry, page) ||
+		!snapshot ||
+		snapshot.version !== 1 ||
+		snapshot.page !== page ||
+		!Array.isArray(snapshot.sections)
+	)
+		throw new Error('Choose a version 1 JSON export for the page selected in the designer.');
+	// Page imports may not overwrite site-wide colors, topics, or shared component styles.
+	return normalizeDesign({ ...design, pages: { ...design.pages, [page]: snapshot.sections } });
+}
+
 export function moveSection(items, from, to) {
 	if (
 		from === to ||

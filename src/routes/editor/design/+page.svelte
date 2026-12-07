@@ -9,6 +9,7 @@
 		ChevronDown,
 		Database,
 		Download,
+		Upload,
 		GripVertical,
 		Layers3,
 		LocateFixed,
@@ -34,6 +35,7 @@
 		defaultDesign,
 		defaultPalette,
 		pageSnapshot,
+		importPageLayout,
 		publicLayout,
 		moveSection,
 		newSection,
@@ -149,6 +151,7 @@
 	let canvasWidth = $state(0);
 	let canvasHeight = $state(0);
 	let dragged = $state('');
+	let importFile = $state(null);
 	let undoStack = $state([]);
 	let redoStack = $state([]);
 
@@ -356,6 +359,38 @@
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	}
+	async function importPage(event) {
+		const input = event.currentTarget;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file || busy || workspace || !draft) return;
+		const page = pageId;
+		error = '';
+		notice = '';
+		if (file.size > 256 * 1024) {
+			error = 'Choose a page JSON file smaller than 256 KB.';
+			return;
+		}
+		try {
+			let snapshot;
+			try {
+				snapshot = JSON.parse(await file.text());
+			} catch {
+				throw new Error('That file is not valid JSON.');
+			}
+			if (busy || pageId !== page) return;
+			const next = importPageLayout($state.snapshot(draft), page, snapshot);
+			changed();
+			draft = next;
+			part = '';
+			record = '';
+			selectedId = sectionsFor(next, page)[0]?.id ?? '';
+			notice = 'Page layout imported into the draft. Shared styles are unchanged.';
+		} catch (cause) {
+			error = cause.message;
+		}
+	}
+
 	function hideSection() {
 		if (busy || !selected || !sectionRegistry[selected.type].required) return;
 		changed();
@@ -503,6 +538,10 @@
 			{/if}
 		</div>
 		<div class="visual-actions">
+			<input bind:this={importFile} hidden type="file" accept=".json,application/json" onchange={importPage} />
+			<button type="button" class="ui-icon" disabled={busy || workspace || !draft}
+				aria-label="Import page layout JSON" title="Import layout only; shared colors and styles stay the same"
+				onclick={() => importFile?.click()}><Upload size={17} /></button>
 			<button type="button" class="ui-icon" disabled={!frameReady || !draft} aria-label="Export page JSON" title="Export page JSON" onclick={exportPage}><Download size={17} /></button>
 			<button
 				type="button"

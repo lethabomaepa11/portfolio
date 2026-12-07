@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { pageSnapshot, publicLayout, validDestination } from '../src/lib/portfolio-builder.js';
+import { importPageLayout, pageSnapshot, publicLayout, validDestination } from '../src/lib/portfolio-builder.js';
 
 test('page JSON includes a configured action and hidden native layer, never private workspace settings', () => {
 	const draft = defaultDesign([]);
@@ -34,6 +34,28 @@ import {
 	sectionsFor
 } from '../src/lib/portfolio-builder.js';
 import { publicDesign, saveDesign } from '../src/lib/server/portfolio-design.js';
+
+test('a page import validates and restores only the selected page layout', () => {
+	const current = defaultDesign([{ title: 'Topic', detail: 'Do not replace' }]);
+	current.parts = { 'site-brand': { base: { color: '#111111' } } };
+	const button = { ...newSection('action', 'action-one'), destination: '/projects' };
+	const source = { ...current, pages: { ...current.pages, about: [button] } };
+	const snapshot = pageSnapshot(source, 'about', []);
+	snapshot.topics = [];
+	snapshot.palette = {};
+	snapshot.parts = {};
+	const restored = importPageLayout(current, 'about', snapshot);
+	assert.deepEqual(restored.pages.home, current.pages.home);
+	assert.equal(restored.pages.about.at(-1).destination, '/projects');
+	assert.deepEqual(restored.palette, current.palette);
+	assert.deepEqual(restored.topics, current.topics);
+	assert.deepEqual(restored.parts, current.parts);
+	assert.throws(() => importPageLayout(current, 'contact', snapshot), /selected/);
+	assert.throws(() => importPageLayout(current, 'about', { ...snapshot, version: 2 }), /version 1/);
+	assert.throws(() => importPageLayout(current, 'about', {
+		...snapshot, sections: [{ ...button, destination: 'javascript:alert(1)' }]
+	}), /valid page path/);
+});
 
 test('registered sections reorder, reuse, and preserve the homepage navigation anchors', () => {
 	const design = defaultDesign([{ title: 'Cloud', detail: 'My cloud notes' }]);

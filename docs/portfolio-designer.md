@@ -6,7 +6,7 @@
 - Drop a registered library item on an existing section to insert after it. Clicking the item provides a keyboard-accessible alternative.
 - A Button is a navigation component, not a script runner. Configure the label, destination and visual variant; click it in the canvas to style all instances or just that button.
 - Remove inserted items from the layout. Built-in sections can be hidden and restored without removing their configuration or changing the source records. The component inspector also supports viewport-specific visibility for public elements.
-- Export page JSON downloads the layout, appearance overrides for loaded components, and relevant design topics. It excludes API records and credentials. This is an export format, not an import or whole-site backup.
+- Export page JSON downloads the layout, appearance overrides for loaded components, and relevant design topics. It excludes API records and credentials. A public page export can be imported back into the same page as an undoable draft edit. Import restores layout and block settings, not shared colors, topics, independent style overrides, or private workspace settings.
 - Saved workspace appearance applies privately through the authenticated draft. Public publication excludes workspace styles. The visual designer itself stays fixed as a recovery path.
 
 ## References and design decisions
@@ -16,6 +16,6 @@
 - [Wix Studio Inspector](https://support.wix.com/en/article/studio-editor-using-the-inspector-panel): distinguish shared, per-instance and responsive appearance settings.
 - [WooCommerce Site Editor](https://woocommerce.com/document/woocommerce-store-editing/the-editor/): separate template layout, reusable parts, and site-wide styling.
 
-Next coverage: nested containers and insertion points, additional editor views and fields, semantic component metadata, typed content bindings, shared layout and theme controls, and validated JSON import. Don’t treat the editor as an arbitrary CSS/HTML/JavaScript execution environment.
+Next coverage: nested containers and insertion points, additional editor views and fields, semantic component metadata, typed content bindings, shared layout and theme controls, and opt-in restore for shared design settings. Don’t treat the editor as an arbitrary CSS/HTML/JavaScript execution environment.
 
 Check on Windows with npm.cmd run check, node --test tests/*.test.js, npm.cmd run build, and node tests/portfolio-designer.browser.mjs --with-window-events. Browser fixtures use isolated data, not production Supabase.

@@ -692,8 +692,16 @@ try {
 	assert.equal(snapshot.sections.find(section => section.type === 'action').variant, 'outline');
 	await js(button('Remove section') + '.click()');
 	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-action-link"]')`), 'remove inserted component');
+	const upload = (json) => js(`(() => { const input = document.querySelector('.visual-actions input[type=file]'); const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(JSON.stringify(json))}], 'portfolio-page.json', {type:'application/json'})); input.files = dt.files; input.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+	await upload({ ...snapshot, page: 'skills' });
+	await until(() => js("document.querySelector('.visual-message[role=alert]')?.textContent.includes('page selected')"), 'reject another page’s JSON');
+	assert.equal(await js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), false);
+	await upload(snapshot);
+	await until(() => js(`${frameDoc}.querySelector('[data-part="builder-action-link"]')?.getAttribute('href')==='/projects'`), 'import restores the same button and link');
 	await js(`document.querySelector('[aria-label="Undo"]').click()`);
-	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), 'undo restores inserted component');
+	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-action-link"]')`), 'undo reverses page import');
+	await js(`document.querySelector('[aria-label="Redo"]').click()`);
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), 'redo reapplies page import');
 	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Education').click()`);
 	await js(button('Hide section') + '.click()');
 	await until(() => js(`${frameDoc}.querySelector('[data-portfolio-block="education"]')?.textContent.includes('Hidden section')`), 'hide a built-in section without deleting its record');
