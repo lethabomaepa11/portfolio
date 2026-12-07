@@ -130,9 +130,11 @@
 
 <style>
 	.site-main {
+		--font-heading: 'Oxanium', 'Segoe UI', system-ui, sans-serif;
 		--portfolio-accent: var(--portfolio-light-accent, #075fc3);
 	}
 	:global(.dark) .site-main {
+		--font-heading: 'Oxanium', 'Segoe UI', system-ui, sans-serif;
 		--portfolio-accent: var(--portfolio-dark-accent, #80bbff);
 	}
 </style>

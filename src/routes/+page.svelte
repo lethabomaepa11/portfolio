@@ -184,7 +184,7 @@
 	h1 {
 		font-size: clamp(2.7rem, 4.6vw, 3.85rem);
 		font-weight: 650;
-		letter-spacing: -0.065em;
+		letter-spacing: -0.045em;
 		line-height: 1.02;
 	}
 	h1 span {
