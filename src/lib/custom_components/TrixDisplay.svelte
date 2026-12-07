@@ -4,7 +4,7 @@
 	const safeContent = $derived(sanitizeRichText(content));
 </script>
 
-<article class="prose prose-lg w-full rounded-lg">
+<article data-part="trixdisplay-prose" class="prose prose-lg w-full rounded-lg">
 	<!-- Content is allow-list sanitized before rendering. -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html safeContent}

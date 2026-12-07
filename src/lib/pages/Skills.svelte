@@ -1,42 +1,47 @@
 <script>
+	import PortfolioRouteLayers from '$lib/components/portfolio/PortfolioRouteLayers.svelte';
 	import { Braces, CloudCog, Code2, Database, MonitorSmartphone, Workflow } from 'lucide-svelte';
 	import { fade } from 'svelte/transition';
 
-	let { pageData } = $props();
+	let { layerRoute, pageData } = $props();
 	const groups = $derived(pageData?.skillGroups ?? []);
 	const icons = [Braces, Code2, MonitorSmartphone, Database, CloudCog, Workflow];
 </script>
 
-<section
+<section data-part="skills-section-wrap"
 	id="skills"
 	class="section-wrap border-t border-border/70 py-12 md:py-16"
 	in:fade={{ duration: 220 }}
 >
-	<div class="section-heading">
-		<div>
-			<p class="eyebrow">Technical capabilities</p>
-			<h2>Skills and learning</h2>
-			<p>My day-to-day engineering work, personal projects and what I’m learning.</p>
+	<PortfolioRouteLayers route={layerRoute} parts={{ capabilities }}>
+		<div data-part="skills-section-heading" class="section-heading">
+			<div data-part="skills-div">
+				<p data-part="skills-eyebrow" class="eyebrow">Technical capabilities</p>
+				<h2 data-part="skills-h2">Skills and learning</h2>
+				<p data-part="skills-p">My day-to-day engineering work, personal projects and what I’m learning.</p>
+			</div>
 		</div>
-	</div>
+	</PortfolioRouteLayers>
 
-	<div class="skill-group-grid mt-8">
-		{#each groups as group, index (group.name)}
-			{@const Icon = icons[index % icons.length]}
-			<article class="skill-group-card">
-				<div class="skill-group-card__heading">
-					<div class="lab-card__icon"><Icon size={19} /></div>
-					<div>
-						<h3>{group.name}</h3>
-						<p>{group.description}</p>
+	{#snippet capabilities()}
+		<div data-part="skills-skill-group-grid" class="skill-group-grid mt-8">
+			{#each groups as group, index (group.name)}
+				{@const Icon = icons[index % icons.length]}
+				<article data-part="skills-skill-group-card" class="skill-group-card">
+					<div data-part="skills-skill-group-card--heading" class="skill-group-card__heading">
+						<div data-part="skills-lab-card--icon" class="lab-card__icon"><Icon size={19} /></div>
+						<div data-part="skills-div-2">
+							<h3 data-part="skills-h3">{group.name}</h3>
+							<p data-part="skills-p-2">{group.description}</p>
+						</div>
 					</div>
-				</div>
-				<ul class="skill-group-card__items">
-					{#each group.items as item (item)}
-						<li>{item}</li>
-					{/each}
-				</ul>
-			</article>
-		{/each}
-	</div>
+					<ul data-part="skills-skill-group-card--items" class="skill-group-card__items">
+						{#each group.items as item (item)}
+							<li data-part="skills-li">{item}</li>
+						{/each}
+					</ul>
+				</article>
+			{/each}
+		</div>
+	{/snippet}
 </section>

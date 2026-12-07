@@ -1,5 +1,8 @@
+import { normalizeParts } from './part-styles.js';
 // Persist stable keys and plain settings, never component names, HTML or code.
 export const sectionRegistry = {
+	'page-content': { label: 'Existing page content', native: true, required: true, template: true },
+	'route-section': { label: 'Native page section', native: true, required: true, template: true },
 	intro: { label: 'Introduction & featured project', native: true, required: true },
 	work: { label: 'Professional work', native: true, required: true },
 	projects: { label: 'More projects', native: true },
@@ -7,10 +10,23 @@ export const sectionRegistry = {
 	exploring: { label: 'Currently exploring', fields: ['heading'], topics: true },
 	about: { label: 'About me', native: true, required: true },
 	contact: { label: 'Contact', native: true, required: true },
-	text: { label: 'Text section', fields: ['heading', 'body'] }
+	text: { label: 'Text section', fields: ['heading', 'body'], source: 'Text or a profile field' },
+	'project-list': {
+		label: 'Project cards',
+		fields: ['heading'],
+		limit: true,
+		source: 'Published projects'
+	},
+	'work-list': {
+		label: 'Work case studies',
+		fields: ['heading'],
+		limit: true,
+		source: 'Published work case studies'
+	}
 };
 export const pageRegistry = {
 	home: 'Home',
+	'home-profile': 'Home · profile view',
 	about: 'About',
 	skills: 'Skills',
 	experience: 'Experience',
@@ -22,27 +38,122 @@ export const pageRegistry = {
 	blog: 'Blog index',
 	'blog-detail': 'Blog post template'
 };
+export const routeLayers = {
+	about: {
+		title: 'Profile introduction',
+		parts: { education: 'Education', career: 'Career story', links: 'Background links' }
+	},
+	skills: { title: 'Skills introduction', parts: { capabilities: 'Skill groups' } },
+	services: {
+		title: 'Engineering practice introduction',
+		parts: { practices: 'Engineering practices' }
+	},
+	contact: {
+		title: 'Contact introduction',
+		parts: { 'contact-details': 'Contact options and form' }
+	},
+	experience: { title: 'Journey introduction', parts: { timeline: 'Interactive timeline' } },
+	projects: {
+		title: 'Projects heading',
+		parts: { filters: 'Project filters', results: 'Project results' }
+	},
+	blog: { title: 'Writing introduction', parts: { 'posts-list': 'Published posts' } },
+	'work-detail': {
+		title: 'Work overview',
+		parts: { contributions: 'Contributions', links: 'Related links' }
+	},
+	'project-detail': { title: 'Project case study', parts: { links: 'Case study navigation' } },
+	'blog-detail': {
+		title: 'Post header',
+		parts: { article: 'Article body', 'comment-panel': 'Comments' }
+	}
+};
+export function sectionLabel(block, page) {
+	if (block?.type === 'route-section') return routeLayers[page]?.parts[block.id] ?? 'Page section';
+	if (block?.type === 'page-content')
+		return routeLayers[page]?.title ?? sectionRegistry['page-content'].label;
+	return block?.heading || sectionRegistry[block?.type]?.label || 'Section';
+}
+export const isHomeLayout = (page) => page === 'home' || page === 'home-profile';
+
 export function pageKey(path) {
 	if (path === '/') return 'home';
 	const parts = path.split('/').filter(Boolean);
 	if (
 		parts.length === 1 &&
 		Object.hasOwn(pageRegistry, parts[0]) &&
-		!['home', 'project-detail', 'work-detail', 'blog-detail'].includes(parts[0])
+		!isHomeLayout(parts[0]) &&
+		!['project-detail', 'work-detail', 'blog-detail'].includes(parts[0])
 	)
 		return parts[0];
 	const templates = { projects: 'project-detail', work: 'work-detail', blog: 'blog-detail' };
 	if (parts.length === 2 && Object.hasOwn(templates, parts[0])) return templates[parts[0]];
 }
+export const textBindings = {
+	manual: { label: 'Write text', description: 'Only in this section', field: null },
+	'profile-intro': {
+		label: 'Profile introduction',
+		description: 'Portfolio API · info.intro',
+		field: 'intro'
+	},
+	'profile-about': {
+		label: 'Profile About',
+		description: 'Portfolio API · info.about',
+		field: 'about'
+	},
+	'profile-growth': {
+		label: 'Career reflection',
+		description: 'Portfolio API · info.growth',
+		field: 'growth'
+	}
+};
+
+export function sectionBody(block, data) {
+	const binding = Object.hasOwn(textBindings, block.binding)
+		? textBindings[block.binding]
+		: textBindings.manual;
+	return binding.field ? (data?.info?.[binding.field] ?? '') : (block.body ?? '');
+}
+export function sectionItems(block, data) {
+	const source =
+		block.type === 'project-list'
+			? data?.caseStudies
+			: block.type === 'work-list'
+				? data?.workCaseStudies
+				: null;
+	return Array.isArray(source) ? source.slice(0, block.limit ?? 3) : [];
+}
+
+export const surfaceOptions = { none: 'Default', muted: 'Muted background', bordered: 'Bordered' };
+export const spacingOptions = { none: 'Default', small: '16 px', large: '48 px' };
+
+export function sectionsFor(design, page) {
+	const blocks =
+		design?.pages?.[page] ?? (page === 'home-profile' ? design?.pages?.home : null) ?? [];
+	if (isHomeLayout(page) || !Object.hasOwn(pageRegistry, page)) return blocks;
+	const withContent = blocks.some((block) => block.type === 'page-content')
+		? blocks
+		: [{ id: 'page-content', type: 'page-content' }, ...blocks];
+	const missing = Object.keys(routeLayers[page]?.parts ?? {})
+		.filter((id) => !blocks.some((block) => block.type === 'route-section' && block.id === id))
+		.map((id) => ({ id, type: 'route-section' }));
+	return missing.length
+		? withContent.flatMap((block) =>
+				block.type === 'page-content' ? [block, ...missing] : [block]
+			)
+		: withContent;
+}
+
 export const defaultPalette = { light: '#075fc3', dark: '#80bbff' };
 const homeKeys = ['intro', 'experience', 'work', 'projects', 'exploring', 'about', 'contact'];
 export const newSection = (type, id) => ({
 	id,
 	type,
 	...(sectionRegistry[type].fields
-		? { heading: type === 'exploring' ? 'Currently exploring' : 'New section' }
+		? { heading: type === 'text' ? 'New section' : sectionRegistry[type].label }
 		: {}),
-	...(sectionRegistry[type].fields?.includes('body') ? { body: '' } : {})
+	...(sectionRegistry[type].fields?.includes('body') ? { body: '', binding: 'manual' } : {}),
+	...(sectionRegistry[type].limit ? { limit: 3 } : {})
 });
 export function defaultDesign(topics = []) {
 	return {
@@ -107,32 +218,61 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				!Object.hasOwn(sectionRegistry, block.type) ||
 				typeof block.id !== 'string' ||
 				!/^[a-zA-Z0-9-]{1,64}$/.test(block.id) ||
-				ids.has(block.id)
+				ids.has(block.id) ||
+				(block.id === 'page-content') !== (block.type === 'page-content') ||
+				(block.type === 'route-section' &&
+					!Object.hasOwn(routeLayers[page]?.parts ?? {}, block.id)) ||
+				(block.type !== 'route-section' && Object.hasOwn(routeLayers[page]?.parts ?? {}, block.id))
 			)
 				throw new Error('Use only registered sections with distinct IDs.');
 			ids.add(block.id);
 			const config = sectionRegistry[block.type];
-			if (config.native && (page !== 'home' || native.has(block.type)))
-				throw new Error('Built-in home sections can only be used once on Home.');
-			if (config.native) native.add(block.type);
+			if (
+				config.native &&
+				(native.has(block.type === 'route-section' ? block.id : block.type) ||
+					(config.template ? isHomeLayout(page) : !isHomeLayout(page)))
+			)
+				throw new Error('A built-in layer can only appear once and only on its original page.');
+			if (
+				(block.surface !== undefined && !Object.hasOwn(surfaceOptions, block.surface)) ||
+				(block.spacing !== undefined && !Object.hasOwn(spacingOptions, block.spacing))
+			)
+				throw new Error('Choose an available section appearance.');
+			if (config.native) native.add(block.type === 'route-section' ? block.id : block.type);
+			const binding = block.binding ?? 'manual';
+			const limit = block.limit ?? 3;
+			if (config.fields?.includes('body') && !Object.hasOwn(textBindings, binding))
+				throw new Error('Choose an approved profile field or manual text.');
+			if (config.limit && (!Number.isInteger(limit) || limit < 1 || limit > 6))
+				throw new Error('Choose between one and six cards.');
 			return {
 				id: block.id,
 				type: block.type,
+				...(block.surface && block.surface !== 'none' ? { surface: block.surface } : {}),
+				...(block.spacing && block.spacing !== 'none' ? { spacing: block.spacing } : {}),
 				...(config.fields?.includes('heading')
 					? { heading: clean(block.heading, 100, publish) }
 					: {}),
-				...(config.fields?.includes('body') ? { body: clean(block.body, 4000, false) } : {})
+				...(config.fields?.includes('body')
+					? { body: clean(block.body ?? '', 4000, false), binding }
+					: {}),
+				...(config.limit ? { limit } : {})
 			};
 		});
+		if (!isHomeLayout(page)) {
+			pages[page] = sectionsFor({ pages }, page);
+			if (pages[page].length > 20) throw new Error('This page has too many sections.');
+		}
 	}
-	if (
-		!pages.home ||
-		homeKeys.some(
-			(type) => sectionRegistry[type].required && !pages.home.some((block) => block.type === type)
-		)
-	)
-		throw new Error('Keep the homepage sections used by the navigation.');
-	return { palette, topics, pages };
+	const keepsAnchors = (blocks) =>
+		blocks &&
+		homeKeys.every(
+			(type) => !sectionRegistry[type].required || blocks.some((block) => block.type === type)
+		);
+	if (!keepsAnchors(pages.home) || (pages['home-profile'] && !keepsAnchors(pages['home-profile'])))
+		throw new Error('Keep the sections used by navigation on each home layout.');
+	const parts = normalizeParts(input.parts);
+	return { palette, topics, pages, ...(Object.keys(parts).length ? { parts } : {}) };
 }
 export function moveSection(items, from, to) {
 	if (

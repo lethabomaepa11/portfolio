@@ -6,7 +6,6 @@
 	import Loading from '$lib/custom_components/Loading.svelte';
 	import ResumeCard from '$lib/components/portfolio/ResumeCard.svelte';
 	import ContentEditor from '$lib/components/portfolio/ContentEditor.svelte';
-	import DesignEditor from '$lib/components/portfolio/DesignEditor.svelte';
 	import ProfileCopyEditor from '$lib/components/portfolio/ProfileCopyEditor.svelte';
 
 	import {
@@ -97,16 +96,18 @@
 	];
 	let activeTab = $state('home');
 	let contentEditor = $state();
-	let designEditor = $state();
 	let profileEditor = $state();
 	const currentSection = $derived(
 		sections.find((section) => section.id === activeTab) ?? sections[0]
 	);
 	function selectSection(id) {
 		if (activeTab === id) return;
-		if (activeTab === 'design' && designEditor && !designEditor.canLeave()) return;
 		if (activeTab === 'content' && contentEditor && !contentEditor.canLeave()) return;
 		if (activeTab === 'home' && profileEditor && !profileEditor.canLeave()) return;
+		if (id === 'design') {
+			void goto('/editor/design');
+			return;
+		}
 		activeTab = id;
 		if (id === 'blog') void fetchBlogPosts();
 	}
@@ -345,9 +346,7 @@
 	</aside>
 
 	<section class="studio-content" aria-labelledby="studio-section-heading">
-		{#if activeTab === 'design'}
-			<DesignEditor bind:this={designEditor} />
-		{:else if activeTab === 'content'}
+		{#if activeTab === 'content'}
 			<ContentEditor bind:this={contentEditor} />
 		{:else if recordsLoading}
 			<p class="studio-card studio-card__pad text-sm text-muted-foreground" role="status">

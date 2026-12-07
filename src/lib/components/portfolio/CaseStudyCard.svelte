@@ -3,24 +3,24 @@
 	let { project, compact = false } = $props();
 </script>
 
-<article>
-	<a class="entry" href={resolve(`/projects/${project.slug}`)}>
-		<div>
-			<h3>{project.title}</h3>
-			<small>{project.type} · {project.status}</small>
+<article data-part="casestudycard-article" data-record={project.slug}>
+	<a data-part="casestudycard-entry" class="entry" href={resolve(`/projects/${project.slug}`)}>
+		<div data-part="casestudycard-div">
+			<h3 data-part="casestudycard-h3">{project.title}</h3>
+			<small data-part="casestudycard-small">{project.type} · {project.status}</small>
 		</div>
-		<p>{project.summary}</p>
-		{#if !compact && project.image}<img
+		<p data-part="casestudycard-p">{project.summary}</p>
+		{#if !compact && project.image}<img data-part="casestudycard-img"
 				loading="lazy"
 				src={project.image}
 				alt={project.title + ' project preview'}
-			/>{:else}<span aria-hidden="true">↗</span>{/if}
+			/>{:else}<span data-part="casestudycard-span" aria-hidden="true">↗</span>{/if}
 	</a>
 	{#if !compact}
-		<footer>
-			<small>{project.stack?.slice(0, 5).join(' · ')}</small>
-			{#if project.demoUrl}<a href={project.demoUrl}>Visit site ↗</a>{/if}
-			{#if project.githubUrl}<a href={project.githubUrl}>Source ↗</a>{/if}
+		<footer data-part="casestudycard-footer">
+			<small data-part="casestudycard-small-2">{project.stack?.slice(0, 5).join(' · ')}</small>
+			{#if project.demoUrl}<a data-part="casestudycard-a" href={project.demoUrl}>Visit site ↗</a>{/if}
+			{#if project.githubUrl}<a data-part="casestudycard-a-2" href={project.githubUrl}>Source ↗</a>{/if}
 		</footer>
 	{/if}
 </article>

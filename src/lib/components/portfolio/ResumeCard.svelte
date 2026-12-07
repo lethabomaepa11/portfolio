@@ -57,27 +57,27 @@
 	}
 </script>
 
-<section class="studio-card studio-card__pad min-w-0" aria-labelledby="resume-editor-title">
-	<div class="mb-4 flex items-start gap-3">
-		<span class="studio-lock"><FileText size={20} aria-hidden="true" /></span>
-		<div>
-			<h2 id="resume-editor-title" class="text-xl font-semibold">Public CV</h2>
-			<p class="mt-1 text-sm text-muted-foreground">
+<section data-part="resumecard-studio-card" class="studio-card studio-card__pad min-w-0" aria-labelledby="resume-editor-title">
+	<div data-part="resumecard-mb-4" class="mb-4 flex items-start gap-3">
+		<span data-part="resumecard-studio-lock" class="studio-lock"><FileText size={20} aria-hidden="true" /></span>
+		<div data-part="resumecard-div">
+			<h2 data-part="resumecard-text-xl" id="resume-editor-title" class="text-xl font-semibold">Public CV</h2>
+			<p data-part="resumecard-mt-1" class="mt-1 text-sm text-muted-foreground">
 				This is the PDF visitors open from your portfolio.
 			</p>
 		</div>
 	</div>
 
 	{#if hosted}
-		<div class="mb-4 rounded-xl border bg-muted/20 p-3.5">
-			<div class="mb-3 flex items-center justify-between gap-3">
-				<div>
-					<p class="text-sm font-semibold">Current document</p>
-					<p class="text-xs text-muted-foreground">Hosted in Supabase</p>
+		<div data-part="resumecard-mb-4-2" class="mb-4 rounded-xl border bg-muted/20 p-3.5">
+			<div data-part="resumecard-mb-3" class="mb-3 flex items-center justify-between gap-3">
+				<div data-part="resumecard-div-2">
+					<p data-part="resumecard-text-sm" class="text-sm font-semibold">Current document</p>
+					<p data-part="resumecard-text-xs" class="text-xs text-muted-foreground">Hosted in Supabase</p>
 				</div>
-				<span class="studio-pill is-public">PDF</span>
+				<span data-part="resumecard-studio-pill" class="studio-pill is-public">PDF</span>
 			</div>
-			<div class="flex flex-wrap items-center gap-3">
+			<div data-part="resumecard-div-3" class="flex flex-wrap items-center gap-3">
 				<Button
 					type="button"
 					variant="outline"
@@ -87,7 +87,7 @@
 				>
 					{viewerOpen ? 'Hide current CV' : 'Preview current CV'}
 				</Button>
-				<a
+				<a data-part="resumecard-inline-flex"
 					href={hosted}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -97,29 +97,29 @@
 				</a>
 			</div>
 		</div>
-		<div id="current-cv-viewer" hidden={!viewerOpen} class="mb-5">
+		<div data-part="resumecard-mb-5" id="current-cv-viewer" hidden={!viewerOpen} class="mb-5">
 			{#if viewerOpen}
-				<iframe
+				<iframe data-part="resumecard-iframe"
 					title="Currently hosted CV"
 					src={hosted}
 					class="h-[65vh] min-h-80 w-full rounded-lg border bg-background"
 				></iframe>
-				<p class="mt-2 text-sm text-muted-foreground">
+				<p data-part="resumecard-mt-2" class="mt-2 text-sm text-muted-foreground">
 					If the PDF doesn’t render here, use Open PDF above.
 				</p>
 			{/if}
 		</div>
 	{:else}
-		<p class="mb-4 rounded-md border p-3 text-sm text-muted-foreground">
+		<p data-part="resumecard-mb-4-3" class="mb-4 rounded-md border p-3 text-sm text-muted-foreground">
 			No public Supabase PDF is linked.
 		</p>
 	{/if}
 
-	<form onsubmit={publish} class="space-y-3 border-t pt-4" aria-busy={saving}>
-		<label for="editor-resume-file" class="block text-sm font-semibold"
+	<form data-part="resumecard-space-y-3" onsubmit={publish} class="space-y-3 border-t pt-4" aria-busy={saving}>
+		<label data-part="resumecard-block" for="editor-resume-file" class="block text-sm font-semibold"
 			>Choose a replacement PDF</label
 		>
-		<input
+		<input data-part="resumecard-w-full"
 			id="editor-resume-file"
 			bind:this={input}
 			onchange={selectFile}
@@ -129,15 +129,15 @@
 			accept=".pdf,application/pdf"
 			aria-describedby="editor-resume-help"
 		/>
-		<p id="editor-resume-help" class="text-sm text-muted-foreground">
+		<p data-part="resumecard-text-sm-2" id="editor-resume-help" class="text-sm text-muted-foreground">
 			PDF up to 4 MB. Choosing a file does not change the public CV.
 		</p>
 		{#if selected}
-			<p class="break-all text-sm"><strong>{selected.name}</strong> is selected but not public.</p>
+			<p data-part="resumecard-break-all" class="break-all text-sm"><strong data-part="resumecard-strong">{selected.name}</strong> is selected but not public.</p>
 		{/if}
-		{#if error}<p role="alert" class="text-sm text-red-600 dark:text-red-300">{error}</p>{/if}
-		{#if notice}<p role="status" class="text-sm text-muted-foreground">{notice}</p>{/if}
-		<div class="flex flex-wrap gap-2">
+		{#if error}<p data-part="resumecard-text-sm-3" role="alert" class="text-sm text-red-600 dark:text-red-300">{error}</p>{/if}
+		{#if notice}<p data-part="resumecard-text-sm-4" role="status" class="text-sm text-muted-foreground">{notice}</p>{/if}
+		<div data-part="resumecard-div-4" class="flex flex-wrap gap-2">
 			<Button type="submit" disabled={!selected || saving}>
 				<Upload size={16} aria-hidden="true" />
 				{saving ? 'Publishing…' : 'Publish new CV'}

@@ -1,0 +1,687 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { pathToFileURL } from 'node:url';
+import { spawn } from 'node:child_process';
+import { readFile, mkdtemp, writeFile } from 'node:fs/promises';
+import { extname, join, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+const out = await mkdtemp(join(tmpdir(), 'studio-layout-'));
+const browserPath =
+	process.env.DESIGNER_TEST_BROWSER ||
+	'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const initialDesign = {
+	palette: { light: '#075fc3', dark: '#80bbff' },
+	topics: [{ title: 'Public topic', detail: 'Original description' }],
+	pages: {
+		home: ['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact'].map(
+			(type) => ({
+				id: type,
+				type,
+				...(type === 'exploring' ? { heading: 'Currently exploring' } : {})
+			})
+		)
+	}
+};
+const designRow = {
+	draft: structuredClone(initialDesign),
+	published: null,
+	revision: '00000000-0000-4000-8000-000000000001'
+};
+const project = {
+	id: 1,
+	slug: 'mosaic',
+	title: 'Mosaic',
+	description: 'A toolkit for building business applications.',
+	technologies: ['SvelteKit']
+};
+const habits = {
+	id: 3,
+	slug: 'compoundhabits',
+	title: 'CompoundHabits',
+	description: 'Personal fixture'
+};
+const other = {
+	id: 2,
+	slug: 'notes',
+	title: 'Internal notes',
+	description: 'A fixture record.',
+	confidential: true
+};
+const resume = 'https://studio-fixture.supabase.co/storage/v1/object/public/files/resume.pdf';
+const info = { resume, about: 'Sample profile notes.', headline: 'Software Engineer' };
+const managed = {
+	work: [
+		{
+			id: 'boxfusion',
+			draft: {
+				title: 'Audited delivery',
+				organization: 'Demo Employer',
+				dates: '2026',
+				summary: 'Published work description',
+				sortOrder: 0,
+				role: 'Graduate engineer',
+				contributions: []
+			},
+			updated_at: '2026-12-07T00:00:00.000Z'
+		}
+	],
+	experience: [
+		{
+			id: 'first-role',
+			draft: {
+				title: 'Demo role',
+				category: 'Employment',
+				organization: 'Demo Employer',
+				dates: '2026',
+				description: 'Published experience',
+				proof: '',
+				sortOrder: 0
+			},
+			updated_at: '2026-12-07T00:00:00.000Z'
+		}
+	]
+};
+for (const list of Object.values(managed))
+	for (const item of list) item.published = structuredClone(item.draft);
+const upstream = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+	const href = input instanceof Request ? input.url : String(input);
+	if (href.startsWith('https://studio-fixture.supabase.co/')) {
+		if (href.includes('/rpc/verify_editor_session')) return Response.json(true);
+		if (href.includes('/rest/v1/projects')) return Response.json([project, habits, other]);
+		if (href.includes('/rest/v1/info')) return Response.json([info]);
+		if (href.includes('/rest/v1/portfolio_profile_copy'))
+			return Response.json({ code: 'PGRST205' }, { status: 404 });
+		if (href.includes('/rest/v1/portfolio_design')) {
+			const q = new URL(href).searchParams;
+			if (q.has('revision') && q.get('revision') !== 'eq.' + designRow.revision)
+				return Response.json([]);
+			if ((init?.method ?? input?.method) === 'PATCH') {
+				Object.assign(designRow, JSON.parse(init?.body ?? (await input.text())));
+				return Response.json(designRow);
+			}
+			return Response.json([
+				Object.fromEntries(
+					q
+						.get('select')
+						.split(',')
+						.map((k) => [k, designRow[k]])
+				)
+			]);
+		}
+		if (href.includes('/rest/v1/portfolio_')) {
+			const kind = href.includes('portfolio_work_entries') ? 'work' : 'experience';
+			return Response.json(managed[kind].map(({ id, published }) => ({ id, published })));
+		}
+		return Response.json([]);
+	}
+	return upstream(input, init);
+};
+process.env.PUBLIC_SUPABASE_URL = 'https://studio-fixture.supabase.co';
+process.env.PUBLIC_SUPABASE_ANON_KEY = 'mock-key';
+delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+const { default: render } = await import(
+	pathToFileURL(resolve('.netlify/functions-internal/sveltekit-render.mjs')).href
+);
+const mime = {
+	'.js': 'application/javascript',
+	'.css': 'text/css',
+	'.svg': 'image/svg+xml',
+	'.png': 'image/png',
+	'.jpg': 'image/jpeg',
+	'.json': 'application/json',
+	'.woff2': 'font/woff2'
+};
+const root = resolve('build') + sep;
+const web = http.createServer(async (req, res) => {
+	try {
+		const url = new URL(req.url, 'http://' + req.headers.host);
+		if (url.pathname === '/canvas-test') {
+			res.writeHead(200, { 'content-type': 'text/html' });
+			res.end(
+				'<!doctype html><meta charset="utf-8"><script>window.canvasEvents=[];addEventListener("message",e=>{if(e.origin===location.origin&&e.source===document.querySelector("iframe").contentWindow)window.canvasEvents.push(e.data);});</script><iframe title="test canvas" width="390" height="860" src="/?studioCanvas=1&channel=5c19f933-b540-4941-8844-333667d0cbbd"></iframe>'
+			);
+			return;
+		}
+
+		if (url.pathname === '/api/editor/projects' && req.method === 'GET') {
+			res.writeHead(200, { 'Content-Type': 'application/json' });
+			return res.end(
+				JSON.stringify({
+					projects: [project, other],
+					publicProjectIds: [1],
+					info,
+					skills: [{ id: 1, skill: 'Svelte' }]
+				})
+			);
+		}
+
+		if (url.pathname === '/api/editor/content') {
+			res.setHeader('Content-Type', 'application/json');
+			if (req.method === 'GET')
+				return res.end(JSON.stringify({ configured: true, entries: managed }));
+			let raw = '';
+			for await (const chunk of req) raw += chunk;
+			const body = JSON.parse(raw);
+			const entry = managed[body.kind].find((e) => e.id === body.id);
+			if (body.action === 'save') entry.draft = structuredClone(body.draft);
+			if (body.action === 'publish') entry.published = structuredClone(entry.draft);
+			if (body.action === 'unpublish') entry.published = null;
+			entry.updated_at = new Date().toISOString();
+			return res.end(JSON.stringify({ entry }));
+		}
+		const file = resolve('build', '.' + url.pathname);
+		const mediaType =
+			mime[extname(file)] ?? { '.webp': 'image/webp', '.woff2': 'font/woff2' }[extname(file)];
+		if (file.startsWith(root) && mediaType) {
+			const bytes = await readFile(file).catch(() => null);
+			if (bytes) {
+				res.writeHead(200, { 'Content-Type': mediaType });
+				return res.end(bytes);
+			}
+		}
+		const headers = new Headers(req.headers);
+		let payload = '';
+		for await (const chunk of req) payload += chunk;
+		const response = await render(
+			new Request(url, { method: req.method, headers, body: payload || undefined }),
+			{ ip: '127.0.0.1' }
+		);
+		res.writeHead(response.status, Object.fromEntries(response.headers));
+		res.end(Buffer.from(await response.arrayBuffer()));
+	} catch (error) {
+		res.writeHead(500);
+		res.end(String(error));
+	}
+});
+await new Promise((r) => web.listen(0, '127.0.0.1', r));
+const base = 'http://127.0.0.1:' + web.address().port;
+const child = spawn(
+	browserPath,
+	[
+		'--headless',
+		'--disable-gpu',
+		'--no-first-run',
+		'--disable-background-networking',
+		'--remote-debugging-port=0',
+		'--remote-debugging-address=127.0.0.1',
+		'--user-data-dir=' + join(out, 'edge'),
+		'about:blank'
+	],
+	{ windowsHide: true, stdio: 'ignore' }
+);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function until(fn, label) {
+	for (let i = 0; i < 225; i++) {
+		const v = await fn().catch(() => null);
+		if (v) return v;
+		await sleep(140);
+	}
+	throw new Error('Timed out: ' + label);
+}
+let ws;
+try {
+	const debug = await until(
+		() => readFile(join(out, 'edge', 'DevToolsActivePort'), 'utf8'),
+		'starting local Edge'
+	);
+	const port = debug.split(/\r?\n/)[0];
+	const pages = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+	ws = new WebSocket(pages.find((p) => p.type === 'page').webSocketDebuggerUrl);
+	await new Promise((r, j) => {
+		ws.addEventListener('open', r, { once: true });
+		ws.addEventListener('error', j, { once: true });
+	});
+	let id = 0;
+	const pending = new Map();
+	const exceptions = [];
+	ws.addEventListener('message', (e) => {
+		const c = JSON.parse(e.data);
+		if (c.method === 'Runtime.exceptionThrown')
+			exceptions.push(
+				c.params.exceptionDetails.exception?.description ?? c.params.exceptionDetails.text
+			);
+		const item = pending.get(c.id);
+		if (!item) return;
+		pending.delete(c.id);
+		c.error ? item[1](new Error(c.error.message)) : item[0](c.result);
+	});
+	const send = (method, params = {}) =>
+		new Promise((r, j) => {
+			const n = ++id;
+			pending.set(n, [r, j]);
+			ws.send(JSON.stringify({ id: n, method, params }));
+		});
+	const js = async (expression) =>
+		(await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result
+			?.value;
+	await send('Runtime.enable');
+	await send('Network.enable');
+	await send('Network.setBlockedURLs', {
+		urls: ['*unpkg.com*', '*studio-fixture.supabase.co*', '*netlify.app*']
+	});
+	await send('Page.enable');
+	const channel = '5c19f933-b540-4941-8844-333667d0cbbd';
+	const canvasPath = '/?studioCanvas=1&channel=' + channel;
+	const anonymous = await fetch(base + canvasPath);
+	assert.equal(anonymous.status, 401);
+	assert.match(anonymous.headers.get('cache-control') ?? '', /no-store/);
+	await send('Network.setBypassServiceWorker', { bypass: true });
+	await send('Network.setCookie', {
+		name: 'portfolio_editor_session',
+		value: 'a'.repeat(64),
+		url: base,
+		path: '/',
+		secure: true,
+		httpOnly: true,
+		sameSite: 'Strict'
+	});
+	await send('Page.navigate', { url: base + '/canvas-test' });
+	await until(
+		() => js("window.canvasEvents?.some(e=>e.kind==='ready')"),
+		'canvas real route ready handshake'
+	);
+	assert.equal(await js("document.querySelector('iframe').contentWindow.innerWidth"), 390);
+	assert.equal(
+		await js(
+			"!!document.querySelector('iframe').contentDocument.querySelector('#professional-work')"
+		),
+		true
+	);
+	assert.deepEqual(
+		await js(
+			"(()=>{const d=document.querySelector('iframe').contentDocument;return [!!d.querySelector('#experience [data-journey-scene] canvas'),!!d.querySelector('[data-portfolio-opening]'),!!d.querySelector('[data-portfolio-closing]')];})()"
+		),
+		[true, false, false]
+	);
+	const changed = structuredClone(initialDesign);
+	changed.topics[0].title = 'Live unsaved preview topic';
+	changed.pages.home.splice(1, 0, changed.pages.home.splice(4, 1)[0]);
+	const message = {
+		scope: 'portfolio-canvas',
+		channel,
+		kind: 'design',
+		design: changed,
+		selectedId: 'exploring',
+		viewportTheme: 'dark'
+	};
+	const post = (message) =>
+		js(
+			"document.querySelector('iframe').contentWindow.postMessage(" +
+				JSON.stringify(message) +
+				',location.origin)'
+		);
+	await post({ ...message, channel: '2b9acc0e-4d23-4350-a3ae-41d703128ac4' });
+	await sleep(300);
+	assert.notEqual(
+		await js(
+			"document.querySelector('iframe').contentDocument.querySelector('#ai summary').textContent"
+		),
+		changed.topics[0].title
+	);
+	await post(message);
+	await until(
+		() =>
+			js(
+				"document.querySelector('iframe').contentDocument.querySelector('#ai summary')?.textContent==='Live unsaved preview topic'"
+			),
+		'preview draft renders real section'
+	);
+	assert.equal(
+		await js(
+			"document.querySelector('iframe').contentDocument.documentElement.classList.contains('dark')"
+		),
+		true
+	);
+	assert.equal(await js("document.documentElement.classList.contains('dark')"), false);
+	assert.equal(
+		await until(
+			() =>
+				js(
+					"document.querySelector('iframe').contentDocument.querySelector('[data-portfolio-selected]')?.dataset.portfolioBlock === 'exploring'"
+				),
+			'selection outline settles'
+		),
+		true
+	);
+	await js(
+		"document.querySelector('iframe').contentDocument.querySelector('[data-portfolio-block=intro] a').click()"
+	);
+	await until(
+		() => js("window.canvasEvents.some(e=>e.kind==='select'&&e.id==='intro')"),
+		'select access without site navigation'
+	);
+	assert.ok(
+		(await js("document.querySelector('iframe').contentWindow.location.search")).includes(
+			'studioCanvas=1'
+		)
+	);
+	await js(
+		"(()=>{const f=document.querySelector('iframe');const w=f.contentWindow; const d=f.contentDocument;const transfer=new w.DataTransfer(); d.querySelector('[data-portfolio-grip]').dispatchEvent(new w.DragEvent('dragstart',{bubbles:true,dataTransfer:transfer}));d.querySelector('[data-portfolio-block=about]').dispatchEvent(new w.DragEvent('drop',{bubbles:true,dataTransfer:transfer,cancelable:true}));})()"
+	);
+	await until(
+		() => js("window.canvasEvents.some(e=>e.kind==='move'&&e.from==='intro'&&e.to==='about')"),
+		'canvas drag and drop'
+	);
+	for (const path of ['/', '/projects', '/skills', '/experience', '/services', '/contact']) {
+		const response = await fetch(base + path);
+		assert.equal(response.status, 200, path);
+		assert.match(await response.text(), /data-part="site-brand"/);
+	}
+	const publicHtml = await (await fetch(base)).text();
+	assert.ok(!publicHtml.includes('Live unsaved preview topic'));
+	assert.ok(!publicHtml.includes('data-portfolio-block='));
+
+	await send('Emulation.setDeviceMetricsOverride', {
+		width: 1440,
+		height: 900,
+		deviceScaleFactor: 1,
+		mobile: false
+	});
+	await send('Page.navigate', { url: base + '/editor' });
+	await until(
+		() =>
+			js(
+				"(()=>{const iframe=document.querySelector('iframe[title=\"Live portfolio design canvas\"]');if(location.pathname==='/editor/design'&&iframe)return true;if(location.pathname==='/editor'){const node=[...document.querySelectorAll('button')].find(el=>el.textContent.trim()==='Design');node?.click();}return false;})()"
+			),
+		'dedicated designer route'
+	);
+	await until(
+		() =>
+			js(
+				"!!document.querySelector('iframe').contentDocument?.querySelector('#ai summary') && !document.querySelector('.canvas-loading')"
+			),
+		'integrated designer loads real home canvas'
+	);
+	await js(
+		"document.querySelector('iframe').contentDocument.querySelector('[data-part=site-brand]').click()"
+	);
+	await until(
+		() => js("!!document.querySelector('.visual-inspector input[type=number]')"),
+		'shared brand inspector'
+	);
+	await js(
+		"(()=>{const el=document.querySelector('.visual-inspector input[type=number]');el.value='31';el.dispatchEvent(new Event('change',{bubbles:true}))})()"
+	);
+	await until(
+		() =>
+			js(
+				"(()=>{const f=document.querySelector('iframe');return f.contentWindow.getComputedStyle(f.contentDocument.querySelector('[data-part=site-brand]')).fontSize==='31px'})()"
+			),
+		'live component styling'
+	);
+	await js("document.querySelector('button[aria-label=Undo]').click()");
+	await until(
+		() =>
+			js(
+				"!document.querySelector('iframe').contentDocument.head.innerHTML.includes('31px!important')"
+			),
+		'undo component style'
+	);
+	const pickZoom = (value) =>
+		js(
+			"(()=>{const el=document.querySelector('#designer-zoom');el.value=" +
+				JSON.stringify(value) +
+				";el.dispatchEvent(new Event('change',{bubbles:true}));})()"
+		);
+	await pickZoom('100');
+	await until(
+		() =>
+			js(
+				"document.querySelector('iframe').style.transform==='scale(1)' && document.querySelector('iframe').contentWindow.innerWidth===1440"
+			),
+		'100 percent zoom without changing the real desktop viewport'
+	);
+	await pickZoom('fit');
+	await until(
+		() => js("document.querySelector('iframe').style.transform!=='scale(1)'"),
+		'fit restores scaled artboard'
+	);
+	await js(
+		"[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Contact').click()"
+	);
+	await until(
+		() =>
+			js(
+				"(()=>{const frame=document.querySelector('iframe'); return frame.contentWindow.scrollY>240 && frame.contentDocument.querySelector('[data-portfolio-selected]')?.dataset.portfolioBlock==='contact';})()"
+			),
+		'selecting a layer reveals it in the private canvas'
+	);
+	assert.equal(await js('window.scrollY'), 0);
+	console.log(
+		'Verified native desktop viewport, zoom, and locate layer without scrolling the outer designer.'
+	);
+
+	const initialText = await js(
+		"document.querySelector('iframe').contentDocument.querySelector('#ai summary').textContent"
+	);
+	await js("document.querySelector('iframe').contentDocument.querySelector('#ai summary').click()");
+	await until(
+		() => js("!!document.querySelector('#inspector-topic-0')"),
+		'select actual canvas section and open inspector'
+	);
+	await js(
+		"(()=>{const el=document.querySelector('#inspector-topic-0');el.value='Edited only in this designer';el.dispatchEvent(new Event('input',{bubbles:true}));})()"
+	);
+	await until(
+		() =>
+			js(
+				"document.querySelector('iframe').contentDocument?.querySelector('#ai summary')?.textContent==='Edited only in this designer'"
+			),
+		'new inspector values appear on real portfolio live'
+	);
+	const publicHtmlAfter = await (await fetch(base)).text();
+	assert.ok(!publicHtmlAfter.includes('Edited only in this designer'));
+	assert.ok(initialText);
+	console.log(
+		'Integrated designer: Editor > Design navigates, real Home canvas loads, clicking Currently exploring opens its inspector, and changing a topic updates the iframe only.'
+	);
+
+	const layoutOrder = () =>
+		js(
+			`Array.from(document.querySelector('iframe').contentDocument.querySelectorAll('[data-portfolio-block]'), el => el.dataset.portfolioBlock).join(',')`
+		);
+	const homeOrder = await layoutOrder();
+	const [homeFirst, homeSecond, ...homeRest] = homeOrder.split(',');
+	assert.equal(homeFirst, 'intro');
+	assert.ok(homeSecond);
+	const openLayout = (key) =>
+		js(
+			`(()=>{let el=document.querySelector('#canvas-page');el.value='${key}';el.dispatchEvent(new Event('change',{bubbles:true}));})()`
+		);
+	const profileLoaded = () =>
+		js(
+			`document.querySelector('iframe').contentWindow.location.search.includes('view=profile') && !document.querySelector('.canvas-loading')`
+		);
+	await openLayout('home-profile');
+	await until(profileLoaded, 'actual profile variant canvas');
+	assert.equal(await layoutOrder(), homeOrder);
+	const moveProfileLayer = () =>
+		js(
+			`document.querySelector('.visual-layer-list li:nth-child(2) button[aria-label^="Move"][aria-label$="up"]').click()`
+		);
+	const changedOrder = [homeSecond, homeFirst, ...homeRest].join(',');
+	await moveProfileLayer();
+	await until(async () => (await layoutOrder()) === changedOrder, 'profile only reorder');
+	await js(
+		`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Follow Home layout').click()`
+	);
+	await until(async () => (await layoutOrder()) === homeOrder, 'profile inherits Home again');
+	await moveProfileLayer();
+	await until(
+		async () => (await layoutOrder()) === changedOrder,
+		'profile layout can separate again'
+	);
+	await openLayout('home');
+	await until(
+		() =>
+			js(
+				`!document.querySelector('iframe').contentWindow.location.search.includes('view=profile') && !document.querySelector('.canvas-loading')`
+			),
+		'Home canvas reopens'
+	);
+	assert.equal(await layoutOrder(), homeOrder);
+	console.log('Verified independent Profile reorder and reset against the real canvas.');
+
+	await js('document.querySelector(\'button[aria-label="Phone viewport"]\').click()');
+	await until(
+		() => js("document.querySelector('iframe').contentWindow.innerWidth===390"),
+		'phone viewport uses native 390px media queries'
+	);
+	await js('document.querySelector(\'button[aria-label="Preview dark mode"]\').click()');
+	await until(
+		() =>
+			js(
+				"document.querySelector('iframe').contentDocument.documentElement.classList.contains('dark')"
+			),
+		'preview theme toolbar'
+	);
+	await js(
+		"(()=>{let el=document.querySelector('#canvas-page');el.value='about';el.dispatchEvent(new Event('change',{bubbles:true}));})()"
+	);
+	await until(
+		() =>
+			js(
+				"document.querySelector('iframe').contentWindow.location.pathname==='/about' && !document.querySelector('.canvas-loading')"
+			),
+		'real About route selector'
+	);
+	await js('document.querySelector(\'button[aria-label="Add component"]\').click()');
+	await js(
+		"[...document.querySelectorAll('.visual-library button')].find(el=>el.querySelector('strong').textContent==='Text section').click()"
+	);
+	await until(
+		() => js("!!document.querySelector('#inspector-binding')"),
+		'registered component has a text binding'
+	);
+	const apiProfile = await (await fetch(base + '/api/portfolio')).json();
+	await js(
+		"(()=>{let el=document.querySelector('#inspector-binding');el.value='profile-about';el.dispatchEvent(new Event('change',{bubbles:true}));})()"
+	);
+	await until(
+		() =>
+			js(
+				"(()=>{const d=document.querySelector('iframe').contentDocument;return [...d.querySelectorAll('[data-portfolio-block-type=text] p')].some(el=>el.textContent.trim()===" +
+					JSON.stringify(apiProfile.info.about.trim()) +
+					');})()'
+			),
+		'allowlisted About field renders in real reusable section'
+	);
+	await js('document.querySelector(\'button[aria-label="Undo"]\').click()');
+	await until(
+		() => js("document.querySelector('#inspector-binding')?.value==='manual'"),
+		'Undo restores previous allowed data source'
+	);
+	await js('document.querySelector(\'button[aria-label="Redo"]\').click()');
+	await until(
+		() => js("document.querySelector('#inspector-binding')?.value==='profile-about'"),
+		'Redo restores data source'
+	);
+
+	await js(
+		"(()=>{const e=document.querySelector('#inspector-surface');e.value='bordered';e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+	);
+	await js(
+		"(()=>{const e=document.querySelector('#inspector-spacing');e.value='large';e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+	);
+	await until(
+		() =>
+			js(
+				"!!document.querySelector('iframe').contentDocument.querySelector('[data-portfolio-block-type=text].bordered-surface.large-space')"
+			),
+		'section appearance changes real frame'
+	);
+	await js('document.querySelector(\'button[aria-label="Move New section up"]\').click()');
+	await until(
+		() =>
+			js(
+				"(()=>{const ids=[...document.querySelector('iframe').contentDocument.querySelectorAll('[data-portfolio-block]')].map(e=>e.dataset.portfolioBlockType);return ids[0]==='text'&&ids[1]==='page-content';})()"
+			),
+		'registered section moves before native About'
+	);
+	await js('document.querySelector(\'button[aria-label="Move Education up"]\').click()');
+	await until(
+		() =>
+			js(
+				"(()=>{const d=document.querySelector('iframe').contentDocument; const a=d.querySelector('[data-portfolio-block=education]'); const b=d.querySelector('[data-portfolio-block=page-content]'); return !!a?.querySelector('h2') && !!(a.compareDocumentPosition(b)&4);})()"
+			),
+		'education layer moves independently in the real About route'
+	);
+	await js('window.confirm=()=>true');
+	const button = (label) =>
+		"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===" +
+		JSON.stringify(label) +
+		')';
+	await js(button('Save draft') + '.click()');
+	await until(
+		() =>
+			js(
+				"document.querySelector('.visual-message[role=status]')?.textContent.includes('Draft saved')"
+			),
+		'save authenticated draft'
+	);
+	const privateAbout = await (await fetch(base + '/about')).text();
+	assert.doesNotMatch(privateAbout, /bordered-surface/);
+	await js(button('Publish') + '.click()');
+	await until(
+		() =>
+			js(
+				"document.querySelector('.visual-message[role=status]')?.textContent.includes('published')"
+			),
+		'publish authenticated design'
+	);
+	const published = await (await fetch(base + '/api/portfolio')).json();
+	assert.equal(published.design.pages.home[0].id, 'intro');
+	assert.equal(published.design.pages['home-profile'][0].id, homeSecond);
+	assert.deepEqual(
+		published.design.pages.about.map((b) => b.type),
+		['text', 'route-section', 'page-content', 'route-section', 'route-section']
+	);
+	assert.equal(published.design.pages.about[0].surface, 'bordered');
+	assert.equal(published.design.pages.about[0].binding, 'profile-about');
+	assert.equal(published.info.resume, resume);
+	const publishedAbout = await (await fetch(base + '/about')).text();
+	assert.match(publishedAbout, /bordered-surface/);
+	assert.equal(published.design.pages.about[1].id, 'education');
+	assert.ok(
+		publishedAbout.indexOf(apiProfile.info.degree) <
+			publishedAbout.indexOf('About ' + apiProfile.info.name),
+		'public native order follows the published layout'
+	);
+	assert.doesNotMatch(publishedAbout, /data-portfolio-block=/);
+	console.log(
+		'Verified visual section styles, inner-page reorder, draft privacy, publish and stable CV.'
+	);
+
+	await send('Page.captureScreenshot', { format: 'png' }).then(({ data }) =>
+		writeFile(join(out, 'visual-designer-desktop.png'), Buffer.from(data, 'base64'))
+	);
+	await send('Emulation.setDeviceMetricsOverride', {
+		width: 390,
+		height: 844,
+		deviceScaleFactor: 1,
+		mobile: true
+	});
+	assert.equal(await js('document.documentElement.scrollWidth<=innerWidth+1'), true);
+	await js(
+		"[...document.querySelectorAll('.visual-mobile button')].find(el=>el.textContent.trim()==='Inspector').click()"
+	);
+	await until(
+		() => js("getComputedStyle(document.querySelector('.visual-inspector')).display!=='none'"),
+		'mobile inspector panel reachable'
+	);
+	console.log(
+		'Verified 390px device controls, local dark theme, real About route, generated profile binding, undo/redo, and mobile inspector.'
+	);
+	console.log('Visual fixture screenshot:', join(out, 'visual-designer-desktop.png'));
+
+	assert.deepEqual(exceptions, []);
+	console.log(
+		'Canvas correctly authenticated and isolated from public output; real DOM, mobile width, theme, selection, navigation blocking, and drag drop verified.'
+	);
+} finally {
+	ws?.close();
+	child.kill();
+	web.closeAllConnections();
+	web.close();
+}

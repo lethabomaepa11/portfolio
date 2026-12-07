@@ -5,7 +5,8 @@ import {
 	moveSection,
 	newSection,
 	normalizeDesign,
-	pageKey
+	pageKey,
+	sectionsFor
 } from '../src/lib/portfolio-builder.js';
 import { publicDesign, saveDesign } from '../src/lib/server/portfolio-design.js';
 
@@ -15,7 +16,7 @@ test('registered sections reorder, reuse, and preserve the homepage navigation a
 	design.pages.home = moveSection(design.pages.home, 4, 1);
 	design.pages.about = [newSection('text', 'custom-1'), newSection('exploring', 'custom-2')];
 	assert.equal(normalizeDesign(design).pages.home[1].type, 'exploring');
-	assert.equal(normalizeDesign(design).pages.about[1].type, 'exploring');
+	assert.equal(normalizeDesign(design).pages.about.at(-1).type, 'exploring');
 	assert.equal(original[1], 'experience');
 	assert.equal(pageKey('/projects/mosaic'), 'project-detail');
 	assert.equal(pageKey('/editor'), undefined);
@@ -75,4 +76,60 @@ test('saving a design keeps existing public topics until the saved version is pu
 	await saveDesign(db, { action: 'restore', revision: state.revision });
 	assert.deepEqual(await publicDesign(db), original);
 	assert.equal(state.draft.topics[0].title, 'New private topic');
+});
+
+test('an inner route retains its required native layer and supports placement on both sides', () => {
+	const design = defaultDesign();
+	const header = { ...newSection('text', 'header'), spacing: 'small', surface: 'bordered' };
+	const footer = newSection('exploring', 'footer');
+	design.pages.about = [header, footer];
+	assert.deepEqual(
+		sectionsFor(design, 'about').map(({ id }) => id),
+		['page-content', 'education', 'career', 'links', 'header', 'footer']
+	);
+	design.pages.about = moveSection(sectionsFor(design, 'about'), 4, 0);
+	const validated = normalizeDesign(design);
+	assert.deepEqual(
+		validated.pages.about.map(({ id }) => id),
+		['header', 'page-content', 'education', 'career', 'links', 'footer']
+	);
+	assert.equal(validated.pages.about[0].surface, 'bordered');
+	design.pages.about[0].spacing = 'url(https://invalid.example)';
+	assert.throws(() => normalizeDesign(design), /section appearance/);
+	design.pages.about[0].spacing = 'small';
+	design.pages.home.push({ id: 'page-content', type: 'page-content' });
+	assert.throws(() => normalizeDesign(design), /original page/);
+});
+
+test('profile view inherits Home until edited, then normalizes and renders independently', () => {
+	const design = defaultDesign();
+	const first = design.pages.home[0].id;
+	assert.equal(sectionsFor(design, 'home-profile')[0].id, first);
+	design.pages['home-profile'] = moveSection(sectionsFor(design, 'home-profile'), 0, 2);
+	const saved = normalizeDesign(design, { publish: true });
+	assert.equal(sectionsFor(saved, 'home')[0].id, first);
+	assert.notEqual(sectionsFor(saved, 'home-profile')[0].id, first);
+	saved.pages['home-profile'] = saved.pages['home-profile'].filter(
+		(block) => block.type !== 'contact'
+	);
+	assert.throws(() => normalizeDesign(saved, { publish: true }), /navigation/);
+	delete saved.pages['home-profile'];
+	assert.deepEqual(sectionsFor(saved, 'home-profile'), sectionsFor(saved, 'home'));
+});
+
+test('native route parts stay bound to their registered template and keep legacy styling', () => {
+	const design = defaultDesign();
+	design.pages.about = [{ id: 'page-content', type: 'page-content', surface: 'muted' }];
+	const existing = normalizeDesign(design);
+	assert.equal(existing.pages.about[0].surface, 'muted');
+	assert.equal(existing.pages.about[1].id, 'education');
+	existing.pages.about = moveSection(existing.pages.about, 1, 0);
+	assert.equal(normalizeDesign(existing).pages.about[0].id, 'education');
+	for (const page of ['skills', 'services', 'contact', 'experience', 'projects', 'blog', 'work-detail', 'project-detail', 'blog-detail']) {
+		assert.ok(sectionsFor(existing, page).some((part) => part.type === 'route-section'), page);
+	}
+	design.pages.blog = [{ id: 'education', type: 'route-section' }];
+	assert.throws(() => normalizeDesign(design), /registered sections/);
+	design.pages.blog = [{ id: 'posts-list', type: 'text', heading: 'Invalid' }];
+	assert.throws(() => normalizeDesign(design), /registered sections/);
 });
