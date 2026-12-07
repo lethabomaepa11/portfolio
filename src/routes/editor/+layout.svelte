@@ -4,11 +4,12 @@
 	import ModeToggle from '$lib/custom_components/ModeToggle.svelte';
 	import { auth } from '$lib/state.svelte';
 	import { ArrowUpRight, ChevronLeft, LockKeyhole, LogOut, PanelTop } from 'lucide-svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import './workspace.css';
 
 	let { children } = $props();
 	let password = $state('');
+	let signInKey = $state();
 	let checking = $state(true);
 	let busy = $state(false);
 	let message = $state('');
@@ -78,6 +79,10 @@
 		} finally {
 			busy = false;
 		}
+		if (!auth.isAuthenticated) {
+			await tick();
+			signInKey?.focus();
+		}
 	}
 </script>
 
@@ -109,6 +114,7 @@
 						id="studio-key"
 						type="password"
 						autocomplete="current-password"
+						bind:this={signInKey}
 						bind:value={password}
 						disabled={busy}
 						required
@@ -122,11 +128,15 @@
 		</div>
 	{:else}
 		{#if message}<p class="studio-session-error studio-error" role="alert">{message}</p>{/if}
-		{#if detailPage}
-			<div class="studio-detail-nav">
+		<div class="studio-detail-nav" aria-label="Editor session actions" role="group">
+			{#if detailPage}
 				<a href="/editor"><ChevronLeft size={17} aria-hidden="true" /> Back to workspace</a>
-			</div>
-		{/if}
+			{/if}
+			<button class="studio-tool studio-sign-out" type="button" onclick={signOut} disabled={busy}>
+				<LogOut size={16} aria-hidden="true" />
+				{busy ? 'Signing out…' : 'Sign out'}
+			</button>
+		</div>
 		{@render children()}
 	{/if}
 	<footer class="studio-footer" aria-label="Editor utilities">
@@ -140,16 +150,6 @@
 					><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></a
 				>
 				<ModeToggle />
-				{#if !checking && auth.isAuthenticated}
-					<button
-						class="studio-tool"
-						type="button"
-						onclick={signOut}
-						disabled={busy}
-						aria-label="Sign out"
-						><LogOut size={16} aria-hidden="true" /><span>Sign out</span></button
-					>
-				{/if}
 			</div>
 		</div>
 	</footer>

@@ -170,8 +170,19 @@
 }
 .studio-session-error,
 .studio-detail-nav {
-	width: min(100% - 2rem, 76rem);
-	margin: 1rem auto 0;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.55rem;
+	width: min(100% - 2rem, 82rem);
+	margin: 0.75rem auto 0;
+}
+.studio-sign-out {
+	margin-inline-start: auto;
+	padding-inline: 0.7rem;
+	border: 1px solid var(--studio-border);
+	color: inherit;
+	background: var(--studio-surface);
 }
 .studio-detail-nav a {
 	display: inline-flex;
