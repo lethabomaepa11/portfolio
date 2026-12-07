@@ -233,7 +233,8 @@
               "text",
               "project-list",
               "work-list",
-              "page-content"
+              "page-content",
+              "route-section"
             ]
           },
           "heading": {

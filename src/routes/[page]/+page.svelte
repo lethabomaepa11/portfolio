@@ -30,7 +30,7 @@
 
 {#if currentPage}
 	<Seo title={currentPage.title} desc={currentPage.description} />
-	<currentPage.component pageData={data.data} />
+	<currentPage.component pageData={data.data} layerRoute={currentPage.key} />
 {:else}
 	<div class="section-wrap py-12">
 		<div class="surface-card text-center">

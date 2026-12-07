@@ -568,6 +568,11 @@ try {
 			),
 		'registered section moves before native About'
 	);
+	await js("document.querySelector('button[aria-label=\"Move Education up\"]').click()");
+	await until(
+		() => js("(()=>{const d=document.querySelector('iframe').contentDocument; const a=d.querySelector('[data-portfolio-block=education]'); const b=d.querySelector('[data-portfolio-block=page-content]'); return !!a?.querySelector('h2') && !!(a.compareDocumentPosition(b)&4);})()"),
+		'education layer moves independently in the real About route'
+	);
 	await js('window.confirm=()=>true');
 	const button = (label) =>
 		"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===" +
@@ -596,13 +601,15 @@ try {
 	assert.equal(published.design.pages['home-profile'][0].id, homeSecond);
 	assert.deepEqual(
 		published.design.pages.about.map((b) => b.type),
-		['text', 'page-content']
+		['text', 'route-section', 'page-content', 'route-section', 'route-section']
 	);
 	assert.equal(published.design.pages.about[0].surface, 'bordered');
 	assert.equal(published.design.pages.about[0].binding, 'profile-about');
 	assert.equal(published.info.resume, resume);
 	const publishedAbout = await (await fetch(base + '/about')).text();
 	assert.match(publishedAbout, /bordered-surface/);
+	assert.equal(published.design.pages.about[1].id, 'education');
+	assert.ok(publishedAbout.indexOf(apiProfile.info.degree) < publishedAbout.indexOf('About ' + apiProfile.info.name), 'public native order follows the published layout');
 	assert.doesNotMatch(publishedAbout, /data-portfolio-block=/);
 	console.log(
 		'Verified visual section styles, inner-page reorder, draft privacy, publish and stable CV.'

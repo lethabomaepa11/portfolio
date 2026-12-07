@@ -36,6 +36,7 @@
 		isHomeLayout,
 		sectionBody,
 		sectionItems,
+		sectionLabel,
 		sectionRegistry,
 		sectionsFor,
 		spacingOptions,
@@ -58,7 +59,8 @@
 	};
 	const sourceRules = {
 		'page-content':
-			'Published route content. Move this layer as a whole without changing its internal template.',
+			'Published route content. Edit its appearance here and manage source content in the editor.',
+		'route-section': 'Built-in route section using its original data. Move it or style it here without changing the source records.',
 		intro: 'Profile, hosted CV, and featured public projects.',
 		work: 'Only published work case studies.',
 		projects: 'Reviewed public projects.',
@@ -312,7 +314,7 @@
 		draft.palette = { ...defaultPalette };
 	}
 	function titleOf(block) {
-		return block?.heading || sectionRegistry[block?.type]?.label || 'section';
+		return sectionLabel(block, pageId);
 	}
 
 	function message(event) {

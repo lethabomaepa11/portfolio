@@ -7,7 +7,7 @@
 	import QuickAccess from '$lib/components/portfolio/QuickAccess.svelte';
 	import Footer from '$lib/custom_components/Footer.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
-	import { pageKey, sectionsFor } from '$lib/portfolio-builder.js';
+	import { pageKey, routeLayers, sectionsFor } from '$lib/portfolio-builder.js';
 	import PortfolioBlockFrame from '$lib/components/portfolio/PortfolioBlockFrame.svelte';
 	import ModeToggle from '$lib/custom_components/ModeToggle.svelte';
 	import { Menu, X } from 'lucide-svelte';
@@ -39,6 +39,9 @@
 	setContext(canvasContext, {
 		get design() {
 			return design;
+		},
+		get portfolio() {
+			return data.data;
 		},
 		get active() {
 			return inCanvas;
@@ -151,7 +154,7 @@
 	style:--portfolio-light-accent={design?.palette.light}
 	style:--portfolio-dark-accent={design?.palette.dark}
 >
-	{#if designPage && designPage !== 'home' && !isEditor}
+	{#if designPage && designPage !== 'home' && !isEditor && !Object.hasOwn(routeLayers, designPage)}
 		{#each sectionsFor(design, designPage) as block (block.id)}
 			<PortfolioBlockFrame {block} canvas={inCanvas}>
 				{#if block.type === 'page-content'}

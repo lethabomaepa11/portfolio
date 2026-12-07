@@ -66,7 +66,7 @@ or changing the existing public copy or CV. **Publish saved draft** makes both f
 
 Apply `supabase/migrations/20261207130000_portfolio_design.sql` to enable saving and publishing in **Editor / Design**. No changes appear publicly until **Publish saved design**. Restore keeps the draft while returning to the original public design.
 
-Home uses registered built-in sections with shared navigation anchors. All other supported public pages and detail templates retain their built-in view and accept registered reusable layers above or below it. Topics are shared across every Currently exploring section.
+Home and Profile use registered sections with shared navigation anchors. The designer also exposes native sections in About, Skills, Experience, Contact, How I work, Projects, Blog, and the project, work, and blog detail templates. Drag those sections or add reusable blocks between them. Keep editing the underlying data and article text in the relevant editor; the visual designer does not edit individual pixels or arbitrary templates. Currently exploring instances share the same topics.
 
 To register a new reusable section, give it a stable key and declare its editable fields in `src/lib/portfolio-builder.js`. Add its plain-data validation and settings control if needed, then render the component in `ReusableSection.svelte`. Persist plain configuration only; the renderer is selected at build time, never by running user-supplied HTML or code.
 
@@ -87,4 +87,4 @@ To run the isolated full-browser test, build first (`npm run build`), then run `
 3. Before enabling hosted writes, compare the target Supabase project's recorded migration history and actual schema against `supabase/migrations`. The Work and Experience editor needs `0010_managed_work_and_experience.sql`, Profile copy needs `0011_profile_copy.sql`, and designer persistence needs `20261207130000_portfolio_design.sql`. Do not replay the baseline on an existing database or mark a migration applied without checking its schema. A passing Netlify build does not establish that database migrations ran.
 4. Apply only verified pending migrations through the reviewed GitHub-linked Supabase release path. If that path or the target project cannot be confirmed, stop before changing the database. The portfolio owner merges on GitHub; do not deploy directly from Netlify or the local checkout.
 
-The designer edits registered sections and reusable layers. Some detail pages still expose their built-in content as one layer, not individually editable elements.
+The designer edits registered sections, not arbitrary markup, individual article paragraphs, form internals, or individual graphics in the live timeline.
