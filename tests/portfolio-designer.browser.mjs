@@ -713,6 +713,14 @@ try {
 	await until(() => js(`(()=>{const el=document.querySelector('[data-part="workspace-heading"]');return !!el && getComputedStyle(el).fontSize==='56px'})()`), 'private workspace style persists on real editor reload');
 	console.log('Verified toolbox drop, action settings, page JSON, deletion and recovery, and private editor styling.');
 	assert.deepEqual(exceptions, []);
+	if (process.argv.includes('--with-window-events')) {
+		const result = await new Promise((resolve, reject) => {
+			const run = spawn(process.execPath, ['tests/portfolio-window.browser.mjs', base], { stdio: 'inherit' });
+			run.once('error', reject);
+			run.once('exit', resolve);
+		});
+		assert.equal(result, 0, 'window-event browser suite must pass on the same local build');
+	}
 	console.log(
 		'Canvas correctly authenticated and isolated from public output; real DOM, mobile width, theme, selection, navigation blocking, and drag drop verified.'
 	);

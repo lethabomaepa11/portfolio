@@ -18,4 +18,4 @@
 
 Next coverage: nested containers and insertion points, additional editor views and fields, semantic component metadata, typed content bindings, shared layout and theme controls, and validated JSON import. Don’t treat the editor as an arbitrary CSS/HTML/JavaScript execution environment.
 
-Check on Windows with npm.cmd run check, node --test tests/*.test.js, npm.cmd run build, and node tests/portfolio-designer.browser.mjs. Browser fixtures use isolated data, not production Supabase.
+Check on Windows with npm.cmd run check, node --test tests/*.test.js, npm.cmd run build, and node tests/portfolio-designer.browser.mjs --with-window-events. Browser fixtures use isolated data, not production Supabase.
