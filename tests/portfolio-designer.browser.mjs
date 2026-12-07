@@ -748,6 +748,30 @@ try {
 	const previewUrl = await js("document.querySelector('iframe').src");
 	assert.equal((await fetch(previewUrl)).status, 401, 'private designer views require an editor session');
 	assert.equal(await js(`fetch(${JSON.stringify(previewUrl.replace('workspaceView=contact', 'workspaceView=invalid'))}).then(r=>r.status)`), 404);
+	// Standalone form previews never read or mutate the editor's in-progress local drafts.
+	await js(`localStorage.setItem('projectData', JSON.stringify({ type: 'edit', project: { title: 'Unfinished project draft' } })); localStorage.setItem('blogPostData', JSON.stringify({ id: 'local-draft', title: 'Unfinished blog draft' })); true`);
+	for (const [kind, view, heading, storageKey] of [
+		['project', 'project-form', 'New Project', 'projectData'],
+		['blog', 'blog-form', 'New Blog Post', 'blogPostData']
+	]) {
+		await js(field('canvas-workspace-view', view));
+		const selector = `[data-part="workspace-form-title"][data-record="${kind}"]`;
+		await until(() => js(`${frameDoc}?.querySelector('${selector}')?.textContent.trim()===${JSON.stringify(heading)}`), 'standalone editor form: ' + kind);
+		if (kind === 'project') {
+			await js(`${frameDoc}.querySelector('${selector}').click()`);
+			await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'project form heading inspector opens');
+			await js(`(()=>{const input=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');input.value='44';input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+			await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${selector}')).fontSize==='44px'`), 'project form heading style reaches preview');
+		} else {
+			assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${selector}')).fontSize`), '44px');
+		}
+		assert.equal(await js(`${frameDoc}.querySelector('#title').value`), '');
+		assert.equal(await js(`(()=>{const f=document.querySelector('iframe');const event=new f.contentWindow.Event('submit',{bubbles:true,cancelable:true});return !f.contentDocument.querySelector('[data-part="workspace-form-panel"]').dispatchEvent(event);})()`), true);
+		assert.equal(await js(`Boolean(localStorage.getItem('${storageKey}'))`), true);
+		assert.equal((await fetch(await js("document.querySelector('iframe').src"))).status, 401);
+	}
+	await js(`localStorage.removeItem('projectData'); localStorage.removeItem('blogPostData'); true`);
+	console.log('Verified standalone editor canvases do not load or submit in-progress drafts.');
 	await js(button('Save draft') + '.click()');
 	await until(() => js("document.querySelector('.visual-message[role=status]')?.textContent.includes('Draft saved')"), 'workspace styles saved privately');
 	assert.equal(designRow.draft.parts['workspace-heading@home'].base['font-size'], 56);

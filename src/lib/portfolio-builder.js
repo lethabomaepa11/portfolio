@@ -33,6 +33,12 @@ export const workspaceViews = {
 	blog: 'Blog posts',
 	contact: 'Contact details'
 };
+export const workspaceFormViews = {
+	'project-form': { label: 'Project form', path: '/editor/project' },
+	'blog-form': { label: 'Blog post form', path: '/editor/blog' }
+};
+export const isWorkspaceFormPath = (path) =>
+	Object.values(workspaceFormViews).some((view) => view.path === path);
 export const pageRegistry = {
 	home: 'Home',
 	'home-profile': 'Home · profile view',

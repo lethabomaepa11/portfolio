@@ -47,6 +47,7 @@
 		normalizeDesign,
 		pageRegistry,
 		workspaceViews,
+		workspaceFormViews,
 		isHomeLayout,
 		sectionBody,
 		sectionItems,
@@ -177,7 +178,7 @@
 					: []
 	);
 	const path = $derived(
-		(workspace ? paths.workspace + '?workspaceView=' + workspaceView : paths[route]) ??
+		(workspace ? (workspaceFormViews[workspaceView]?.path ?? paths.workspace + '?workspaceView=' + workspaceView) : paths[route]) ??
 			(chosenRecord
 				? (route === 'project-detail'
 						? '/projects/'
@@ -561,6 +562,7 @@
 				<label class="sr-only" for="canvas-workspace-view">Editor view to design</label>
 				<select id="canvas-workspace-view" value={workspaceView} onchange={chooseWorkspaceView}>
 					{#each Object.entries(workspaceViews) as [key, name] (key)}<option value={key}>{name}</option>{/each}
+					{#each Object.entries(workspaceFormViews) as [key, view] (key)}<option value={key}>{view.label}</option>{/each}
 				</select>
 			{:else if records.length}
 				<label class="sr-only" for="canvas-record">Record to preview</label>

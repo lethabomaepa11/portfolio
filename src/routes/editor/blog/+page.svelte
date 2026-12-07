@@ -4,7 +4,9 @@
 	import RichTextEditor from '$lib/custom_components/RichTextEditor.svelte';
 	import Toast from '$lib/custom_components/Toast.svelte';
 	import { ArrowLeft, Save, LoaderCircle, Image, X } from 'lucide-svelte';
-	import { onMount } from 'svelte';
+	import { getContext, onMount } from 'svelte';
+	import { canvasContext } from '$lib/portfolio-canvas.js';
+	const canvas = getContext(canvasContext);
 	import { fly, fade } from 'svelte/transition';
 
 	let isSaving = $state(false);
@@ -64,7 +66,7 @@
 
 	const savePost = async (e) => {
 		e.preventDefault();
-		if (!validate()) return;
+		if (canvas.active || !validate()) return;
 
 		isSaving = true;
 
@@ -121,6 +123,7 @@
 	};
 
 	onMount(() => {
+		if (canvas.active) return;
 		const saved = localStorage.getItem('blogPostData');
 		if (saved) {
 			try {
@@ -142,7 +145,7 @@
 			<Button onclick={() => goto('/editor')} variant="ghost" size="sm" class="text-muted-foreground">
 				<ArrowLeft size={18} />
 			</Button>
-			<h1 class="text-2xl font-bold">{isEdit ? 'Edit' : 'New'} Blog Post</h1>
+			<h1 class="text-2xl font-bold" data-part="workspace-form-title" data-record="blog">{isEdit ? 'Edit' : 'New'} Blog Post</h1>
 		</div>
 		<Button
 			onclick={() => {
@@ -157,9 +160,9 @@
 		</Button>
 	</div>
 
-	<form onsubmit={savePost} in:fly={{ y: 16, duration: 320 }} out:fade={{ duration: 180 }} class="space-y-5 rounded-xl border border-border bg-card p-6">
+	<form data-part="workspace-form-panel" data-record="blog" onsubmit={savePost} in:fly={{ y: 16, duration: 320 }} out:fade={{ duration: 180 }} class="space-y-5 rounded-xl border border-border bg-card p-6">
 		<div>
-			<label for="title" class="mb-1.5 block text-sm font-medium">Title <span class="text-red-500">*</span></label>
+			<label for="title" data-part="workspace-form-field" data-record="blog-title" class="mb-1.5 block text-sm font-medium">Title <span class="text-red-500">*</span></label>
 			<input
 				id="title"
 				value={formData.title}

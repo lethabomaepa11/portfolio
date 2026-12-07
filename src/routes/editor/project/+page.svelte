@@ -5,7 +5,9 @@
 	import RichTextEditor from '$lib/custom_components/RichTextEditor.svelte';
 	import Toast from '$lib/custom_components/Toast.svelte';
 	import { ArrowLeft, Save, LoaderCircle } from 'lucide-svelte';
-	import { onMount } from 'svelte';
+	import { getContext, onMount } from 'svelte';
+	import { canvasContext } from '$lib/portfolio-canvas.js';
+	const canvas = getContext(canvasContext);
 	import { fly, fade } from 'svelte/transition';
 
 	let projectData = $state({
@@ -63,7 +65,7 @@
 
 	const saveProject = async (e) => {
 		e.preventDefault();
-		if (!validate()) return;
+		if (canvas.active || !validate()) return;
 
 		isSaving = true;
 		const fd = new FormData();
@@ -112,6 +114,7 @@
 	};
 
 	onMount(() => {
+		if (canvas.active) return;
 		const saved = localStorage.getItem('projectData');
 		if (saved) {
 			try {
@@ -169,7 +172,7 @@
 			>
 				<ArrowLeft size={18} />
 			</Button>
-			<h1 class="text-2xl font-bold">{isEdit ? 'Edit' : 'New'} Project</h1>
+			<h1 class="text-2xl font-bold" data-part="workspace-form-title" data-record="project">{isEdit ? 'Edit' : 'New'} Project</h1>
 		</div>
 		<Button
 			onclick={() => {
@@ -184,7 +187,7 @@
 		</Button>
 	</div>
 
-	<form
+	<form data-part="workspace-form-panel" data-record="project"
 		in:fly={{ y: 16, duration: 320 }}
 		out:fade={{ duration: 180 }}
 		enctype="multipart/form-data"
@@ -192,7 +195,7 @@
 		class="space-y-5 rounded-xl border border-border bg-card p-6"
 	>
 		<div>
-			<label for="title" class="mb-1.5 block text-sm font-medium"
+			<label for="title" data-part="workspace-form-field" data-record="project-title" class="mb-1.5 block text-sm font-medium"
 				>Title <span class="text-red-500">*</span></label
 			>
 			<input
