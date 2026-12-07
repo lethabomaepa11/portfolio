@@ -1,4 +1,29 @@
 import test from 'node:test';
+import { pageSnapshot, publicLayout, validDestination } from '../src/lib/portfolio-builder.js';
+
+test('page JSON includes a configured action and hidden native layer, never private workspace settings', () => {
+	const draft = defaultDesign([]);
+	draft.pages.about = [
+		{ id: 'page-content', type: 'page-content', hidden: true },
+		{ ...newSection('action', 'contact-button'), destination: '#intro', variant: 'outline' }
+	];
+	draft.parts = {
+		'builder-action-link@contact-button': { base: { color: '#1357bc' } },
+		'workspace-signout': { phone: { 'padding-block': 12 } }
+	};
+	const normalized = normalizeDesign(draft, { publish: true });
+	const json = pageSnapshot(normalized, 'about', [{ id: 'builder-action-link' }]);
+	assert.equal(json.version, 1);
+	assert.ok(json.sections.find((section) => section.id === 'page-content')?.hidden);
+	assert.equal(json.sections.find((section) => section.id === 'contact-button')?.destination, '#intro');
+	assert.deepEqual(Object.keys(json.parts), ['builder-action-link@contact-button']);
+	assert.deepEqual(Object.keys(publicLayout(normalized).parts), ['builder-action-link@contact-button']);
+	assert.deepEqual(pageSnapshot(normalized, 'workspace', [{ id: 'workspace-signout' }]).sections, []);
+	for (const value of ['javascript:alert(1)', '//external.invalid', '/%5cexternal.invalid', '/\\external.invalid', 'https://user@external.invalid', 'http://external.invalid'])
+		assert.equal(validDestination(value), false, value);
+	assert.equal(validDestination('/projects?tag=javascript#results'), true);
+	assert.equal(validDestination('https://github.com/'), true);
+});
 import assert from 'node:assert/strict';
 import {
 	defaultDesign,

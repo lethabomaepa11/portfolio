@@ -6,6 +6,13 @@
 	const items = $derived(sectionItems(block, pageData));
 </script>
 
+{#if block.type === 'action'}
+	<div data-part="builder-action-container" data-record={block.id} class="builder-action-container" {...attrs}>
+		<a data-part="builder-action-link" class="builder-action" data-variant={block.variant} href={block.destination}>
+			{block.heading}
+		</a>
+	</div>
+{:else}
 <section data-part="reusablesection-reusable-section" id={anchor} class="reusable-section" aria-label={block.heading} {...attrs}>
 	<h2 data-part="reusablesection-h2">{block.heading}</h2>
 	{#if block.type === 'exploring'}
@@ -38,8 +45,15 @@
 		</div>
 	{/if}
 </section>
+{/if}
 
 <style>
+	.builder-action-container { padding-block: 1rem; }
+	.builder-action { display: inline-flex; align-items: center; padding: .65rem 1rem; border: 1px solid currentColor; border-radius: .6rem; font-weight: 650; color: var(--portfolio-accent, currentColor); }
+	.builder-action[data-variant='primary'] { background: var(--portfolio-accent); color: hsl(var(--background)); }
+	.builder-action[data-variant='link'] { border-color: transparent; padding-inline: 0; text-decoration: underline; }
+	.builder-action:hover { text-decoration: underline; }
+	.builder-action:focus-visible { outline: 2px solid var(--portfolio-accent); outline-offset: 4px; }
 	.reusable-section {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

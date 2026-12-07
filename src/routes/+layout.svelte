@@ -30,11 +30,9 @@
 
 	let canvasDraft = $state(null);
 	const design = $derived(
-		isEditor
-			? null
-			: canvasDraft && canvasDraft.channel === data.canvasChannel
-				? canvasDraft.value
-				: data.data.design
+		canvasDraft && canvasDraft.channel === data.canvasChannel
+			? canvasDraft.value
+			: isEditor ? null : data.data.design
 	);
 	const inCanvas = $derived(Boolean(data.canvasChannel));
 	setContext(canvasContext, {

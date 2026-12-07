@@ -311,11 +311,11 @@
 	<Loading />
 {/if}
 
-<div class="studio-board">
-	<header class="studio-hero">
+<div data-part="workspace-intro" class="studio-board">
+	<header data-part="workspace-hero" class="studio-hero">
 		<div>
 			<span class="studio-kicker">Portfolio Studio</span>
-			<h1 id="studio-section-heading">{currentSection.title}</h1>
+			<h1 data-part="workspace-heading" id="studio-section-heading">{currentSection.title}</h1>
 			<p>{currentSection.description}</p>
 		</div>
 		{#if !recordsLoading && !recordsError && activeTab === 'home'}
@@ -329,12 +329,14 @@
 			</div>
 		{/if}
 	</header>
-	<aside class="studio-rail">
+	<aside data-part="workspace-rail" class="studio-rail">
 		<span class="studio-kicker">Workspace</span>
-		<nav class="studio-nav" aria-label="Editor sections">
+		<nav data-part="workspace-nav" class="studio-nav" aria-label="Editor sections">
 			{#each sections as item (item.id)}
 				<button
 					type="button"
+					data-part="workspace-nav-item"
+					data-record={item.id}
 					aria-current={activeTab === item.id ? 'true' : undefined}
 					onclick={() => selectSection(item.id)}
 				>
@@ -342,10 +344,10 @@
 				</button>
 			{/each}
 		</nav>
-		<p class="studio-rail__note">Drafts stay private until you choose to publish them.</p>
+		<p data-part="workspace-nav-note" class="studio-rail__note">Drafts stay private until you choose to publish them.</p>
 	</aside>
 
-	<section class="studio-content" aria-labelledby="studio-section-heading">
+	<section data-part="workspace-content" class="studio-content" aria-labelledby="studio-section-heading">
 		{#if activeTab === 'content'}
 			<ContentEditor bind:this={contentEditor} />
 		{:else if recordsLoading}

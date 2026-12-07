@@ -1,17 +1,19 @@
 import { randomUUID } from 'node:crypto';
-import { defaultDesign, normalizeDesign } from '../portfolio-builder.js';
+import { defaultDesign, normalizeDesign, publicLayout } from '../portfolio-builder.js';
+
 import { interests } from './portfolio-content.js';
 
 const table = 'portfolio_design';
 const fields = 'draft,published,revision';
 const missing = (error) => ['42P01', 'PGRST205'].includes(error?.code);
 
+
 export async function publicDesign(db) {
 	if (!db) return defaultDesign(interests);
 	const { data, error } = await db.from(table).select('published').eq('id', 1).maybeSingle();
 	if (error || !data?.published) return defaultDesign(interests);
 	try {
-		return normalizeDesign(data.published, { publish: true });
+		return publicLayout(normalizeDesign(data.published, { publish: true }));
 	} catch {
 		return defaultDesign(interests);
 	}
@@ -61,6 +63,7 @@ export async function saveDesign(db, input) {
 			changes[action === 'save' ? 'draft' : 'published'] = normalizeDesign(candidate, {
 				publish: action === 'publish'
 			});
+			if (action === 'publish') changes.published = publicLayout(changes.published);
 		} catch (error) {
 			return { status: 400, error: error.message };
 		}

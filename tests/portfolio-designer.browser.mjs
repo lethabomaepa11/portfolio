@@ -401,7 +401,7 @@ try {
 		'shared brand inspector'
 	);
 	await js(
-		"(()=>{const el=document.querySelector('.visual-inspector input[type=number]');el.value='31';el.dispatchEvent(new Event('change',{bubbles:true}))})()"
+		"(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');el.value='31';el.dispatchEvent(new Event('change',{bubbles:true}))})()"
 	);
 	await until(
 		() =>
@@ -675,6 +675,43 @@ try {
 	);
 	console.log('Visual fixture screenshot:', join(out, 'visual-designer-desktop.png'));
 
+	await send('Emulation.clearDeviceMetricsOverride');
+	const frameDoc = "document.querySelector('iframe').contentDocument";
+	const field = (id, value) => `(()=>{const el=document.querySelector('#${id}');el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('change',{bubbles:true}));})()`;
+	await js(`document.querySelector('[aria-label="Add component"]').click()`);
+	await until(() => js(`[...document.querySelectorAll('.visual-library strong')].some(el=>el.textContent==='Button')`), 'button in palette');
+	await js(`(()=>{const button=[...document.querySelectorAll('.visual-library button')].find(el=>el.querySelector('strong')?.textContent==='Button');const dt=new DataTransfer();button.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));const target=${frameDoc}.querySelector('[data-portfolio-block="page-content"]');target.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt}));target.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt}));})()`);
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), 'drop button on real About canvas');
+	await js(field('inspector-destination', '/projects'));
+	await js(field('inspector-variant', 'outline'));
+	await until(() => js(`${frameDoc}.querySelector('[data-part="builder-action-link"]')?.getAttribute('href')==='/projects'`), 'configured link destination renders');
+	await js(`(()=>{const old=URL.createObjectURL;URL.createObjectURL=(blob)=>{window.testDesignExport=blob.text();return old.call(URL,blob)};})()`);
+	await js(`document.querySelector('[aria-label="Export page JSON"]').click()`);
+	const snapshot = JSON.parse(await js('window.testDesignExport'));
+	assert.equal(snapshot.page, 'about');
+	assert.equal(snapshot.sections.find(section => section.type === 'action').variant, 'outline');
+	await js(button('Remove section') + '.click()');
+	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-action-link"]')`), 'remove inserted component');
+	await js(`document.querySelector('[aria-label="Undo"]').click()`);
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), 'undo restores inserted component');
+	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Education').click()`);
+	await js(button('Hide section') + '.click()');
+	await until(() => js(`${frameDoc}.querySelector('[data-portfolio-block="education"]')?.textContent.includes('Hidden section')`), 'hide a built-in section without deleting its record');
+	await js(button('Restore section') + '.click()');
+	await until(() => js(`!${frameDoc}.querySelector('[data-portfolio-block="education"]')?.textContent.includes('Hidden section')`), 'restore built-in section');
+	await js(field('canvas-page', 'workspace'));
+	await until(() => js(`Boolean(${frameDoc}?.querySelector('[data-part="workspace-heading"]'))`), 'authenticated real editor canvas');
+	await js(`${frameDoc}.querySelector('[data-part="workspace-heading"]').click()`);
+	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'editor component inspector');
+	await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');el.value='56';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+	await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-heading"]')).fontSize==='56px'`), 'editor heading live style');
+	await js(button('Save draft') + '.click()');
+	await until(() => js("document.querySelector('.visual-message[role=status]')?.textContent.includes('Draft saved')"), 'workspace styles saved privately');
+	assert.equal(designRow.draft.parts['workspace-heading'].base['font-size'], 56);
+	assert.equal((await (await fetch(base + '/api/portfolio')).json()).design.parts?.['workspace-heading'], undefined);
+	await send('Page.navigate', { url: base + '/editor' });
+	await until(() => js(`(()=>{const el=document.querySelector('[data-part="workspace-heading"]');return !!el && getComputedStyle(el).fontSize==='56px'})()`), 'private workspace style persists on real editor reload');
+	console.log('Verified toolbox drop, action settings, page JSON, deletion and recovery, and private editor styling.');
 	assert.deepEqual(exceptions, []);
 	console.log(
 		'Canvas correctly authenticated and isolated from public output; real DOM, mobile width, theme, selection, navigation blocking, and drag drop verified.'

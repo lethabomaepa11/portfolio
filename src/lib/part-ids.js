@@ -1,4 +1,5 @@
 export const partIds = [
+
 	'about-a',
 	'about-a-2',
 	'about-a-3',
@@ -62,6 +63,8 @@ export const partIds = [
 	'blog-span-5',
 	'blog-text-lg',
 	'blog-text-xs',
+	'builder-action-container',
+	'builder-action-link',
 	'casestudycard-a',
 	'casestudycard-a-2',
 	'casestudycard-article',
@@ -395,5 +398,17 @@ export const partIds = [
 	'work-slug-my-6',
 	'work-slug-text-xl',
 	'work-slug-text-xl-2',
-	'work-slug-underline'
+	'work-slug-underline',
+	'workspace-brand',
+	'workspace-content',
+	'workspace-footer',
+	'workspace-heading',
+	'workspace-hero',
+	'workspace-intro',
+	'workspace-nav',
+	'workspace-nav-item',
+	'workspace-nav-note',
+	'workspace-rail',
+	'workspace-session',
+	'workspace-signout'
 ];

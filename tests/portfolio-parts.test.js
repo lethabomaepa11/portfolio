@@ -34,7 +34,7 @@ test('public template elements have unique registered component IDs', () => {
 		}
 		visit(parse(readFileSync(file, 'utf8'), { modern: true }).fragment);
 	}
-	assert.deepEqual(ids.sort(), partIds);
+	assert.deepEqual(ids.sort(), partIds.filter((id) => !id.startsWith('workspace-')));
 	assert.equal(new Set(ids).size, ids.length);
 });
 test('component settings round trip through publication and reject arbitrary CSS', () => {
@@ -53,4 +53,6 @@ test('component settings round trip through publication and reject arbitrary CSS
 test('record overrides target only a safe, stable record key', () => {
 	assert.match(partCss({ 'home-article@my-work': { base: { gap: 8 } } }), /data-record="my-work"/);
 	assert.throws(() => partCss({ 'home-article@invalid]': { base: { gap: 8 } } }));
+	assert.match(partCss({ 'home-h1': { base: { color: '#1357bc' }, phone: { display: 'none' } } }), /#1357bc.*display:none/);
+	assert.throws(() => partCss({ 'workspace-signout': { base: { display: 'none' } } }));
 });

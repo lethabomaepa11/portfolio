@@ -3,7 +3,17 @@ export const validRecord = (value) =>
 	typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
 const known = new Set(partIds);
 export const sizes = { base: '', tablet: '(max-width: 1024px)', phone: '(max-width: 640px)' };
+export const hexColor = /^#[0-9a-f]{6}$/i;
+export const isWorkspacePart = (id) => id.startsWith('workspace-');
 export const controls = {
+	display: ['none'],
+	color: ['hex'],
+	'background-color': ['hex'],
+	'border-color': ['hex'],
+	'border-width': [0, 12],
+	'border-style': ['none', 'solid', 'dashed', 'dotted'],
+	'line-height': [12, 120],
+	'letter-spacing': [-4, 16],
 	'font-size': [12, 96],
 	'font-weight': [300, 900],
 	'padding-block': [0, 100],
@@ -34,9 +44,12 @@ export function normalizeParts(parts = {}) {
 				const options = controls[key];
 				if (
 					!Object.hasOwn(controls, key) ||
+					(key === 'display' && isWorkspacePart(id)) ||
 					!(typeof options[0] === 'number'
 						? Number.isInteger(value) && value >= options[0] && value <= options[1]
-						: options.includes(value))
+						: options[0] === 'hex'
+							? typeof value === 'string' && hexColor.test(value)
+							: options.includes(value))
 				)
 					throw Error('Invalid component style.');
 				((result[id] ??= {})[size] ??= {})[key] = value;
@@ -70,6 +83,9 @@ export function partCss(input) {
 			return rules && query ? '@media ' + query + '{' + rules + '}' : rules;
 		})
 		.join('');
+}
+export function workspaceParts(parts = {}) {
+	return Object.fromEntries(Object.entries(parts).filter(([id]) => isWorkspacePart(id)));
 }
 export function partStyleTag(parts) {
 	return '<style>' + partCss(parts) + '</style>';

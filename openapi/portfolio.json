@@ -234,9 +234,13 @@
               "project-list",
               "work-list",
               "page-content",
-              "route-section"
+              "route-section",
+              "action"
             ]
           },
+          "hidden": { "type": "boolean" },
+          "destination": { "type": "string", "maxLength": 512 },
+          "variant": { "type": "string", "enum": ["primary", "outline", "link"] },
           "heading": {
             "type": "string"
           },

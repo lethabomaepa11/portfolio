@@ -9,114 +9,186 @@ import * as zod from 'zod';
 
 export const editorDesignResponseOneEntryDraftPaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignResponseOneEntryDraftPaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const editorDesignResponseOneEntryDraftPagesHomeItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryDraftPagesHomeItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesHomeItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryDraftPagesHomeProfileItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryDraftPagesHomeProfileItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesHomeProfileItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryDraftPagesAboutItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryDraftPagesAboutItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesAboutItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryDraftPagesSkillsItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryDraftPagesSkillsItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesSkillsItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryDraftPagesExperienceItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryDraftPagesExperienceItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesExperienceItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryDraftPagesContactItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryDraftPagesContactItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesContactItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryDraftPagesServicesItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryDraftPagesServicesItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesServicesItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryDraftPagesProjectsItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryDraftPagesProjectsItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesProjectsItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryDraftPagesProjectDetailItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryDraftPagesProjectDetailItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesProjectDetailItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryDraftPagesWorkDetailItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryDraftPagesWorkDetailItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesWorkDetailItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryDraftPagesBlogItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryDraftPagesBlogItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesBlogItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryDraftPagesBlogDetailItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryDraftPagesBlogDetailItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesBlogDetailItemLimitMax = 6;
 
 export const editorDesignResponseOneEntryPublishedOnePaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignResponseOneEntryPublishedOnePaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const editorDesignResponseOneEntryPublishedOnePagesHomeItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryPublishedOnePagesHomeItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesHomeItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryPublishedOnePagesHomeProfileItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryPublishedOnePagesHomeProfileItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesHomeProfileItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryPublishedOnePagesAboutItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryPublishedOnePagesAboutItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesAboutItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryPublishedOnePagesSkillsItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryPublishedOnePagesSkillsItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesSkillsItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryPublishedOnePagesExperienceItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryPublishedOnePagesExperienceItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesExperienceItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryPublishedOnePagesContactItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryPublishedOnePagesContactItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesContactItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryPublishedOnePagesServicesItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryPublishedOnePagesServicesItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesServicesItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryPublishedOnePagesProjectsItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryPublishedOnePagesProjectsItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesProjectsItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryPublishedOnePagesProjectDetailItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryPublishedOnePagesProjectDetailItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesProjectDetailItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryPublishedOnePagesWorkDetailItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryPublishedOnePagesWorkDetailItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesWorkDetailItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryPublishedOnePagesBlogItemDestinationMax = 512;
+
 export const editorDesignResponseOneEntryPublishedOnePagesBlogItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesBlogItemLimitMax = 6;
+
+export const editorDesignResponseOneEntryPublishedOnePagesBlogDetailItemDestinationMax = 512;
 
 export const editorDesignResponseOneEntryPublishedOnePagesBlogDetailItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesBlogDetailItemLimitMax = 6;
 
 export const editorDesignResponseTwoPreviewPaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignResponseTwoPreviewPaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const editorDesignResponseTwoPreviewPagesHomeItemDestinationMax = 512;
+
 export const editorDesignResponseTwoPreviewPagesHomeItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesHomeItemLimitMax = 6;
+
+export const editorDesignResponseTwoPreviewPagesHomeProfileItemDestinationMax = 512;
 
 export const editorDesignResponseTwoPreviewPagesHomeProfileItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesHomeProfileItemLimitMax = 6;
 
+export const editorDesignResponseTwoPreviewPagesAboutItemDestinationMax = 512;
+
 export const editorDesignResponseTwoPreviewPagesAboutItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesAboutItemLimitMax = 6;
+
+export const editorDesignResponseTwoPreviewPagesSkillsItemDestinationMax = 512;
 
 export const editorDesignResponseTwoPreviewPagesSkillsItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesSkillsItemLimitMax = 6;
 
+export const editorDesignResponseTwoPreviewPagesExperienceItemDestinationMax = 512;
+
 export const editorDesignResponseTwoPreviewPagesExperienceItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesExperienceItemLimitMax = 6;
+
+export const editorDesignResponseTwoPreviewPagesContactItemDestinationMax = 512;
 
 export const editorDesignResponseTwoPreviewPagesContactItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesContactItemLimitMax = 6;
 
+export const editorDesignResponseTwoPreviewPagesServicesItemDestinationMax = 512;
+
 export const editorDesignResponseTwoPreviewPagesServicesItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesServicesItemLimitMax = 6;
+
+export const editorDesignResponseTwoPreviewPagesProjectsItemDestinationMax = 512;
 
 export const editorDesignResponseTwoPreviewPagesProjectsItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesProjectsItemLimitMax = 6;
 
+export const editorDesignResponseTwoPreviewPagesProjectDetailItemDestinationMax = 512;
+
 export const editorDesignResponseTwoPreviewPagesProjectDetailItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesProjectDetailItemLimitMax = 6;
+
+export const editorDesignResponseTwoPreviewPagesWorkDetailItemDestinationMax = 512;
 
 export const editorDesignResponseTwoPreviewPagesWorkDetailItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesWorkDetailItemLimitMax = 6;
 
+export const editorDesignResponseTwoPreviewPagesBlogItemDestinationMax = 512;
+
 export const editorDesignResponseTwoPreviewPagesBlogItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesBlogItemLimitMax = 6;
+
+export const editorDesignResponseTwoPreviewPagesBlogDetailItemDestinationMax = 512;
 
 export const editorDesignResponseTwoPreviewPagesBlogDetailItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesBlogDetailItemLimitMax = 6;
@@ -137,7 +209,10 @@ export const EditorDesignResponse = zod.union([zod.object({
   "pages": zod.object({
   "home": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesHomeItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -147,7 +222,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })),
   "home-profile": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesHomeProfileItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -157,7 +235,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesAboutItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -167,7 +248,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "skills": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesSkillsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -177,7 +261,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "experience": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesExperienceItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -187,7 +274,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "contact": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesContactItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -197,7 +287,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "services": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesServicesItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -207,7 +300,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "projects": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesProjectsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -217,7 +313,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "project-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesProjectDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -227,7 +326,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "work-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesWorkDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -237,7 +339,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "blog": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesBlogItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -247,7 +352,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "blog-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryDraftPagesBlogDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -270,7 +378,10 @@ export const EditorDesignResponse = zod.union([zod.object({
   "pages": zod.object({
   "home": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesHomeItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -280,7 +391,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })),
   "home-profile": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesHomeProfileItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -290,7 +404,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesAboutItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -300,7 +417,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "skills": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesSkillsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -310,7 +430,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "experience": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesExperienceItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -320,7 +443,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "contact": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesContactItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -330,7 +456,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "services": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesServicesItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -340,7 +469,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "projects": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesProjectsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -350,7 +482,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "project-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesProjectDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -360,7 +495,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "work-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesWorkDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -370,7 +508,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "blog": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesBlogItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -380,7 +521,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "blog-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseOneEntryPublishedOnePagesBlogDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -408,7 +552,10 @@ export const EditorDesignResponse = zod.union([zod.object({
   "pages": zod.object({
   "home": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesHomeItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -418,7 +565,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })),
   "home-profile": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesHomeProfileItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -428,7 +578,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesAboutItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -438,7 +591,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "skills": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesSkillsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -448,7 +604,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "experience": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesExperienceItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -458,7 +617,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "contact": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesContactItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -468,7 +630,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "services": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesServicesItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -478,7 +643,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "projects": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesProjectsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -488,7 +656,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "project-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesProjectDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -498,7 +669,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "work-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesWorkDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -508,7 +682,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "blog": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesBlogItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -518,7 +695,10 @@ export const EditorDesignResponse = zod.union([zod.object({
 })).optional(),
   "blog-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(editorDesignResponseTwoPreviewPagesBlogDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),

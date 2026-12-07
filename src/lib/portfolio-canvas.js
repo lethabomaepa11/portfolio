@@ -3,6 +3,7 @@ import { normalizeDesign } from './portfolio-builder.js';
 
 export const canvasContext = Symbol('portfolio canvas');
 export const canvasScope = 'portfolio-canvas';
+export const insertMime = 'application/x-portfolio-component';
 export const isCanvasChannel = (value) =>
 	typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 
@@ -20,7 +21,7 @@ export function connectPortfolioCanvas({ channel, update }) {
 	let selected = null;
 	let part = '';
 	let record = '';
-	const recordOf = (el) => el.closest('[data-record]')?.dataset.record;
+	const recordOf = (el) => el.closest?.('[data-record]')?.dataset.record;
 	let lastTree = '';
 	function catalog() {
 		const seen = new Map();
@@ -144,8 +145,10 @@ export function connectPortfolioCanvas({ channel, update }) {
 	}
 
 	function dragOver(event) {
-		if (!dragged) return;
+		const inserting = event.dataTransfer?.types?.includes(insertMime);
+		if (!dragged && !inserting) return;
 		suppress(event);
+		if (inserting) event.dataTransfer.dropEffect = 'copy';
 		const block = blockAt(event.target);
 		if (dragTarget !== block) {
 			dragTarget?.removeAttribute('data-portfolio-drop');
@@ -232,6 +235,8 @@ export function connectPortfolioCanvas({ channel, update }) {
 		(event) => {
 			suppress(event);
 			const to = blockAt(event.target)?.getAttribute('data-portfolio-block');
+			const component = event.dataTransfer?.getData(insertMime);
+			if (component && validBlockId(to)) emit('insert', { component, to });
 			if (dragged && validBlockId(to) && to !== dragged) {
 				emit('move', { from: dragged, to });
 			}

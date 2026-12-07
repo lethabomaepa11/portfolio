@@ -14,7 +14,7 @@ export const load = async ({ fetch, url, locals, cookies, setHeaders }) => {
 			'referrer-policy': 'same-origin'
 		});
 		const channel = url.searchParams.get('channel');
-		if (!isCanvasChannel(channel) || !pageKey(url.pathname)) error(404, 'Canvas page not found.');
+		if (!isCanvasChannel(channel) || !(pageKey(url.pathname) || url.pathname === '/editor')) error(404, 'Canvas page not found.');
 		if (!locals.supabase || !(await hasEditorSession({ supabase: locals.supabase, cookies }))) {
 			error(401, 'Sign in to open the portfolio canvas.');
 		}

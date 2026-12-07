@@ -1,5 +1,19 @@
 <script>
 	import { page } from '$app/state';
+	import { getContext } from 'svelte';
+	import { canvasContext } from '$lib/portfolio-canvas.js';
+	import { partStyleTag, workspaceParts } from '$lib/part-styles.js';
+	import { fetchEditorDesign } from '$lib/api/portfolio-client.ts';
+	const canvas = getContext(canvasContext);
+	let privateParts = $state({});
+	$effect(() => {
+		if (!auth.isAuthenticated || canvas.active || page.url.pathname === '/editor/design') return;
+		const controller = new AbortController();
+		void fetchEditorDesign(undefined, { signal: controller.signal }).then((response) => {
+			privateParts = workspaceParts(response.entry?.draft?.parts);
+		}).catch(() => {});
+		return () => controller.abort();
+	});
 	import Button from '$lib/components/ui/button/button.svelte';
 	import ModeToggle from '$lib/custom_components/ModeToggle.svelte';
 	import { auth } from '$lib/state.svelte';
@@ -87,6 +101,9 @@
 </script>
 
 <svelte:head>
+	{#if auth.isAuthenticated && page.url.pathname !== '/editor/design'}
+		{@html partStyleTag(canvas.active ? workspaceParts(canvas.design?.parts) : privateParts)}
+	{/if}
 	<meta name="robots" content="noindex, nofollow" />
 	<link rel="stylesheet" href="https://unpkg.com/trix@2.1.15/dist/trix.css" />
 	<script src="https://unpkg.com/trix@2.1.15/dist/trix.umd.min.js"></script>
@@ -128,20 +145,20 @@
 		</div>
 	{:else}
 		{#if message}<p class="studio-session-error studio-error" role="alert">{message}</p>{/if}
-		<div class="studio-detail-nav" aria-label="Editor session actions" role="group">
+		<div data-part="workspace-session" class="studio-detail-nav" aria-label="Editor session actions" role="group">
 			{#if detailPage}
 				<a href="/editor"><ChevronLeft size={17} aria-hidden="true" /> Back to workspace</a>
 			{/if}
-			<button class="studio-tool studio-sign-out" type="button" onclick={signOut} disabled={busy}>
+			<button data-part="workspace-signout" class="studio-tool studio-sign-out" type="button" onclick={signOut} disabled={busy}>
 				<LogOut size={16} aria-hidden="true" />
 				{busy ? 'Signing out…' : 'Sign out'}
 			</button>
 		</div>
 		{@render children()}
 	{/if}
-	<footer class="studio-footer" aria-label="Editor utilities">
+	<footer data-part="workspace-footer" class="studio-footer" aria-label="Editor utilities">
 		<div class="studio-footer__inner">
-			<a class="studio-brand" href="/editor" aria-label="Portfolio Studio dashboard">
+			<a data-part="workspace-brand" class="studio-brand" href="/editor" aria-label="Portfolio Studio dashboard">
 				<span class="studio-brand__mark"><PanelTop size={19} aria-hidden="true" /></span>
 				<span><strong>Portfolio Studio</strong><small>Lethabo Maepa</small></span>
 			</a>

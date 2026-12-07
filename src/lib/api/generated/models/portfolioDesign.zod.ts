@@ -9,38 +9,62 @@ import * as zod from 'zod';
 
 export const portfolioDesignPaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const portfolioDesignPaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const portfolioDesignPagesHomeItemDestinationMax = 512;
+
 export const portfolioDesignPagesHomeItemLimitMin = 1;
 export const portfolioDesignPagesHomeItemLimitMax = 6;
+
+export const portfolioDesignPagesHomeProfileItemDestinationMax = 512;
 
 export const portfolioDesignPagesHomeProfileItemLimitMin = 1;
 export const portfolioDesignPagesHomeProfileItemLimitMax = 6;
 
+export const portfolioDesignPagesAboutItemDestinationMax = 512;
+
 export const portfolioDesignPagesAboutItemLimitMin = 1;
 export const portfolioDesignPagesAboutItemLimitMax = 6;
+
+export const portfolioDesignPagesSkillsItemDestinationMax = 512;
 
 export const portfolioDesignPagesSkillsItemLimitMin = 1;
 export const portfolioDesignPagesSkillsItemLimitMax = 6;
 
+export const portfolioDesignPagesExperienceItemDestinationMax = 512;
+
 export const portfolioDesignPagesExperienceItemLimitMin = 1;
 export const portfolioDesignPagesExperienceItemLimitMax = 6;
+
+export const portfolioDesignPagesContactItemDestinationMax = 512;
 
 export const portfolioDesignPagesContactItemLimitMin = 1;
 export const portfolioDesignPagesContactItemLimitMax = 6;
 
+export const portfolioDesignPagesServicesItemDestinationMax = 512;
+
 export const portfolioDesignPagesServicesItemLimitMin = 1;
 export const portfolioDesignPagesServicesItemLimitMax = 6;
+
+export const portfolioDesignPagesProjectsItemDestinationMax = 512;
 
 export const portfolioDesignPagesProjectsItemLimitMin = 1;
 export const portfolioDesignPagesProjectsItemLimitMax = 6;
 
+export const portfolioDesignPagesProjectDetailItemDestinationMax = 512;
+
 export const portfolioDesignPagesProjectDetailItemLimitMin = 1;
 export const portfolioDesignPagesProjectDetailItemLimitMax = 6;
+
+export const portfolioDesignPagesWorkDetailItemDestinationMax = 512;
 
 export const portfolioDesignPagesWorkDetailItemLimitMin = 1;
 export const portfolioDesignPagesWorkDetailItemLimitMax = 6;
 
+export const portfolioDesignPagesBlogItemDestinationMax = 512;
+
 export const portfolioDesignPagesBlogItemLimitMin = 1;
 export const portfolioDesignPagesBlogItemLimitMax = 6;
+
+export const portfolioDesignPagesBlogDetailItemDestinationMax = 512;
 
 export const portfolioDesignPagesBlogDetailItemLimitMin = 1;
 export const portfolioDesignPagesBlogDetailItemLimitMax = 6;
@@ -58,7 +82,10 @@ export const PortfolioDesign = zod.object({
   "pages": zod.object({
   "home": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesHomeItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -68,7 +95,10 @@ export const PortfolioDesign = zod.object({
 })),
   "home-profile": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesHomeProfileItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -78,7 +108,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesAboutItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -88,7 +121,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "skills": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesSkillsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -98,7 +134,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "experience": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesExperienceItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -108,7 +147,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "contact": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesContactItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -118,7 +160,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "services": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesServicesItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -128,7 +173,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "projects": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesProjectsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -138,7 +186,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "project-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesProjectDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -148,7 +199,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "work-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesWorkDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -158,7 +212,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "blog": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesBlogItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -168,7 +225,10 @@ export const PortfolioDesign = zod.object({
 })).optional(),
   "blog-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action']),
+  "hidden": zod.boolean().optional(),
+  "destination": zod.string().max(portfolioDesignPagesBlogDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
