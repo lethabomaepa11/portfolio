@@ -121,7 +121,7 @@
 
 {#if phase}
 	{#key phase}
-		<div
+		<div data-part="portfoliosequence-opening-signal"
 			class="opening-signal"
 			class:closing={phase === 'closing'}
 			class:initial={phase === 'initial'}
@@ -129,12 +129,12 @@
 			data-portfolio-closing={phase === 'closing' ? '' : undefined}
 			aria-hidden="true"
 		>
-			<div class="shutter shutter-upper"></div>
-			<div class="shutter shutter-lower"></div>
-			<div class="signal-core">
-				<img src="/logo/mark.svg" alt="" width="68" height="48" />
-				<span>{name}</span>
-				<i></i>
+			<div data-part="portfoliosequence-shutter" class="shutter shutter-upper"></div>
+			<div data-part="portfoliosequence-shutter-2" class="shutter shutter-lower"></div>
+			<div data-part="portfoliosequence-signal-core" class="signal-core">
+				<img data-part="portfoliosequence-img" src="/logo/mark.svg" alt="" width="68" height="48" />
+				<span data-part="portfoliosequence-span">{name}</span>
+				<i data-part="portfoliosequence-i"></i>
 			</div>
 		</div>
 	{/key}

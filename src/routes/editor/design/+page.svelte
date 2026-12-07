@@ -44,6 +44,46 @@
 		textBindings
 	} from '$lib/portfolio-builder.js';
 	import './designer.css';
+	import { partIds } from '$lib/part-ids.js';
+	import { controls, sizes, normalizeParts, validRecord } from '$lib/part-styles.js';
+	let part = $state('');
+	let record = $state('');
+	const partKey = $derived(record ? part + '@' + record : part);
+	const instances = $derived(rows.find((r) => r.id === part)?.instances ?? []);
+	let rows = $state([]);
+	let query = $state('');
+	let size = $state('base');
+	const titlePart = (id) => id.replaceAll(/-+/g, ' ');
+	const catalog = $derived.by(() => {
+		const current = new Set(rows.map((r) => r.id));
+		return [
+			...rows,
+			...partIds.filter((id) => !current.has(id)).map((id) => ({ id, absent: true }))
+		].filter((r) =>
+			(titlePart(r.id) + ' ' + (r.label || '')).toLowerCase().includes(query.toLowerCase())
+		);
+	});
+	function choosePart(row) {
+		if (!partIds.includes(row.id)) return;
+		selectedId = row.block || '';
+		part = row.id;
+		record = '';
+		if (window.matchMedia('(max-width:760px)').matches) pane = 'inspect';
+		const el = canvasFrame?.contentDocument?.querySelector('[data-part="' + part + '"]');
+		el?.scrollIntoView({ block: 'center' });
+	}
+	function editPart(key, value) {
+		if (busy || !part) return;
+		const next = structuredClone($state.snapshot(draft.parts) || {});
+		const fields = ((next[partKey] ??= {})[size] ??= {});
+		if (!key) delete next[partKey][size];
+		else if (value === '') delete fields[key];
+		else fields[key] = typeof controls[key][0] === 'number' ? Number(value) : value;
+		const clean = normalizeParts(next);
+		changed();
+		if (Object.keys(clean).length) draft.parts = clean;
+		else delete draft.parts;
+	}
 
 	const widths = { desktop: 1440, tablet: 768, phone: 390 };
 	const paths = {
@@ -60,7 +100,8 @@
 	const sourceRules = {
 		'page-content':
 			'Published route content. Edit its appearance here and manage source content in the editor.',
-		'route-section': 'Built-in route section using its original data. Move it or style it here without changing the source records.',
+		'route-section':
+			'Built-in route section using its original data. Move it or style it here without changing the source records.',
 		intro: 'Profile, hosted CV, and featured public projects.',
 		work: 'Only published work case studies.',
 		projects: 'Reviewed public projects.',
@@ -220,6 +261,7 @@
 	});
 
 	function select(id, fromCanvas = false) {
+		if (!fromCanvas) part = '';
 		if (!blocks.some((block) => block.id === id)) return;
 		selectedId = id;
 		library = false;
@@ -243,6 +285,8 @@
 	}
 
 	function reloadFrame() {
+		rows = [];
+		part = '';
 		frameReady = false;
 		reveal = { id: '', revision: 0 };
 		nonce = crypto.randomUUID();
@@ -327,6 +371,15 @@
 			payload.channel !== nonce
 		)
 			return;
+		if (payload.kind === 'parts' && Array.isArray(payload.rows))
+			rows = payload.rows.filter((r) => partIds.includes(r.id));
+		if (payload.kind === 'part' && partIds.includes(payload.part)) {
+			part = payload.part;
+			record = validRecord(payload.record) ? payload.record : '';
+			selectedId = payload.block || '';
+			library = false;
+			if (window.matchMedia('(max-width:760px)').matches) pane = 'inspect';
+		}
 		if (payload.kind === 'ready') frameReady = true;
 		if (payload.kind === 'select' && typeof payload.id === 'string') select(payload.id, true);
 		if (
@@ -345,6 +398,8 @@
 			kind: 'design',
 			design: $state.snapshot(draft),
 			selectedId,
+			part,
+			record,
 			reveal: $state.snapshot(reveal),
 			viewportTheme: theme
 		};
@@ -534,6 +589,30 @@
 							>
 						{/if}
 					{/if}
+					<details class="part-list">
+						<summary>Components ({rows.length} on canvas)</summary>
+						<input
+							type="search"
+							placeholder="Find a component"
+							aria-label="Find a component"
+							bind:value={query}
+						/>
+						<div>
+							{#each catalog as row (row.id)}
+								<button
+									type="button"
+									style:padding-inline-start={8 + Math.min(row.depth || 0, 6) * 9 + 'px'}
+									aria-pressed={part === row.id}
+									onclick={() => choosePart(row)}
+								>
+									{row.label || titlePart(row.id)}
+									<small
+										>{row.absent ? 'Other page or state' : row.block || 'Shared layout'} · {row.id}</small
+									>
+								</button>
+							{/each}
+						</div>
+					</details>
 					<ol class="visual-layer-list">
 						{#each blocks as block, index (block.id)}
 							<li
@@ -702,6 +781,71 @@
 							onclick={() => (selectedId = '')}><ChevronDown size={17} /></button
 						>{/if}
 				</div>
+				{#if part}
+					<div class="inspect-group">
+						<h3>{titlePart(part)}</h3>
+						<p class="ui-copy">
+							{record ? 'Only this record.' : 'Applies to every instance of this component.'} Blank fields
+							inherit the page style.
+						</p>
+						{#if instances.length || record}
+							<label
+								>Apply to<select bind:value={record}
+									><option value="">All instances</option>
+									{#each [...new Set([...instances, record].filter(Boolean))] as item}<option
+											value={item}>{item}</option
+										>{/each}
+								</select></label
+							>
+						{/if}
+						<label
+							>Viewport<select bind:value={size}
+								>{#each Object.entries(sizes) as [id, media]}<option value={id}
+										>{media || 'All widths'}</option
+									>{/each}</select
+							></label
+						>
+						{#each Object.entries(controls) as [key, options]}
+							{@const value = draft.parts?.[partKey]?.[size]?.[key] ?? ''}
+							<label
+								>{titlePart(key)}
+								{#if typeof options[0] === 'number'}
+									<input
+										type="number"
+										min={options[0]}
+										max={options[1]}
+										placeholder="Inherit"
+										{value}
+										disabled={busy}
+										onchange={(e) => {
+											const el = e.currentTarget;
+											if (el.reportValidity()) editPart(key, el.value);
+											else el.value = String(value);
+										}}
+									/>
+								{:else}
+									<select
+										{value}
+										disabled={busy}
+										onchange={(e) => editPart(key, e.currentTarget.value)}
+										><option value="">Inherit</option>{#each options as opt}<option value={opt}
+												>{opt}</option
+											>{/each}</select
+									>
+								{/if}</label
+							>
+						{/each}
+						<button
+							type="button"
+							class="ui-button"
+							disabled={busy || !draft.parts?.[partKey]?.[size]}
+							onclick={() => editPart()}>Reset this viewport</button
+						>
+						<button type="button" class="ui-button" onclick={() => (part = '')}
+							>Close component</button
+						>
+					</div>
+				{/if}
 				{#if selected}
 					<div class="inspect-group">
 						<h3><Database size={14} /> Data source</h3>

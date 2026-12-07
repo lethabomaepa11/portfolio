@@ -31,21 +31,21 @@
 </script>
 
 <Seo title="Software Engineer" desc={info.headline + ' · ' + info.location + '. ' + info.intro} />
-<div class="portfolio" class:profile>
+<div data-part="home-portfolio" class="portfolio" class:profile>
 	{#snippet introSection()}
-		<header class="opening">
-			<div class="identity">
-				<p class="location">{info.location}</p>
-				<h1>{info.name}<br /><span>Software engineer</span></h1>
-				<p class="role">{info.headline}</p>
-				<p class="lead">{info.intro}</p>
-				<nav aria-label="Introduction">
-					<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a>
-					<a href="#experience">My story</a><a href={info.github}>GitHub ↗</a><a
+		<header data-part="home-opening" class="opening">
+			<div data-part="home-identity" class="identity">
+				<p data-part="home-location" class="location">{info.location}</p>
+				<h1 data-part="home-h1">{info.name}<br /><span data-part="home-span">Software engineer</span></h1>
+				<p data-part="home-role" class="role">{info.headline}</p>
+				<p data-part="home-lead" class="lead">{info.intro}</p>
+				<nav data-part="home-nav" aria-label="Introduction">
+					<a data-part="home-action" class="action" href="#professional-work">My work <ArrowDown size={17} /></a>
+					<a data-part="home-a" href="#experience">My story</a><a data-part="home-a-2" href={info.github}>GitHub ↗</a><a data-part="home-a-3"
 						href={info.linkedin}>LinkedIn ↗</a
 					>
 					{#if info.resume}
-						<a
+						<a data-part="home-a-4"
 							href={info.resume}
 							target="_blank"
 							rel="noreferrer"
@@ -55,33 +55,33 @@
 				</nav>
 			</div>
 			{#if current}
-				<div class="showcase">
-					<div class="choices" aria-label="Featured projects" role="group">
+				<div data-part="home-showcase" class="showcase">
+					<div data-part="home-choices" class="choices" aria-label="Featured projects" role="group">
 						{#each featured as item (item.slug)}
-							<button
+							<button data-part="home-button" data-record={item.slug}
 								aria-pressed={current.slug === item.slug}
 								onclick={() => (selected = item.slug)}
 								>{item.slug === 'nwu-vaal-gkss' ? 'GKSS' : item.title}</button
 							>
 						{/each}
 					</div>
-					<a
+					<a data-part="home-visual" data-record={current.slug}
 						class="visual"
 						href={'/projects/' + current.slug}
 						aria-label={'Read about ' + current.title}
 					>
-						{#if current.image}<img
+						{#if current.image}<img data-part="home-img"
 								src={current.image}
 								alt={current.title + ' project image'}
 								fetchpriority="high"
-							/>{:else}<strong>{current.title}</strong>{/if}
+							/>{:else}<strong data-part="home-strong">{current.title}</strong>{/if}
 					</a>
-					<div class="caption" aria-live="polite">
-						<small class="muted mb-1 block">{current.status}</small>
-						<a href={'/projects/' + current.slug}
+					<div data-part="home-caption" data-record={current.slug} class="caption" aria-live="polite">
+						<small data-part="home-muted" class="muted mb-1 block">{current.status}</small>
+						<a data-part="home-a-5" href={'/projects/' + current.slug}
 							>{current.focus ?? current.title} <ArrowUpRight size={18} /></a
 						>
-						<p>{current.rationale ?? current.summary}</p>
+						<p data-part="home-p">{current.rationale ?? current.summary}</p>
 					</div>
 				</div>
 			{/if}
@@ -89,15 +89,15 @@
 	{/snippet}
 	{#snippet workSection()}
 		{#if work.length}
-			<section id="professional-work" class="split">
-				<div><h2>Professional work</h2></div>
-				<div class="space-y-6">
+			<section data-part="home-split" id="professional-work" class="split">
+				<div data-part="home-div"><h2 data-part="home-h2">Professional work</h2></div>
+				<div data-part="home-space-y-6" class="space-y-6">
 					{#each work as study (study.slug)}
-						<article>
-							<p class="muted">{[study.organization, study.dates].filter(Boolean).join(' / ')}</p>
-							<h3>{study.title}</h3>
-							<p>{study.summary}</p>
-							<a href={resolve('/work/[slug]', { slug: study.slug })}>Read case study</a>
+						<article data-part="home-article" data-record={study.slug}>
+							<p data-part="home-muted-2" class="muted">{[study.organization, study.dates].filter(Boolean).join(' / ')}</p>
+							<h3 data-part="home-h3">{study.title}</h3>
+							<p data-part="home-p-2">{study.summary}</p>
+							<a data-part="home-a-6" href={resolve('/work/[slug]', { slug: study.slug })}>Read case study</a>
 						</article>
 					{/each}
 				</div>
@@ -105,28 +105,28 @@
 		{/if}
 	{/snippet}
 	{#snippet projectsSection()}
-		<section id="projects">
-			<div class="heading">
-				<h2>More projects</h2>
-				<a href="/projects">All projects ({projects.length}) →</a>
+		<section data-part="home-section" id="projects">
+			<div data-part="home-heading" class="heading">
+				<h2 data-part="home-h2-2">More projects</h2>
+				<a data-part="home-a-7" href="/projects">All projects ({projects.length}) →</a>
 			</div>
 			{#each projects.filter((p) => !featured.includes(p)).slice(0, 4) as project (project.slug)}
 				<CaseStudyCard {project} compact />
-			{:else}<p>Browse the project collection.</p>{/each}
+			{:else}<p data-part="home-p-3">Browse the project collection.</p>{/each}
 		</section>
 	{/snippet}
 	{#snippet experienceSection()}
 		<Experience {pageData} home />
 	{/snippet}
 	{#snippet aboutSection()}
-		<section id="about" class="split">
-			<h2>About me</h2>
-			<div>
-				<p>{info.about}</p>
-				<p>{info.growth}</p>
-				<a href="/about">Education and background →</a>
-				<a class="ml-6" id="skills" href="/skills">Technical skills →</a>
-				{#if info.github}<a class="ml-6" href={info.github}>GitHub ↗</a>{/if}
+		<section data-part="home-split-2" id="about" class="split">
+			<h2 data-part="home-h2-3">About me</h2>
+			<div data-part="home-div-2">
+				<p data-part="home-p-4">{info.about}</p>
+				<p data-part="home-p-5">{info.growth}</p>
+				<a data-part="home-a-8" href="/about">Education and background →</a>
+				<a data-part="home-ml-6" class="ml-6" id="skills" href="/skills">Technical skills →</a>
+				{#if info.github}<a data-part="home-ml-6-2" class="ml-6" href={info.github}>GitHub ↗</a>{/if}
 			</div>
 		</section>
 	{/snippet}

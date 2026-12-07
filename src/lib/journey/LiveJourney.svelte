@@ -74,7 +74,7 @@
 	});
 </script>
 
-<canvas
+<canvas data-part="livejourney-canvas"
 	bind:this={canvas}
 	class:running={enabled && drawn && !failed && !paused}
 	class:has-frame={hasFrame}
@@ -82,7 +82,7 @@
 	onwebglcontextlost={stopOnContextLoss}
 ></canvas>
 {#if enabled && drawn && !failed}
-	<button
+	<button data-part="livejourney-button"
 		aria-label={paused ? 'Play animation' : 'Pause animation'}
 		type="button"
 		onclick={toggleMotion}

@@ -32,9 +32,9 @@
 	<Seo title={currentPage.title} desc={currentPage.description} />
 	<currentPage.component pageData={data.data} layerRoute={currentPage.key} />
 {:else}
-	<div class="section-wrap py-12">
-		<div class="surface-card text-center">
-			<p class="text-sm text-muted-foreground">Page not found.</p>
+	<div data-part="route-section-wrap" class="section-wrap py-12">
+		<div data-part="route-surface-card" class="surface-card text-center">
+			<p data-part="route-text-sm" class="text-sm text-muted-foreground">Page not found.</p>
 		</div>
 	</div>
 {/if}

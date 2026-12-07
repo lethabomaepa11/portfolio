@@ -48,59 +48,59 @@
 </script>
 
 <svelte:window onkeydown={shortcut} />
-<button
+<button data-part="quickaccess-inline-flex"
 	class="inline-flex size-10 items-center justify-center rounded-lg hover:bg-muted"
 	title="Quick overview"
 	aria-label="Quick overview"
 	onclick={() => open(true)}><UserRound size={18} /></button
 >
-<button
+<button data-part="quickaccess-inline-flex-2"
 	class="inline-flex size-10 items-center justify-center rounded-lg hover:bg-muted"
 	title="Search portfolio (Ctrl or ⌘ K)"
 	aria-label="Search portfolio"
 	onclick={() => open(false)}><Search size={18} /></button
 >
-<dialog
+<dialog data-part="quickaccess-m-auto"
 	bind:this={dialog}
 	aria-labelledby="quick-title"
 	class="m-auto max-h-[85dvh] w-[min(92vw,32rem)] rounded-2xl border bg-background p-5 text-foreground shadow-xl backdrop:bg-black/60"
 >
-	<div class="mb-4 flex items-center justify-between">
-		<h2 id="quick-title" class="text-xl font-semibold">
+	<div data-part="quickaccess-mb-4" class="mb-4 flex items-center justify-between">
+		<h2 data-part="quickaccess-text-xl" id="quick-title" class="text-xl font-semibold">
 			{overview ? 'Quick overview' : 'Search portfolio'}
 		</h2>
-		<button aria-label="Close" class="p-2" onclick={() => dialog.close()}><X size={20} /></button>
+		<button data-part="quickaccess-p-2" aria-label="Close" class="p-2" onclick={() => dialog.close()}><X size={20} /></button>
 	</div>
 	{#if overview}
-		<h3 class="font-bold">{info.name}</h3>
-		<p class="mt-1 text-sm text-muted-foreground">
+		<h3 data-part="quickaccess-font-bold" class="font-bold">{info.name}</h3>
+		<p data-part="quickaccess-mt-1" class="mt-1 text-sm text-muted-foreground">
 			{info.headline} · {info.location}
 		</p>
-		<p class="my-4 text-sm">
+		<p data-part="quickaccess-my-4" class="my-4 text-sm">
 			{info.degree} · {info.university}
 		</p>
-		<p class="mb-4 text-sm text-muted-foreground">
+		<p data-part="quickaccess-mb-4-2" class="mb-4 text-sm text-muted-foreground">
 			{info.intro}
 		</p>
-		<h3 class="eyebrow">Selected projects</h3>
-		{#each projects.slice(0, 3) as p (p.slug)}<a
+		<h3 data-part="quickaccess-eyebrow" class="eyebrow">Selected projects</h3>
+		{#each projects.slice(0, 3) as p (p.slug)}<a data-part="quickaccess-a"
 				href={'/projects/' + p.slug}
 				onclick={() => dialog.close()}>{p.title} →</a
 			>{/each}
-		<div class="mt-4 flex flex-wrap gap-2 border-t pt-3 text-primary">
-			{#if info.resume}<a
+		<div data-part="quickaccess-mt-4" class="mt-4 flex flex-wrap gap-2 border-t pt-3 text-primary">
+			{#if info.resume}<a data-part="quickaccess-a-2"
 					href={info.resume}
 					target="_blank"
 					rel="noreferrer"
 					onclick={() => dialog.close()}>View CV ↗</a
 				>{/if}
-			<a href="/#experience" onclick={() => dialog.close()}>Experience</a><a
+			<a data-part="quickaccess-a-3" href="/#experience" onclick={() => dialog.close()}>Experience</a><a data-part="quickaccess-a-4"
 				href="/#contact"
 				onclick={() => dialog.close()}>Contact</a
 			>
 		</div>
 	{:else}
-		<input
+		<input data-part="quickaccess-mb-3"
 			type="search"
 			bind:this={input}
 			bind:value={query}
@@ -112,20 +112,20 @@
 					dialog.querySelector('.results a, .results button')?.click();
 			}}
 		/>
-		<div class="results">
-			{#each results as item (item.href)}<a href={item.href} onclick={() => dialog.close()}
+		<div data-part="quickaccess-results" class="results">
+			{#each results as item (item.href)}<a data-part="quickaccess-a-5" href={item.href} onclick={() => dialog.close()}
 					>{item.label}</a
 				>{/each}
-			{#if 'quick overview'.includes(query.toLowerCase())}<button onclick={() => (overview = true)}
+			{#if 'quick overview'.includes(query.toLowerCase())}<button data-part="quickaccess-button" onclick={() => (overview = true)}
 					>Quick overview</button
 				>{/if}
-			{#if 'toggle theme'.includes(query.toLowerCase())}<button
+			{#if 'toggle theme'.includes(query.toLowerCase())}<button data-part="quickaccess-button-2"
 					onclick={() => {
 						toggleMode();
 						dialog.close();
 					}}>Toggle theme</button
 				>{/if}
-			{#if !results.length && !['quick overview', 'toggle theme'].some( (v) => v.includes(query.toLowerCase()) )}<p
+			{#if !results.length && !['quick overview', 'toggle theme'].some( (v) => v.includes(query.toLowerCase()) )}<p data-part="quickaccess-p"
 					role="status"
 				>
 					No results. Try a project name or skill.

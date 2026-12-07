@@ -215,7 +215,8 @@ export const DesignEntry = zod.object({
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
-})
+}),
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
 }),
   "published": zod.union([zod.object({
   "palette": zod.object({
@@ -347,7 +348,8 @@ export const DesignEntry = zod.object({
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
-})
+}),
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
 }),zod.null()]),
   "revision": zod.uuid(),
   "hasSavedDraft": zod.boolean()

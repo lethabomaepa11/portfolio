@@ -439,3 +439,35 @@
 		display: none;
 	}
 }
+.part-list {
+	padding: 0.75rem;
+	font-size: 0.82rem;
+}
+.part-list summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+.part-list input {
+	width: 100%;
+	padding: 0.5rem;
+	margin-block: 0.5rem;
+}
+.part-list div {
+	max-height: 38vh;
+	overflow: auto;
+}
+.part-list button {
+	display: block;
+	text-align: left;
+	width: 100%;
+	padding: 0.5rem;
+	overflow-wrap: anywhere;
+}
+.part-list small {
+	display: block;
+	opacity: 0.8;
+}
+.part-list button:hover,
+.part-list button[aria-pressed='true'] {
+	background: color-mix(in srgb, currentColor 12%, transparent);
+}

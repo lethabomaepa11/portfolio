@@ -1,3 +1,4 @@
+import { normalizeParts } from './part-styles.js';
 // Persist stable keys and plain settings, never component names, HTML or code.
 export const sectionRegistry = {
 	'page-content': { label: 'Existing page content', native: true, required: true, template: true },
@@ -38,20 +39,39 @@ export const pageRegistry = {
 	'blog-detail': 'Blog post template'
 };
 export const routeLayers = {
-	about: { title: 'Profile introduction', parts: { education: 'Education', career: 'Career story', links: 'Background links' } },
+	about: {
+		title: 'Profile introduction',
+		parts: { education: 'Education', career: 'Career story', links: 'Background links' }
+	},
 	skills: { title: 'Skills introduction', parts: { capabilities: 'Skill groups' } },
-	services: { title: 'Engineering practice introduction', parts: { practices: 'Engineering practices' } },
-	contact: { title: 'Contact introduction', parts: { 'contact-details': 'Contact options and form' } },
+	services: {
+		title: 'Engineering practice introduction',
+		parts: { practices: 'Engineering practices' }
+	},
+	contact: {
+		title: 'Contact introduction',
+		parts: { 'contact-details': 'Contact options and form' }
+	},
 	experience: { title: 'Journey introduction', parts: { timeline: 'Interactive timeline' } },
-	projects: { title: 'Projects heading', parts: { filters: 'Project filters', results: 'Project results' } },
+	projects: {
+		title: 'Projects heading',
+		parts: { filters: 'Project filters', results: 'Project results' }
+	},
 	blog: { title: 'Writing introduction', parts: { 'posts-list': 'Published posts' } },
-	'work-detail': { title: 'Work overview', parts: { contributions: 'Contributions', links: 'Related links' } },
+	'work-detail': {
+		title: 'Work overview',
+		parts: { contributions: 'Contributions', links: 'Related links' }
+	},
 	'project-detail': { title: 'Project case study', parts: { links: 'Case study navigation' } },
-	'blog-detail': { title: 'Post header', parts: { article: 'Article body', 'comment-panel': 'Comments' } }
+	'blog-detail': {
+		title: 'Post header',
+		parts: { article: 'Article body', 'comment-panel': 'Comments' }
+	}
 };
 export function sectionLabel(block, page) {
 	if (block?.type === 'route-section') return routeLayers[page]?.parts[block.id] ?? 'Page section';
-	if (block?.type === 'page-content') return routeLayers[page]?.title ?? sectionRegistry['page-content'].label;
+	if (block?.type === 'page-content')
+		return routeLayers[page]?.title ?? sectionRegistry['page-content'].label;
 	return block?.heading || sectionRegistry[block?.type]?.label || 'Section';
 }
 export const isHomeLayout = (page) => page === 'home' || page === 'home-profile';
@@ -108,17 +128,21 @@ export const surfaceOptions = { none: 'Default', muted: 'Muted background', bord
 export const spacingOptions = { none: 'Default', small: '16 px', large: '48 px' };
 
 export function sectionsFor(design, page) {
-	const blocks = design?.pages?.[page] ?? (page === 'home-profile' ? design?.pages?.home : null) ?? [];
+	const blocks =
+		design?.pages?.[page] ?? (page === 'home-profile' ? design?.pages?.home : null) ?? [];
 	if (isHomeLayout(page) || !Object.hasOwn(pageRegistry, page)) return blocks;
 	const withContent = blocks.some((block) => block.type === 'page-content')
-		? blocks : [{ id: 'page-content', type: 'page-content' }, ...blocks];
+		? blocks
+		: [{ id: 'page-content', type: 'page-content' }, ...blocks];
 	const missing = Object.keys(routeLayers[page]?.parts ?? {})
 		.filter((id) => !blocks.some((block) => block.type === 'route-section' && block.id === id))
 		.map((id) => ({ id, type: 'route-section' }));
 	return missing.length
-		? withContent.flatMap((block) => block.type === 'page-content' ? [block, ...missing] : [block])
+		? withContent.flatMap((block) =>
+				block.type === 'page-content' ? [block, ...missing] : [block]
+			)
 		: withContent;
-};
+}
 
 export const defaultPalette = { light: '#075fc3', dark: '#80bbff' };
 const homeKeys = ['intro', 'experience', 'work', 'projects', 'exploring', 'about', 'contact'];
@@ -196,7 +220,8 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				!/^[a-zA-Z0-9-]{1,64}$/.test(block.id) ||
 				ids.has(block.id) ||
 				(block.id === 'page-content') !== (block.type === 'page-content') ||
-				(block.type === 'route-section' && !Object.hasOwn(routeLayers[page]?.parts ?? {}, block.id)) ||
+				(block.type === 'route-section' &&
+					!Object.hasOwn(routeLayers[page]?.parts ?? {}, block.id)) ||
 				(block.type !== 'route-section' && Object.hasOwn(routeLayers[page]?.parts ?? {}, block.id))
 			)
 				throw new Error('Use only registered sections with distinct IDs.');
@@ -246,7 +271,8 @@ export function normalizeDesign(input, { publish = false } = {}) {
 		);
 	if (!keepsAnchors(pages.home) || (pages['home-profile'] && !keepsAnchors(pages['home-profile'])))
 		throw new Error('Keep the sections used by navigation on each home layout.');
-	return { palette, topics, pages };
+	const parts = normalizeParts(input.parts);
+	return { palette, topics, pages, ...(Object.keys(parts).length ? { parts } : {}) };
 }
 export function moveSection(items, from, to) {
 	if (

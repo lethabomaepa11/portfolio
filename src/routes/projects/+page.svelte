@@ -37,11 +37,11 @@
 	desc="My student portal, personal projects and experiments in application development."
 />
 
-<section class="section-wrap py-10 md:py-16" in:fade={{ duration: 220 }}>
+<section data-part="projects-section-wrap" class="section-wrap py-10 md:py-16" in:fade={{ duration: 220 }}>
 	<PortfolioRouteLayers route={'projects'} parts={{ filters, results }}>
-		<header class="case-study-index-header">
-			<div>
-				<h1>Projects</h1>
+		<header data-part="projects-case-study-index-header" class="case-study-index-header">
+			<div data-part="projects-div">
+				<h1 data-part="projects-h1">Projects</h1>
 			</div>
 			{#if github}
 				<Button
@@ -59,15 +59,15 @@
 
 	{#snippet filters()}
 		{#if projects.length}
-			<div class="mt-8 flex flex-wrap items-center gap-3">
-				<input
+			<div data-part="projects-mt-8" class="mt-8 flex flex-wrap items-center gap-3">
+				<input data-part="projects-min-w-0"
 					type="search"
 					class="min-w-0 flex-1 rounded-lg border bg-background p-3"
 					placeholder="Search projects or technologies"
 					aria-label="Search projects or technologies"
 					bind:value={query}
 				/>
-				<select
+				<select data-part="projects-max-w-full"
 					class="max-w-full rounded-lg border bg-background p-3"
 					aria-label="Project type"
 					bind:value={category}
@@ -75,7 +75,7 @@
 							>{type}</option
 						>{/each}</select
 				>
-				{#if query || category}<button
+				{#if query || category}<button data-part="projects-p-2"
 						class="p-2 text-primary"
 						onclick={() => {
 							query = '';
@@ -83,7 +83,7 @@
 						}}>Clear filters</button
 					>{/if}
 			</div>
-			<p role="status" class="mt-4 text-sm text-muted-foreground">
+			<p data-part="projects-mt-4" role="status" class="mt-4 text-sm text-muted-foreground">
 				{matches.length
 					? matches.length + ' of ' + projects.length + ' projects'
 					: 'No matches. Try a different technology or clear the filters.'}
@@ -95,8 +95,8 @@
 		{#if projects.length}
 			{#each ['Built in 2025', 'In development', 'Project snapshot'] as status (status)}
 				{@const group = matches.filter((p) => p.status === status)}
-				{#if group.length}<section class="mt-10">
-						<h2 class="mb-4 text-2xl font-semibold">
+				{#if group.length}<section data-part="projects-mt-10" class="mt-10">
+						<h2 data-part="projects-mb-4" class="mb-4 text-2xl font-semibold">
 							{status === 'Built in 2025'
 								? 'Completed student work'
 								: status === 'Project snapshot'
@@ -106,7 +106,7 @@
 						{#each group as project (project.slug)}<CaseStudyCard {project} />{/each}
 					</section>{/if}{/each}
 		{:else}
-			<p class="mt-10 text-sm text-muted-foreground">Case studies are temporarily unavailable.</p>
+			<p data-part="projects-mt-10-2" class="mt-10 text-sm text-muted-foreground">Case studies are temporarily unavailable.</p>
 		{/if}
 	{/snippet}
 </section>

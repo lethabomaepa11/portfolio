@@ -1,3 +1,4 @@
+import { validRecord } from './part-styles.js';
 import { normalizeDesign } from './portfolio-builder.js';
 
 export const canvasContext = Symbol('portfolio canvas');
@@ -17,6 +18,43 @@ export function connectPortfolioCanvas({ channel, update }) {
 	const options = { signal: abort.signal };
 	const capture = { ...options, capture: true };
 	let selected = null;
+	let part = '';
+	let record = '';
+	const recordOf = (el) => el.closest('[data-record]')?.dataset.record;
+	let lastTree = '';
+	function catalog() {
+		const seen = new Map();
+		const rows = [];
+		for (const el of document.querySelectorAll('[data-part]')) {
+			const id = el.dataset.part;
+			const instance = recordOf(el);
+			const instances = seen.get(id) ?? [];
+			if (validRecord(instance) && !instances.includes(instance)) instances.push(instance);
+			if (seen.has(id)) continue;
+			seen.set(id, instances);
+			const parent = el.parentElement?.closest('[data-part]')?.dataset.part;
+			const label =
+				el.getAttribute('aria-label') ||
+				el.getAttribute('alt') ||
+				(el.childElementCount === 0 ? el.textContent.trim().slice(0, 42) : '');
+			let depth = 0;
+			for (let ancestor = el.parentElement; ancestor; ancestor = ancestor.parentElement)
+				if (ancestor.hasAttribute('data-part')) depth++;
+			rows.push({
+				id,
+				instances,
+				parent,
+				depth,
+				label,
+				block: blockAt(el)?.dataset.portfolioBlock
+			});
+		}
+		const signature = JSON.stringify(rows);
+		if (signature !== lastTree) {
+			lastTree = signature;
+			emit('parts', { rows });
+		}
+	}
 	let dragged = null;
 	let dragTarget = null;
 	let frame = 0;
@@ -41,6 +79,12 @@ export function connectPortfolioCanvas({ channel, update }) {
 
 	function renderSelection() {
 		frame = 0;
+		catalog();
+		for (const el of document.querySelectorAll('[data-part-selected]'))
+			el.removeAttribute('data-part-selected');
+		for (const el of document.querySelectorAll('[data-part]'))
+			if (el.dataset.part === part && (!record || recordOf(el) === record))
+				el.dataset.partSelected = '';
 		for (const node of document.querySelectorAll('[data-portfolio-selected]')) {
 			node.removeAttribute('data-portfolio-selected');
 		}
@@ -87,12 +131,15 @@ export function connectPortfolioCanvas({ channel, update }) {
 		if (target === grip) return suppress(event);
 		// Stop delegated link, button, form and navigation effects before reaching the page.
 		suppress(event);
+		part = target.closest?.('[data-part]')?.dataset.part ?? '';
 		const block = blockAt(target);
+		record = recordOf(target);
+		if (part) emit('part', { part, record, block: block?.dataset.portfolioBlock });
 		const id = block?.getAttribute('data-portfolio-block');
 		if (validBlockId(id)) {
 			selected = id;
 			refresh();
-			emit('select', { id });
+			emit('select', { id, part });
 		}
 	}
 
@@ -133,6 +180,8 @@ export function connectPortfolioCanvas({ channel, update }) {
 					html.classList.toggle('dark', message.viewportTheme === 'dark');
 					html.style.colorScheme = message.viewportTheme;
 				}
+				part = message.part ?? '';
+				record = validRecord(message.record) ? message.record : '';
 				selected = validBlockId(message.selectedId) ? message.selectedId : null;
 				if (
 					Number.isSafeInteger(message.reveal?.revision) &&
@@ -195,12 +244,15 @@ export function connectPortfolioCanvas({ channel, update }) {
 	window.addEventListener('scroll', refresh, { ...options, passive: true });
 	const observer = new ResizeObserver(refresh);
 	observer.observe(document.body);
+	const mutations = new MutationObserver(refresh);
+	mutations.observe(document.body, { childList: true, subtree: true, characterData: true });
 	emit('ready');
 	refresh();
 
 	return () => {
 		abort.abort();
 		observer.disconnect();
+		mutations.disconnect();
 		cancelAnimationFrame(frame);
 		stopDragging();
 		grip.remove();

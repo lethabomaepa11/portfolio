@@ -6,34 +6,34 @@
 	const items = $derived(sectionItems(block, pageData));
 </script>
 
-<section id={anchor} class="reusable-section" aria-label={block.heading} {...attrs}>
-	<h2>{block.heading}</h2>
+<section data-part="reusablesection-reusable-section" id={anchor} class="reusable-section" aria-label={block.heading} {...attrs}>
+	<h2 data-part="reusablesection-h2">{block.heading}</h2>
 	{#if block.type === 'exploring'}
-		<div>
+		<div data-part="reusablesection-div">
 			{#each topics as topic, index (index)}
-				<details>
-					<summary>{topic.title}</summary>
-					<p>{topic.detail}</p>
+				<details data-part="reusablesection-details">
+					<summary data-part="reusablesection-summary">{topic.title}</summary>
+					<p data-part="reusablesection-p">{topic.detail}</p>
 				</details>
 			{:else}
-				<p>No topics yet.</p>
+				<p data-part="reusablesection-p-2">No topics yet.</p>
 			{/each}
 		</div>
 	{:else if block.type === 'text'}
-		<p>{sectionBody(block, pageData)}</p>
+		<p data-part="reusablesection-p-3">{sectionBody(block, pageData)}</p>
 	{:else if block.type === 'project-list' || block.type === 'work-list'}
-		<div>
+		<div data-part="reusablesection-div-2">
 			{#each items as item (item.slug)}
 				{#if block.type === 'project-list'}
 					<CaseStudyCard project={item} compact />
 				{:else}
-					<article class="work-card">
-						<h3><a href={resolve('/work/[slug]', { slug: item.slug })}>{item.title}</a></h3>
-						<p>{item.summary}</p>
+					<article data-part="reusablesection-work-card" data-record={item.slug} class="work-card">
+						<h3 data-part="reusablesection-h3"><a data-part="reusablesection-a" href={resolve('/work/[slug]', { slug: item.slug })}>{item.title}</a></h3>
+						<p data-part="reusablesection-p-4">{item.summary}</p>
 					</article>
 				{/if}
 			{:else}
-				<p>No published items to display.</p>
+				<p data-part="reusablesection-p-5">No published items to display.</p>
 			{/each}
 		</div>
 	{/if}

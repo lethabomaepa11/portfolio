@@ -84,27 +84,27 @@
 	};
 </script>
 
-<section
+<section data-part="contact-section-wrap"
 	id="contact"
 	class="section-wrap border-t border-white/10 py-10 md:py-12"
 	in:fade={{ duration: 220 }}
 >
-	<div class="panel">
+	<div data-part="contact-panel" class="panel">
 		<PortfolioRouteLayers route={layerRoute} parts={{ 'contact-details': contactDetails }}>
-			<p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Contact</p>
-			<h2 class="mt-2 text-2xl font-bold md:text-3xl">Start a conversation</h2>
-			<p class="mt-3 max-w-2xl text-sm text-muted-foreground">
+			<p data-part="contact-text-xs" class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Contact</p>
+			<h2 data-part="contact-mt-2" class="mt-2 text-2xl font-bold md:text-3xl">Start a conversation</h2>
+			<p data-part="contact-mt-3" class="mt-3 max-w-2xl text-sm text-muted-foreground">
 				Send a message about my work, a role or a project you’d like to discuss.
 			</p>
 		</PortfolioRouteLayers>
 
 		{#snippet contactDetails()}
-			<div class="mt-6 grid gap-8 md:grid-cols-2">
-				<div class="space-y-3">
-					<div class="item-card">
-						<p class="text-xs uppercase tracking-[0.14em] text-muted-foreground">Social</p>
-						<div class="mt-2 flex flex-wrap gap-4 text-sm">
-							<a
+			<div data-part="contact-mt-6" class="mt-6 grid gap-8 md:grid-cols-2">
+				<div data-part="contact-space-y-3" class="space-y-3">
+					<div data-part="contact-item-card" class="item-card">
+						<p data-part="contact-text-xs-2" class="text-xs uppercase tracking-[0.14em] text-muted-foreground">Social</p>
+						<div data-part="contact-mt-2-2" class="mt-2 flex flex-wrap gap-4 text-sm">
+							<a data-part="contact-inline-flex"
 								href={info.linkedin}
 								target="_blank"
 								rel="noreferrer"
@@ -115,7 +115,7 @@
 								<Linkedin class="h-4 w-4 text-primary" />
 								LinkedIn
 							</a>
-							<a
+							<a data-part="contact-inline-flex-2"
 								href={info.github}
 								target="_blank"
 								rel="noreferrer"
@@ -130,9 +130,9 @@
 					</div>
 				</div>
 
-				<form onsubmit={handleSubmit} class="item-card space-y-4" aria-label="Contact form">
-					<label class="block text-sm"
-						>Enquiry type<select
+				<form data-part="contact-item-card-2" onsubmit={handleSubmit} class="item-card space-y-4" aria-label="Contact form">
+					<label data-part="contact-block" class="block text-sm"
+						>Enquiry type<select data-part="contact-mt-2-3"
 							bind:value={enquiry}
 							class="mt-2 block w-full rounded-md border bg-background p-3"
 							><option value="">General enquiry</option><option>Employment</option><option
@@ -141,7 +141,7 @@
 						></label
 					>
 					{#if statuses.loading}
-						<div
+						<div data-part="contact-div"
 							class="flex items-center justify-between rounded bg-primary/10 px-3 py-2 text-sm text-primary"
 						>
 							Sending message...
@@ -150,7 +150,7 @@
 					{/if}
 
 					{#if statuses.success}
-						<div
+						<div data-part="contact-div-2"
 							class="flex items-center gap-2 rounded bg-green-500/15 px-3 py-2 text-sm text-green-300"
 						>
 							<CheckCheckIcon class="h-4 w-4" />
@@ -159,16 +159,16 @@
 					{/if}
 
 					{#if statuses.error}
-						<div class="rounded bg-red-500/15 px-3 py-2 text-sm text-red-300">
-							<div class="flex items-center gap-2">
+						<div data-part="contact-rounded" class="rounded bg-red-500/15 px-3 py-2 text-sm text-red-300">
+							<div data-part="contact-div-3" class="flex items-center gap-2">
 								<AlertTriangle class="h-4 w-4" />
-								<span>{form.error || 'Something went wrong. Please try again.'}</span>
+								<span data-part="contact-span">{form.error || 'Something went wrong. Please try again.'}</span>
 							</div>
 						</div>
 					{/if}
 
-					<div>
-						<label for="name" class="mb-1 block text-sm">Full Name</label>
+					<div data-part="contact-div-4">
+						<label data-part="contact-mb-1" for="name" class="mb-1 block text-sm">Full Name</label>
 						<Input
 							id="name"
 							bind:value={form.name}
@@ -179,8 +179,8 @@
 							maxlength="100"
 						/>
 					</div>
-					<div>
-						<label for="email" class="mb-1 block text-sm">Email</label>
+					<div data-part="contact-div-5">
+						<label data-part="contact-mb-1-2" for="email" class="mb-1 block text-sm">Email</label>
 						<Input
 							id="email"
 							bind:value={form.email}
@@ -192,9 +192,9 @@
 							maxlength="254"
 						/>
 					</div>
-					<div>
-						<label for="message" class="mb-1 block text-sm">Message</label>
-						<textarea
+					<div data-part="contact-div-6">
+						<label data-part="contact-mb-1-3" for="message" class="mb-1 block text-sm">Message</label>
+						<textarea data-part="contact-w-full"
 							id="message"
 							bind:value={form.message}
 							name="message"

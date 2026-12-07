@@ -171,7 +171,8 @@ const web = http.createServer(async (req, res) => {
 			return res.end(JSON.stringify({ entry }));
 		}
 		const file = resolve('build', '.' + url.pathname);
-		const mediaType = mime[extname(file)] ?? ({ '.webp': 'image/webp', '.woff2': 'font/woff2' })[extname(file)];
+		const mediaType =
+			mime[extname(file)] ?? { '.webp': 'image/webp', '.woff2': 'font/woff2' }[extname(file)];
 		if (file.startsWith(root) && mediaType) {
 			const bytes = await readFile(file).catch(() => null);
 			if (bytes) {
@@ -362,6 +363,11 @@ try {
 		() => js("window.canvasEvents.some(e=>e.kind==='move'&&e.from==='intro'&&e.to==='about')"),
 		'canvas drag and drop'
 	);
+	for (const path of ['/', '/projects', '/skills', '/experience', '/services', '/contact']) {
+		const response = await fetch(base + path);
+		assert.equal(response.status, 200, path);
+		assert.match(await response.text(), /data-part="site-brand"/);
+	}
 	const publicHtml = await (await fetch(base)).text();
 	assert.ok(!publicHtml.includes('Live unsaved preview topic'));
 	assert.ok(!publicHtml.includes('data-portfolio-block='));
@@ -386,6 +392,31 @@ try {
 				"!!document.querySelector('iframe').contentDocument?.querySelector('#ai summary') && !document.querySelector('.canvas-loading')"
 			),
 		'integrated designer loads real home canvas'
+	);
+	await js(
+		"document.querySelector('iframe').contentDocument.querySelector('[data-part=site-brand]').click()"
+	);
+	await until(
+		() => js("!!document.querySelector('.visual-inspector input[type=number]')"),
+		'shared brand inspector'
+	);
+	await js(
+		"(()=>{const el=document.querySelector('.visual-inspector input[type=number]');el.value='31';el.dispatchEvent(new Event('change',{bubbles:true}))})()"
+	);
+	await until(
+		() =>
+			js(
+				"(()=>{const f=document.querySelector('iframe');return f.contentWindow.getComputedStyle(f.contentDocument.querySelector('[data-part=site-brand]')).fontSize==='31px'})()"
+			),
+		'live component styling'
+	);
+	await js("document.querySelector('button[aria-label=Undo]').click()");
+	await until(
+		() =>
+			js(
+				"!document.querySelector('iframe').contentDocument.head.innerHTML.includes('31px!important')"
+			),
+		'undo component style'
 	);
 	const pickZoom = (value) =>
 		js(
@@ -568,9 +599,12 @@ try {
 			),
 		'registered section moves before native About'
 	);
-	await js("document.querySelector('button[aria-label=\"Move Education up\"]').click()");
+	await js('document.querySelector(\'button[aria-label="Move Education up"]\').click()');
 	await until(
-		() => js("(()=>{const d=document.querySelector('iframe').contentDocument; const a=d.querySelector('[data-portfolio-block=education]'); const b=d.querySelector('[data-portfolio-block=page-content]'); return !!a?.querySelector('h2') && !!(a.compareDocumentPosition(b)&4);})()"),
+		() =>
+			js(
+				"(()=>{const d=document.querySelector('iframe').contentDocument; const a=d.querySelector('[data-portfolio-block=education]'); const b=d.querySelector('[data-portfolio-block=page-content]'); return !!a?.querySelector('h2') && !!(a.compareDocumentPosition(b)&4);})()"
+			),
 		'education layer moves independently in the real About route'
 	);
 	await js('window.confirm=()=>true');
@@ -609,7 +643,11 @@ try {
 	const publishedAbout = await (await fetch(base + '/about')).text();
 	assert.match(publishedAbout, /bordered-surface/);
 	assert.equal(published.design.pages.about[1].id, 'education');
-	assert.ok(publishedAbout.indexOf(apiProfile.info.degree) < publishedAbout.indexOf('About ' + apiProfile.info.name), 'public native order follows the published layout');
+	assert.ok(
+		publishedAbout.indexOf(apiProfile.info.degree) <
+			publishedAbout.indexOf('About ' + apiProfile.info.name),
+		'public native order follows the published layout'
+	);
 	assert.doesNotMatch(publishedAbout, /data-portfolio-block=/);
 	console.log(
 		'Verified visual section styles, inner-page reorder, draft privacy, publish and stable CV.'
