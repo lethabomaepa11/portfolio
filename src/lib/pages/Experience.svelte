@@ -1,74 +1,75 @@
 <script>
 	import { onMount } from 'svelte';
+	import LiveJourney from '$lib/journey/LiveJourney.svelte';
 	import { ArrowUpRight, BriefcaseBusiness, Code2, GraduationCap, Users } from 'lucide-svelte';
 
 	let { pageData, home = false } = $props();
 	let list = $state(null);
 	let motion = $state(false);
+	let hasLiveFrame = $state(false);
 	let active = $state(0);
 	let progress = $state(0);
 	let seen = $state(new Set());
 	const highlights = $derived(pageData?.careerHighlights ?? []);
 	const count = $derived(highlights.length);
-	const stage = $derived(count > 1 ? active / (count - 1) : 1);
 	const scenes = [
 		{
 			key: 'loopy',
-			file: 'laying.svg',
+			file: 'loopy.webp',
 			label: 'Coding on my phone',
 			details: 'PHP · MySQL · JavaScript'
 		},
 		{
 			key: 'university',
-			file: 'learn.svg',
+			file: 'university.webp',
 			label: 'Learning at NWU',
 			details: 'Campus projects · Self-study'
 		},
 		{
 			key: 'music-player',
-			file: 'music.svg',
+			file: 'music-player.webp',
 			label: 'Building a music player',
 			details: 'HTML · CSS · JavaScript'
 		},
 		{
 			key: 'frontend-apis',
-			file: 'web.svg',
+			file: 'frontend-apis.webp',
 			label: 'From interfaces to APIs',
 			details: 'React · Svelte · REST'
 		},
 		{
 			key: 'student',
-			file: 'team.svg',
+			file: 'student.webp',
 			label: 'Building for the campus community',
 			details: 'GKSS · Dev Unity'
 		},
 		{
 			key: 'hackathons',
-			file: 'hack.svg',
+			file: 'hackathons.webp',
 			label: 'Building at hackathons',
 			details: 'Kasikhaya · AgroConnectSA'
 		},
 		{
 			key: 'mentoring',
-			file: 'mentor.svg',
+			file: 'mentoring.webp',
 			label: 'Returning as a mentor',
 			details: 'Geekulcha · 2026'
 		},
 		{
 			key: 'backend',
-			file: 'backend.svg',
+			file: 'backend.webp',
 			label: 'Learning backend engineering',
 			details: 'C# · Java · Spring Boot'
 		},
 		{
 			key: 'degree',
-			file: 'degree.svg',
+			file: 'degree.webp',
 			label: 'Graduating from NWU',
 			details: 'BSc Information Technology'
 		},
 		{
 			key: 'graduate',
-			file: 'engineer.svg',
+			file: 'graduate.webp',
 			label: 'Working as a graduate engineer',
 			details: 'C# · ABP · Enterprise software'
 		}
@@ -163,28 +164,30 @@
 
 	{#if count}
 		<div class="journey-body">
-			<figure class="motif" style:--stage={stage}>
-				<div
-					class="illustrated-stage"
-					aria-hidden="true"
-					data-journey-scene={scenes[visibleScene].key}
-				>
-					<div class="stage-orbit"></div>
-					<div class="stage-ground"></div>
-					<div class="stage-art">
-						{#each scenes as frame, i (frame.file)}
-							<img
-								class="stage-frame"
-								class:visible={i === visibleScene}
-								src={'/journey/' + frame.file}
-								alt=""
-								width="280"
-								height="240"
-								loading="lazy"
-								decoding="async"
-							/>
-						{/each}
-					</div>
+			<figure class="motif">
+				<div class="illustrated-stage" data-journey-scene={scenes[visibleScene].key}>
+					<LiveJourney
+						frame={scenes[visibleScene]}
+						{progress}
+						enabled={motion}
+						bind:hasFrame={hasLiveFrame}
+					/>
+					{#if !hasLiveFrame}
+						<div class="stage-art" aria-hidden="true">
+							{#each scenes as frame, i (frame.file)}
+								<img
+									class="stage-frame"
+									class:visible={i === visibleScene}
+									src={'/journey/rendered/' + frame.file}
+									alt=""
+									width="560"
+									height="490"
+									loading="lazy"
+									decoding="async"
+								/>
+							{/each}
+						</div>
+					{/if}
 				</div>
 				<figcaption class="stage-meta">
 					<div class="chapter-count" aria-hidden="true">
@@ -196,10 +199,6 @@
 					{#key visibleScene}
 						<span class="stage-detail" aria-hidden="true">{scenes[visibleScene].details}</span>
 					{/key}
-					<small class="stage-credit">
-						<a href="https://www.opendoodles.com/about">Open Doodles</a> ·
-						<a href="https://undraw.co/license">unDraw</a>
-					</small>
 				</figcaption>
 			</figure>
 
@@ -286,7 +285,7 @@
 		font-size: clamp(2.2rem, 5.6vw, 4.5rem);
 		font-weight: 680;
 		line-height: 1;
-		letter-spacing: -0.055em;
+		letter-spacing: -0.036em;
 		text-wrap: balance;
 	}
 	.lede {
@@ -298,68 +297,47 @@
 	}
 	.journey-body {
 		display: grid;
-		grid-template-columns: minmax(8rem, 0.37fr) minmax(0, 1fr);
+		grid-template-columns: minmax(9rem, 0.55fr) minmax(0, 1fr);
 		gap: clamp(1.7rem, 6vw, 6rem);
 		align-items: start;
 	}
 	.motif {
 		position: sticky;
 		top: 7rem;
-		max-width: 14rem;
+		max-width: 21rem;
 		color: var(--accent);
 	}
 	.illustrated-stage {
-		aspect-ratio: 1.05;
-		display: grid;
-		place-items: center;
-		isolation: isolate;
+		aspect-ratio: 8 / 7;
 		position: relative;
-		border-radius: 50%;
+		isolation: isolate;
 		overflow: hidden;
-		background: radial-gradient(circle at 50% 42%, #ffffff, #efeff4);
-	}
-	.stage-orbit {
-		position: absolute;
-		inset: 10%;
-		border-radius: 50%;
-		border: 1px dashed color-mix(in srgb, #566175 33%, transparent);
-		background: radial-gradient(
-			ellipse at 50% 56%,
-			color-mix(in srgb, var(--accent) 12%, transparent),
-			transparent 68%
-		);
-	}
-	.stage-ground {
-		position: absolute;
-		bottom: 15%;
-		left: 21%;
-		right: 21%;
-		height: 1px;
-		background: color-mix(in srgb, #40526a 28%, transparent);
+		background: transparent;
 	}
 	.stage-art {
 		position: absolute;
-		inset: 8% 5% 15%;
-		transform-origin: 50% 90%;
+		inset: 1%;
+		mask-image: radial-gradient(ellipse 51% 49% at 50% 54%, black 37%, transparent 99%);
 	}
 	.stage-frame {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
-		object-fit: contain;
-		object-position: center bottom;
+		object-fit: cover;
+		object-position: center;
 		opacity: 0;
-		transform: translateX(-0.32rem) translateY(0.35rem);
+		transform: scale(1.025);
 	}
 	.stage-frame.visible {
 		opacity: 1;
-		transform: translate(0, 0);
+		transform: scale(1);
 	}
 	.stage-meta {
 		display: grid;
 		justify-items: center;
 		gap: 0.36rem;
+		margin-top: 0.65rem;
 	}
 	.stage-label {
 		color: var(--muted);
@@ -373,17 +351,6 @@
 		font-size: 0.66rem;
 		font-weight: 650;
 		text-align: center;
-	}
-	.stage-credit {
-		color: var(--muted);
-		font-size: 0.63rem;
-		text-align: center;
-		line-height: 1.3;
-	}
-	.stage-credit a {
-		color: inherit;
-		text-decoration: underline;
-		text-underline-offset: 0.16em;
 	}
 
 	.chapter-count {
@@ -527,11 +494,6 @@
 		.motion .chapter-count {
 			display: flex;
 		}
-		.motion .stage-art {
-			transform: translateY(calc((1 - var(--stage)) * 0.35rem))
-				scale(calc(0.78 + var(--stage) * 0.3));
-			transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1);
-		}
 		.motion .stage-frame {
 			transition:
 				opacity 0.42s ease,
@@ -584,7 +546,7 @@
 		}
 		.motif {
 			position: sticky;
-			top: 3.8rem;
+			top: 4.1rem;
 			z-index: 2;
 			display: flex;
 			align-items: center;
@@ -596,15 +558,15 @@
 			border-bottom: 1px solid var(--line);
 		}
 		.illustrated-stage {
-			width: 5.8rem;
+			width: 6.65rem;
 			flex: none;
 		}
 		.stage-meta {
 			justify-items: start;
+			margin-top: 0;
 		}
 		.stage-label,
-		.stage-detail,
-		.stage-credit {
+		.stage-detail {
 			text-align: left;
 		}
 

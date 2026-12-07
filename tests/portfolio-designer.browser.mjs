@@ -171,10 +171,11 @@ const web = http.createServer(async (req, res) => {
 			return res.end(JSON.stringify({ entry }));
 		}
 		const file = resolve('build', '.' + url.pathname);
-		if (file.startsWith(root) && mime[extname(file)]) {
+		const mediaType = mime[extname(file)] ?? ({ '.webp': 'image/webp', '.woff2': 'font/woff2' })[extname(file)];
+		if (file.startsWith(root) && mediaType) {
 			const bytes = await readFile(file).catch(() => null);
 			if (bytes) {
-				res.writeHead(200, { 'Content-Type': mime[extname(file)] });
+				res.writeHead(200, { 'Content-Type': mediaType });
 				return res.end(bytes);
 			}
 		}
@@ -285,6 +286,12 @@ try {
 			"!!document.querySelector('iframe').contentDocument.querySelector('#professional-work')"
 		),
 		true
+	);
+	assert.deepEqual(
+		await js(
+			"(()=>{const d=document.querySelector('iframe').contentDocument;return [!!d.querySelector('#experience [data-journey-scene] canvas'),!!d.querySelector('[data-portfolio-opening]'),!!d.querySelector('[data-portfolio-closing]')];})()"
+		),
+		[true, false, false]
 	);
 	const changed = structuredClone(initialDesign);
 	changed.topics[0].title = 'Live unsaved preview topic';
