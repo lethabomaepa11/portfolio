@@ -14,8 +14,7 @@
 	<h2 class="mt-10 text-2xl">From university to enterprise software</h2>
 	<p class="mt-4 leading-8">{info.growth}</p>
 	<nav class="mt-8 flex flex-wrap gap-6 text-primary" aria-label="Background">
-		<a href="/experience">Experience →</a><a href="/work/boxfusion">My work at Boxfusion →</a><a
-			href={info.resume}>View CV ↗</a
-		>
+		<a href="/experience">Experience →</a><a href="/work/boxfusion">My work at Boxfusion →</a
+		>{#if info.resume}<a href={info.resume}>View CV</a>{/if}
 	</nav>
 </section>

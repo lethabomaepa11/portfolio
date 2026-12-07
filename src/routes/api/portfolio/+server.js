@@ -1,6 +1,7 @@
-import {readProject} from '$lib/server/project-fields.js';
+import { readProject } from '$lib/server/project-fields.js';
 import { json } from '@sveltejs/kit';
 import { publicProjects } from '$lib/server/recent-projects.js';
+import { loadPortfolioResume } from '$lib/server/portfolio-resume.js';
 import {
 	profile,
 	careerHighlights,
@@ -12,11 +13,13 @@ import {
 
 export const GET = async ({ locals: { supabase }, fetch, url }) => {
 	let rows;
+	let resume = null;
 	if (supabase) {
-		const result = await supabase
-			.from('projects')
-			.select('*')
-			.order('created_at', { ascending: false });
+		const [result, storedResume] = await Promise.all([
+			supabase.from('projects').select('*').order('created_at', { ascending: false }),
+			loadPortfolioResume(supabase)
+		]);
+		resume = storedResume;
 		if (!result.error) rows = result.data.map(readProject);
 	}
 	if (!rows && ['localhost', '127.0.0.1'].includes(url.hostname)) {
@@ -31,7 +34,7 @@ export const GET = async ({ locals: { supabase }, fetch, url }) => {
 	const projects = publicProjects(rows ?? []);
 	return json({
 		success: true,
-		info: profile,
+		info: { ...profile, resume },
 		projects,
 		caseStudies: projects,
 		careerHighlights,

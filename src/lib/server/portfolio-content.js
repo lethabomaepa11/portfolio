@@ -6,7 +6,6 @@ export const profile = {
 	github: 'https://github.com/lethabomaepa11',
 	linkedin: 'https://www.linkedin.com/in/lethabomaepa11/',
 	website: 'https://lethabomaepa.netlify.app',
-	resume: '/lethabo-maepa-cv.pdf',
 	degree: 'BSc Information Technology',
 	university: 'North-West University',
 	intro:

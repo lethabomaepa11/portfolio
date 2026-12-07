@@ -33,12 +33,14 @@
 				<a class="action" href="#professional-work">My work <ArrowDown size={17} /></a><a
 					href={info.github}>GitHub ↗</a
 				><a href={info.linkedin}>LinkedIn ↗</a>
-				<a
-					href={info.resume}
-					target="_blank"
-					rel="noreferrer"
-					onclick={() => trackRecruiterAction('hero_resume', { source: 'home' })}>CV ↗</a
-				>
+				{#if info.resume}
+					<a
+						href={info.resume}
+						target="_blank"
+						rel="noreferrer"
+						onclick={() => trackRecruiterAction('hero_resume', { source: 'home' })}>CV ↗</a
+					>
+				{/if}
 			</nav>
 		</div>
 		{#if current}
@@ -46,7 +48,7 @@
 				<div class="choices" aria-label="Featured projects" role="group">
 					{#each featured as item (item.slug)}
 						<button aria-pressed={current.slug === item.slug} onclick={() => (selected = item.slug)}
-							>{item.slug === "nwu-vaal-gkss" ? "GKSS" : item.title}</button
+							>{item.slug === 'nwu-vaal-gkss' ? 'GKSS' : item.title}</button
 						>
 					{/each}
 				</div>

@@ -93,3 +93,42 @@ test('public portfolio uses the official role and links to submitted contributio
 	const compoundHabits = projectCatalog.find(({ slug }) => slug === 'compoundhabits');
 	assert.match(compoundHabits.solution, /review before saving/);
 });
+
+import { loadPortfolioResume } from '../src/lib/server/portfolio-resume.js';
+
+test('portfolio links to the configured public Supabase PDF only', async () => {
+	const base = 'https://portfolio-example.supabase.co/storage/v1/object/public/files/';
+	const client = (resume, error = null) => ({
+		from(table) {
+			assert.equal(table, 'info');
+			return {
+				select(column) {
+					assert.equal(column, 'resume');
+					return {
+						eq(key, id) {
+							assert.equal(key, 'id');
+							assert.equal(id, 1);
+							return { maybeSingle: async () => ({ data: { resume }, error }) };
+						}
+					};
+				}
+			};
+		},
+		storage: {
+			from: () => ({ getPublicUrl: () => ({ data: { publicUrl: base + 'resume.pdf' } }) })
+		}
+	});
+	assert.equal(await loadPortfolioResume(client(base + 'updated.pdf')), base + 'updated.pdf');
+	assert.equal(await loadPortfolioResume(null), null);
+	assert.equal(
+		await loadPortfolioResume(client(base + 'resume.pdf', new Error('Unavailable'))),
+		null
+	);
+	for (const value of [
+		'',
+		'/lethabo-maepa-cv.pdf',
+		base.replace('/public/', '/sign/') + 'resume.pdf',
+		'https://example.org/resume.pdf'
+	])
+		assert.equal(await loadPortfolioResume(client(value)), null);
+});
