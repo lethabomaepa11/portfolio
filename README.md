@@ -79,3 +79,12 @@ The workspace consumes the backend with the generated Orval client. Edit `openap
 Arrange registered layers on Home and place reusable layers before or after the existing content on supported routes. Layer appearance supports spacing and surfaces. The built-in detail templates still move as a whole: editing their individual fields, absolute positioning and pixel-level overrides are not implemented.
 
 To run the isolated full-browser test, build first (`npm run build`), then run `node tests/portfolio-designer.browser.mjs`. It exercises actual local routes with a fake backend and cannot write to production. Set `DESIGNER_TEST_BROWSER` if Edge is installed elsewhere.
+
+## GitHub release checklist
+
+1. Review the homepage journey in its PR preview. Check the opening in a fresh tab, the closing at the bottom of Home, and the published Supabase resume link.
+2. Review the designer separately at `/editor/design`. Check Home and Profile independently and try the phone canvas. Verify draft and publish against a non-production database only; do not use a production-linked preview for test edits.
+3. Before enabling hosted writes, compare the target Supabase project's recorded migration history and actual schema against `supabase/migrations`. The Work and Experience editor needs `0010_managed_work_and_experience.sql`, Profile copy needs `0011_profile_copy.sql`, and designer persistence needs `20261207130000_portfolio_design.sql`. Do not replay the baseline on an existing database or mark a migration applied without checking its schema. A passing Netlify build does not establish that database migrations ran.
+4. Apply only verified pending migrations through the reviewed GitHub-linked Supabase release path. If that path or the target project cannot be confirmed, stop before changing the database. The portfolio owner merges on GitHub; do not deploy directly from Netlify or the local checkout.
+
+The designer edits registered sections and reusable layers. Some detail pages still expose their built-in content as one layer, not individually editable elements.
