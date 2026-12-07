@@ -56,9 +56,10 @@ done
 
 if (( count < ${#release[@]} )); then
   printf 'Reviewed pending migrations: %s\n' "${release[*]:count}"
-  npx --yes supabase@2.72.7 db push --db-url "$DATABASE_URL" --include-all --dry-run --yes
+  push=(npx --yes supabase@2.109.1 db push --db-url "$DATABASE_URL" --include-all --yes)
+  "${push[@]}" --dry-run
   if [[ "$OPERATION" == inspect ]]; then exit 0; fi
-  npx --yes supabase@2.72.7 db push --db-url "$DATABASE_URL" --include-all --yes
+  "${push[@]}"
 fi
 psql_read --file=supabase/release/verify.sql
 psql_read --tuples-only --no-align --command='select version from supabase_migrations.schema_migrations order by version' > "$scratch/after"

@@ -32,12 +32,13 @@ begin
       raise notice 'Verified public.%.% (%)', tbl, col, actual_type;
     end if;
   end loop;
-  -- The release grants privileges on skills but never reads or writes a skill label.
-  -- Report the legacy shape without logging any stored values.
-  raise notice 'Legacy skills columns: %', (
-    select string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position)
-    from information_schema.columns where table_schema = 'public' and table_name = 'skills'
-  );
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'skills'
+      and column_name in ('skill', 'name') and data_type in ('text', 'character varying')
+  ) then
+    raise exception 'Expected a text label in public.skills.skill or public.skills.name';
+  end if;
   if not exists (select 1 from storage.buckets where id = 'files') then
     raise exception 'Expected existing files bucket is missing; stop before handling the hosted resume';
   end if;
