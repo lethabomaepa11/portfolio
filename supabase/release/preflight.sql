@@ -5,6 +5,7 @@ declare
   tbl text;
   col text;
   typ text;
+  actual_type text;
 begin
   foreach required in array array[
     'info:id:integer', 'info:headline:text', 'info:about:text', 'info:resume:text',
@@ -16,12 +17,19 @@ begin
     tbl := split_part(required, ':', 1);
     col := split_part(required, ':', 2);
     typ := split_part(required, ':', 3);
-    if not exists (
-      select 1 from information_schema.columns c
-      where c.table_schema = 'public' and c.table_name = tbl and c.column_name = col
-        and (typ = '' or c.data_type = typ)
-    ) then
-      raise exception 'Unexpected legacy schema: public.%.% is missing or incompatible', tbl, col;
+    select c.data_type into actual_type from information_schema.columns c
+      where c.table_schema = 'public' and c.table_name = tbl and c.column_name = col;
+    if not found then
+      raise exception 'Missing legacy column: public.%.%', tbl, col;
+    end if;
+    -- 0011 reads id = 1 and copies strings to JSON without changing legacy types.
+    if typ = 'integer' and actual_type not in ('smallint', 'integer', 'bigint')
+       or typ = 'text' and actual_type not in ('text', 'character varying') then
+      raise exception 'Incompatible legacy column public.%.%: expected % family, found %',
+        tbl, col, typ, actual_type;
+    end if;
+    if typ <> '' then
+      raise notice 'Verified public.%.% (%)', tbl, col, actual_type;
     end if;
   end loop;
   if not exists (select 1 from storage.buckets where id = 'files') then
