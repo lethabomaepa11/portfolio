@@ -6,7 +6,6 @@
 	import Seo from '$lib/custom_components/SEO.svelte';
 	import Contact from '$lib/pages/Contact.svelte';
 	import Experience from '$lib/pages/Experience.svelte';
-	import PortfolioSequence from '$lib/components/portfolio/PortfolioSequence.svelte';
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
 	import PortfolioBlockFrame from '$lib/components/portfolio/PortfolioBlockFrame.svelte';
@@ -32,9 +31,6 @@
 </script>
 
 <Seo title="Software Engineer" desc={info.headline + ' · ' + info.location + '. ' + info.intro} />
-{#if !page.url.searchParams.has('studioCanvas')}
-	<PortfolioSequence kind="opening" name={info.name} />
-{/if}
 <div class="portfolio" class:profile>
 	{#snippet introSection()}
 		<header class="opening">
@@ -163,9 +159,6 @@
 				{@render content()}
 			</PortfolioBlockFrame>
 		{/each}
-	{/if}
-	{#if !page.url.searchParams.has('studioCanvas')}
-		<PortfolioSequence kind="closing" />
 	{/if}
 </div>
 
