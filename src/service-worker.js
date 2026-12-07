@@ -44,6 +44,7 @@ self.addEventListener('fetch', (event) => {
 	const requestUrl = new URL(event.request.url);
 	if (
 		requestUrl.origin !== self.location.origin ||
+		requestUrl.searchParams.get('studioCanvas') === '1' ||
 		/^\/(api|editor)(\/|$)/.test(requestUrl.pathname)
 	)
 		return;

@@ -7,7 +7,19 @@ export const sectionRegistry = {
 	exploring: { label: 'Currently exploring', fields: ['heading'], topics: true },
 	about: { label: 'About me', native: true, required: true },
 	contact: { label: 'Contact', native: true, required: true },
-	text: { label: 'Text section', fields: ['heading', 'body'] }
+	text: { label: 'Text section', fields: ['heading', 'body'], source: 'Text or a profile field' },
+	'project-list': {
+		label: 'Project cards',
+		fields: ['heading'],
+		limit: true,
+		source: 'Published projects'
+	},
+	'work-list': {
+		label: 'Work case studies',
+		fields: ['heading'],
+		limit: true,
+		source: 'Published work case studies'
+	}
 };
 export const pageRegistry = {
 	home: 'Home',
@@ -34,15 +46,51 @@ export function pageKey(path) {
 	const templates = { projects: 'project-detail', work: 'work-detail', blog: 'blog-detail' };
 	if (parts.length === 2 && Object.hasOwn(templates, parts[0])) return templates[parts[0]];
 }
+export const textBindings = {
+	manual: { label: 'Write text', description: 'Only in this section', field: null },
+	'profile-intro': {
+		label: 'Profile introduction',
+		description: 'Portfolio API · info.intro',
+		field: 'intro'
+	},
+	'profile-about': {
+		label: 'Profile About',
+		description: 'Portfolio API · info.about',
+		field: 'about'
+	},
+	'profile-growth': {
+		label: 'Career reflection',
+		description: 'Portfolio API · info.growth',
+		field: 'growth'
+	}
+};
+
+export function sectionBody(block, data) {
+	const binding = Object.hasOwn(textBindings, block.binding)
+		? textBindings[block.binding]
+		: textBindings.manual;
+	return binding.field ? (data?.info?.[binding.field] ?? '') : (block.body ?? '');
+}
+export function sectionItems(block, data) {
+	const source =
+		block.type === 'project-list'
+			? data?.caseStudies
+			: block.type === 'work-list'
+				? data?.workCaseStudies
+				: null;
+	return Array.isArray(source) ? source.slice(0, block.limit ?? 3) : [];
+}
+
 export const defaultPalette = { light: '#075fc3', dark: '#80bbff' };
 const homeKeys = ['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact'];
 export const newSection = (type, id) => ({
 	id,
 	type,
 	...(sectionRegistry[type].fields
-		? { heading: type === 'exploring' ? 'Currently exploring' : 'New section' }
+		? { heading: type === 'text' ? 'New section' : sectionRegistry[type].label }
 		: {}),
-	...(sectionRegistry[type].fields?.includes('body') ? { body: '' } : {})
+	...(sectionRegistry[type].fields?.includes('body') ? { body: '', binding: 'manual' } : {}),
+	...(sectionRegistry[type].limit ? { limit: 3 } : {})
 });
 export function defaultDesign(topics = []) {
 	return {
@@ -115,13 +163,22 @@ export function normalizeDesign(input, { publish = false } = {}) {
 			if (config.native && (page !== 'home' || native.has(block.type)))
 				throw new Error('Built-in home sections can only be used once on Home.');
 			if (config.native) native.add(block.type);
+			const binding = block.binding ?? 'manual';
+			const limit = block.limit ?? 3;
+			if (config.fields?.includes('body') && !Object.hasOwn(textBindings, binding))
+				throw new Error('Choose an approved profile field or manual text.');
+			if (config.limit && (!Number.isInteger(limit) || limit < 1 || limit > 6))
+				throw new Error('Choose between one and six cards.');
 			return {
 				id: block.id,
 				type: block.type,
 				...(config.fields?.includes('heading')
 					? { heading: clean(block.heading, 100, publish) }
 					: {}),
-				...(config.fields?.includes('body') ? { body: clean(block.body, 4000, false) } : {})
+				...(config.fields?.includes('body')
+					? { body: clean(block.body ?? '', 4000, false), binding }
+					: {}),
+				...(config.limit ? { limit } : {})
 			};
 		});
 	}

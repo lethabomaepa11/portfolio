@@ -2,11 +2,13 @@
 	import Button from '$lib/components/ui/button/button.svelte';
 	import TrixDisplay from '$lib/custom_components/TrixDisplay.svelte';
 	import { ArrowLeft, Calendar, Tag, Eye, Heart, MessageCircle, Send } from 'lucide-svelte';
-	import { onMount } from 'svelte';
+	import { getContext, onMount } from 'svelte';
+	import { canvasContext } from '$lib/portfolio-canvas.js';
 	import { fade } from 'svelte/transition';
 
 	let { data } = $props();
 	let post = $derived(data.post);
+	const canvas = getContext(canvasContext);
 
 	let liked = $state(false);
 	let likeCount = $state(0);
@@ -81,9 +83,11 @@
 	onMount(async () => {
 		likeCount = post.like_count ?? 0;
 		viewCount = post.view_count ?? 0;
-		fetch(`/api/blog/${post.slug}/view`, { method: 'POST' });
-		viewCount += 1;
-		liked = localStorage.getItem(`blog-liked-${post.slug}`) === 'true';
+		if (!canvas?.active) {
+			fetch(`/api/blog/${post.slug}/view`, { method: 'POST' });
+			viewCount += 1;
+			liked = localStorage.getItem(`blog-liked-${post.slug}`) === 'true';
+		}
 		await loadComments();
 	});
 </script>

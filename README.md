@@ -69,3 +69,11 @@ Apply `supabase/migrations/20261207130000_portfolio_design.sql` to enable saving
 Home uses registered built-in sections with shared navigation anchors. All other supported public pages and detail templates retain their built-in view and accept registered reusable sections underneath it. Topics are shared across every Currently exploring section.
 
 To register a new reusable section, give it a stable key and declare its editable fields in `src/lib/portfolio-builder.js`. Add its plain-data validation and settings control if needed, then render the component in `ReusableSection.svelte`. Persist plain configuration only; the renderer is selected at build time, never by running user-supplied HTML or code.
+
+### Live designer workspace
+
+Open **Editor / Design** to use `/editor/design`. The middle frame loads an authenticated, read-only view of the actual public route at desktop, tablet or phone width. Click a real section to inspect it, reorder by its canvas grip or Layers, and preview the changes without publishing. Save and Publish remain separate.
+
+The workspace consumes the backend with the generated Orval client. Edit `openapi/portfolio.json` to change the contract and run `npm run openapi:generate` to regenerate it. Plain-text sections may use manual text or an allowed public profile text field; project and work collections use their matching list renderer and never bind to arbitrary URLs, API paths or HTML.
+
+The Home layout is editable. Other routes show their existing published template with reusable layers underneath. Changes to those built-in templates, absolute positioning and pixel-level style overrides are not implemented.

@@ -26,9 +26,9 @@ export const careerHighlights = [
 		organization: profile.employer,
 		dates: 'Feb 2026 – present',
 		description:
-			'I joined a 12-month graduate programme on 1 February 2026. I work with analysts, stakeholders and other developers on new and existing enterprise applications.',
+			'I turn stakeholder feedback into practical changes across the frontend and backend. I work with analysts to clarify requirements, implement and review changes, and help test them before release.',
 		proof:
-			'I contributed to a team release in September 2026 and supported testing, production fixes and further changes.'
+			'I also investigate production issues and help the team carry fixes and feedback into the next iteration.'
 	},
 	{
 		id: 'student',
@@ -50,15 +50,11 @@ export const careerHighlights = [
 	{
 		id: 'shesha-contributions',
 		category: 'Open-source contributions',
-		title: 'Form designer tooling',
-		organization: 'Shesha Framework',
+		title: 'Improving developer workflows',
+		organization: 'Open-source contribution',
 		dates: '2026',
 		description:
-			'I submitted two pull requests: a searchable Layers panel for the form designer and component copy and paste across forms.',
-		links: [
-			{ label: 'Layers panel PR', url: 'https://github.com/shesha-io/shesha-framework/pull/5699' },
-			{ label: 'Copy and paste PR', url: 'https://github.com/shesha-io/shesha-framework/pull/5730' }
-		]
+			'I contributed usability improvements that help developers find what they need and reuse work instead of rebuilding it.'
 	},
 	{
 		id: 'community',
@@ -75,24 +71,24 @@ export const professionalCaseStudy = {
 	organization: profile.employer,
 	role: profile.role,
 	dates: careerHighlights[0].dates,
-	title: 'From requirements to production support',
+	title: 'Making enterprise software easier to use and support',
 	summary:
-		'I’ve worked on an application our team released to production, helped improve existing software after on-site discovery and contributed a developer tool that colleagues took forward.',
+		'I help turn business requirements into usable software. My work spans discovery, frontend and backend changes, testing with users, and investigating issues after release.',
 	contributions: [
 		{
-			title: 'Membership and events',
+			title: 'Turning requirements into usable software',
 			detail:
-				'I worked with analysts, stakeholders and other developers to turn manual processes into steps people could complete online. I contributed to development, demonstrations and user acceptance testing. Our team released the first version in September 2026, and I helped investigate issues after launch.'
+				'I work with analysts and stakeholders to clarify what a change needs to accomplish. I turn those conversations into smaller pieces of work and implement changes across the interface and backend so the software reflects how people actually do the job.'
 		},
 		{
-			title: 'Agricultural operations',
+			title: 'Improving software that people already rely on',
 			detail:
-				'I spent time on site learning how people worked before making changes to existing applications. I contributed to reporting, access control and operational workflows. Feedback from code review helped me simplify a reporting change.'
+				'I trace how existing applications behave before changing them. I use code review and feedback from colleagues to simplify changes, catch edge cases, and leave the code easier for the next person to maintain.'
 		},
 		{
-			title: 'AI-assisted developer tooling',
+			title: 'Following through after release',
 			detail:
-				'I created and tested an initial tool to help developers work with forms. It became part of our shared tooling. I handed it over to another developer, and the team continued to refine it.'
+				'I help test changes, reproduce issues, and work through fixes. Feedback from testing and production informs what we improve next, rather than treating a release as the end of the work.'
 		}
 	]
 };

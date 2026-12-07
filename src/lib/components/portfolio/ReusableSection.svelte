@@ -1,8 +1,12 @@
 <script>
-	let { block, topics = [], anchor } = $props();
+	import CaseStudyCard from './CaseStudyCard.svelte';
+	import { resolve } from '$app/paths';
+	import { sectionBody, sectionItems } from '$lib/portfolio-builder.js';
+	let { block, topics = [], anchor, pageData, ...attrs } = $props();
+	const items = $derived(sectionItems(block, pageData));
 </script>
 
-<section id={anchor} class="reusable-section" aria-label={block.heading}>
+<section id={anchor} class="reusable-section" aria-label={block.heading} {...attrs}>
 	<h2>{block.heading}</h2>
 	{#if block.type === 'exploring'}
 		<div>
@@ -16,7 +20,22 @@
 			{/each}
 		</div>
 	{:else if block.type === 'text'}
-		<p>{block.body}</p>
+		<p>{sectionBody(block, pageData)}</p>
+	{:else if block.type === 'project-list' || block.type === 'work-list'}
+		<div>
+			{#each items as item (item.slug)}
+				{#if block.type === 'project-list'}
+					<CaseStudyCard project={item} compact />
+				{:else}
+					<article class="work-card">
+						<h3><a href={resolve('/work/[slug]', { slug: item.slug })}>{item.title}</a></h3>
+						<p>{item.summary}</p>
+					</article>
+				{/if}
+			{:else}
+				<p>No published items to display.</p>
+			{/each}
+		</div>
 	{/if}
 </section>
 
@@ -49,6 +68,13 @@
 	}
 	details p {
 		padding: 0 0 0.9rem;
+	}
+	.work-card {
+		padding-block: 0.8rem;
+		border-top: 1px solid hsl(var(--border));
+	}
+	.work-card h3 a {
+		color: var(--portfolio-accent, currentColor);
 	}
 	@media (max-width: 850px) {
 		.reusable-section {

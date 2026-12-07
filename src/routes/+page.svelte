@@ -1,8 +1,11 @@
 <script>
 	import { page } from '$app/state';
+	import { getContext } from 'svelte';
+	import { canvasContext } from '$lib/portfolio-canvas.js';
 	import { resolve } from '$app/paths';
 	import Seo from '$lib/custom_components/SEO.svelte';
 	import Contact from '$lib/pages/Contact.svelte';
+	import Experience from '$lib/pages/Experience.svelte';
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
 	import { defaultDesign, sectionRegistry } from '$lib/portfolio-builder.js';
@@ -12,7 +15,8 @@
 	const pageData = $derived(data.data ?? {});
 	const info = $derived(pageData.info ?? {});
 	const work = $derived(pageData.workCaseStudies ?? []);
-	const design = $derived(pageData.design ?? defaultDesign(pageData.interests));
+	const canvas = getContext(canvasContext);
+	const design = $derived(canvas?.design ?? pageData.design ?? defaultDesign(pageData.interests));
 
 	const projects = $derived(pageData.caseStudies ?? []);
 	const featured = $derived(
@@ -110,21 +114,7 @@
 		</section>
 	{/snippet}
 	{#snippet experienceSection()}
-		<section id="experience" class="split">
-			<div>
-				<h2>Experience</h2>
-				<a href="/experience">Full timeline →</a>
-			</div>
-			<div>
-				{#each (pageData.careerHighlights ?? []).slice(0, 2) as item (item.id)}
-					<article>
-						<p class="muted">{item.dates}</p>
-						<h3>{item.title}, {item.organization}</h3>
-						<p>{item.proof || item.description}</p>
-					</article>
-				{/each}
-			</div>
-		</section>
+		<Experience {pageData} home />
 	{/snippet}
 	{#snippet aboutSection()}
 		<section id="about" class="split">
@@ -151,14 +141,24 @@
 			contact: contactSection
 		}}
 		{#each design.pages.home as block (block.id)}
-			{#if sectionRegistry[block.type]?.native && native[block.type]}
-				{@render native[block.type]()}
+			{#snippet content()}
+				{#if sectionRegistry[block.type]?.native && native[block.type]}
+					{@render native[block.type]()}
+				{:else}
+					<ReusableSection
+						{block}
+						topics={design.topics}
+						{pageData}
+						anchor={block.id === 'exploring' ? 'ai' : undefined}
+					/>
+				{/if}
+			{/snippet}
+			{#if canvas?.active}
+				<div data-portfolio-block={block.id} data-portfolio-block-type={block.type}>
+					{@render content()}
+				</div>
 			{:else}
-				<ReusableSection
-					{block}
-					topics={design.topics}
-					anchor={block.id === 'exploring' ? 'ai' : undefined}
-				/>
+				{@render content()}
 			{/if}
 		{/each}
 	{/if}

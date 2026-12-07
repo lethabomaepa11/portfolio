@@ -1,5 +1,7 @@
 <script>
 	import { page } from '$app/state';
+	import { setContext } from 'svelte';
+	import { canvasContext, connectPortfolioCanvas } from '$lib/portfolio-canvas.js';
 	import { resolve } from '$app/paths';
 	import QuickAccess from '$lib/components/portfolio/QuickAccess.svelte';
 	import Footer from '$lib/custom_components/Footer.svelte';
@@ -23,7 +25,33 @@
 		{ label: 'Contact', href: '/#contact' }
 	];
 
-	const design = $derived(isEditor ? null : data.data.design);
+	let canvasDraft = $state(null);
+	const design = $derived(
+		isEditor
+			? null
+			: canvasDraft && canvasDraft.channel === data.canvasChannel
+				? canvasDraft.value
+				: data.data.design
+	);
+	const inCanvas = $derived(Boolean(data.canvasChannel));
+	setContext(canvasContext, {
+		get design() {
+			return design;
+		},
+		get active() {
+			return inCanvas;
+		}
+	});
+	$effect(() => {
+		const channel = data.canvasChannel;
+		if (!channel) return;
+		return connectPortfolioCanvas({
+			channel,
+			update: (draft) => {
+				canvasDraft = { channel, value: draft };
+			}
+		});
+	});
 	const designPage = $derived(pageKey(page.url.pathname));
 	let active = $state('');
 	function updateSection() {
@@ -49,7 +77,7 @@
 		if (e.key === 'Escape') menuOpen = false;
 	}}
 />
-<ModeWatcher />
+{#if !inCanvas}<ModeWatcher />{/if}
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
 {#if !isEditor}
@@ -118,10 +146,22 @@
 	style:--portfolio-light-accent={design?.palette.light}
 	style:--portfolio-dark-accent={design?.palette.dark}
 >
-	{@render children()}
+	{#if inCanvas && designPage && designPage !== 'home'}
+		<div data-portfolio-block="page-content" data-portfolio-block-type="page-content">
+			{@render children()}
+		</div>
+	{:else}
+		{@render children()}
+	{/if}
 	{#if designPage && designPage !== 'home'}
 		{#each design?.pages[designPage] ?? [] as block (block.id)}
-			<ReusableSection {block} topics={design.topics} />
+			{#if inCanvas}
+				<div data-portfolio-block={block.id} data-portfolio-block-type={block.type}>
+					<ReusableSection {block} topics={design.topics} pageData={data.data} />
+				</div>
+			{:else}
+				<ReusableSection {block} topics={design.topics} pageData={data.data} />
+			{/if}
 		{/each}
 	{/if}
 </main>
@@ -129,6 +169,36 @@
 {#if !isEditor}<Footer info={data.data.info} />{/if}
 
 <style>
+	:global(html[data-portfolio-canvas] [data-portfolio-block]) {
+		cursor: crosshair;
+	}
+	:global(html[data-portfolio-canvas] [data-portfolio-block]:hover) {
+		outline: 1px dashed #2778ff;
+		outline-offset: -1px;
+	}
+	:global(html[data-portfolio-canvas] [data-portfolio-selected]) {
+		outline: 2px solid #2778ff !important;
+		outline-offset: -2px;
+	}
+	:global(html[data-portfolio-canvas] [data-portfolio-drop]) {
+		box-shadow: inset 0 3px 0 #2778ff;
+	}
+	:global(button[data-portfolio-grip]) {
+		position: fixed;
+		z-index: 100;
+		padding: 0.3rem 0.55rem;
+		border-radius: 0.35rem;
+		background: #1458c7;
+		color: #fff;
+		font:
+			600 0.68rem/1.4 system-ui,
+			sans-serif;
+		cursor: grab;
+		user-select: none;
+	}
+	:global(button[data-portfolio-grip]:active) {
+		cursor: grabbing;
+	}
 	.site-main {
 		--portfolio-accent: var(--portfolio-light-accent, #075fc3);
 	}

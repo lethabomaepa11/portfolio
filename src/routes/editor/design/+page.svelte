@@ -1,0 +1,821 @@
+<script>
+	import { beforeNavigate, invalidateAll } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import {
+		ArrowDown,
+		ArrowLeft,
+		ArrowUp,
+		ChevronDown,
+		Database,
+		GripVertical,
+		Layers3,
+		Monitor,
+		Moon,
+		PanelRight,
+		Plus,
+		Redo2,
+		Smartphone,
+		Sun,
+		Tablet,
+		Undo2
+	} from 'lucide-svelte';
+	import {
+		fetchEditorBlogPosts,
+		fetchEditorDesign,
+		fetchPublicPortfolio,
+		writeEditorDesign
+	} from '$lib/api/portfolio-client.ts';
+	import {
+		defaultDesign,
+		defaultPalette,
+		moveSection,
+		newSection,
+		normalizeDesign,
+		pageRegistry,
+		sectionBody,
+		sectionItems,
+		sectionRegistry,
+		textBindings
+	} from '$lib/portfolio-builder.js';
+	import './designer.css';
+
+	const widths = { desktop: 1440, tablet: 768, phone: 390 };
+	const paths = {
+		home: '/',
+		'home-profile': '/?view=profile',
+		about: '/about',
+		skills: '/skills',
+		experience: '/experience',
+		contact: '/contact',
+		services: '/services',
+		projects: '/projects',
+		blog: '/blog'
+	};
+	const sourceRules = {
+		intro: 'Profile, hosted CV, and featured public projects.',
+		work: 'Only published work case studies.',
+		projects: 'Reviewed public projects.',
+		experience: 'Only published experience entries.',
+		about: 'Published profile copy.',
+		contact: 'Existing contact form. Submitting is disabled in the canvas.',
+		exploring: 'Shared topics from the saved design. Update topics here to update all instances.',
+		text: 'Manual text or one approved public profile field. A text section cannot bind to a list or an arbitrary API.',
+		'project-list': 'Published project records, shown with the site’s project card.',
+		'work-list': 'Published case studies, shown with title, summary, and links.'
+	};
+
+	let draft = $state(null);
+	let entry = $state(null);
+	let data = $state(null);
+	let posts = $state([]);
+	let postsUnavailable = $state(false);
+	let configured = $state(false);
+	let busy = $state(true);
+	let notice = $state('');
+	let error = $state('');
+	let saved = $state('');
+	let route = $state('home');
+	let chosenRecord = $state('');
+	let selectedId = $state('');
+	let library = $state(false);
+	let pane = $state('canvas');
+	let device = $state('desktop');
+	let theme = $state('light');
+	let nonce = $state('');
+	let canvasFrame = $state(null);
+	let frameReady = $state(false);
+	let canvasWidth = $state(0);
+	let canvasHeight = $state(0);
+	let dragged = $state('');
+	let undoStack = $state([]);
+	let redoStack = $state([]);
+
+	const pageId = $derived(route === 'home-profile' ? 'home' : route);
+	const blocks = $derived(draft?.pages[pageId] ?? []);
+	const selected = $derived(blocks.find((block) => block.id === selectedId));
+	const dirty = $derived(Boolean(draft && JSON.stringify(draft) !== saved));
+	const records = $derived(
+		route === 'project-detail'
+			? (data?.caseStudies ?? [])
+			: route === 'work-detail'
+				? (data?.workCaseStudies ?? [])
+				: route === 'blog-detail'
+					? posts
+					: []
+	);
+	const path = $derived(
+		paths[route] ??
+			(chosenRecord
+				? (route === 'project-detail'
+						? '/projects/'
+						: route === 'work-detail'
+							? '/work/'
+							: '/blog/') + encodeURIComponent(chosenRecord)
+				: null)
+	);
+	const frameUrl = $derived(
+		path && nonce
+			? path + (path.includes('?') ? '&' : '?') + 'studioCanvas=1&channel=' + nonce
+			: null
+	);
+	const canvasScale = $derived(Math.min(1, Math.max(0.1, (canvasWidth - 24) / widths[device])));
+	const frameHeight = $derived(Math.max(620, Math.round((canvasHeight - 36) / canvasScale)));
+	const available = $derived(
+		Object.entries(sectionRegistry).filter(
+			([type, spec]) =>
+				!spec.native || (pageId === 'home' && !blocks.some((block) => block.type === type))
+		)
+	);
+	let dragTarget = $state('');
+
+	function changed() {
+		undoStack = [...undoStack.slice(-39), JSON.stringify(draft)];
+		redoStack = [];
+	}
+	function undo() {
+		const value = undoStack.at(-1);
+		if (!value || busy) return;
+		redoStack = [...redoStack, JSON.stringify(draft)];
+		undoStack = undoStack.slice(0, -1);
+		draft = JSON.parse(value);
+	}
+	function redo() {
+		const value = redoStack.at(-1);
+		if (!value || busy) return;
+		undoStack = [...undoStack, JSON.stringify(draft)];
+		redoStack = redoStack.slice(0, -1);
+		draft = JSON.parse(value);
+	}
+	function keyboard(event) {
+		if (
+			!(event.metaKey || event.ctrlKey) ||
+			event.altKey ||
+			event.key.toLowerCase() !== 'z' ||
+			(event.target instanceof HTMLElement &&
+				event.target.closest('input, textarea, select, [contenteditable]'))
+		)
+			return;
+		event.preventDefault();
+		if (event.shiftKey) redo();
+		else undo();
+	}
+	beforeNavigate(({ cancel }) => {
+		if (dirty && !window.confirm('Leave without saving your design draft?')) cancel();
+	});
+
+	function setDraft(value) {
+		draft = normalizeDesign(value);
+		saved = JSON.stringify(draft);
+		undoStack = [];
+		redoStack = [];
+	}
+	async function load(signal) {
+		busy = true;
+		error = '';
+		try {
+			const [design, portfolio] = await Promise.all([
+				fetchEditorDesign(undefined, { signal }),
+				fetchPublicPortfolio(undefined, { signal })
+			]);
+			data = portfolio;
+			configured = design.configured;
+			entry = design.entry ?? null;
+			setDraft(
+				entry?.draft ?? design.preview ?? portfolio.design ?? defaultDesign(portfolio.interests)
+			);
+			if (!selectedId && pageId === 'home') selectedId = draft.pages.home[0]?.id ?? '';
+			void fetchEditorBlogPosts(undefined, { signal })
+				.then((response) => {
+					posts = response.posts.filter((post) => post.published === true);
+				})
+				.catch(() => {
+					if (!signal?.aborted) postsUnavailable = true;
+				});
+		} catch (cause) {
+			if (!signal?.aborted) error = cause.message;
+		} finally {
+			if (!signal?.aborted) busy = false;
+		}
+	}
+	onMount(() => {
+		const controller = new AbortController();
+		nonce = crypto.randomUUID();
+		if (window.matchMedia('(max-width: 760px)').matches) device = 'phone';
+		void load(controller.signal);
+		return () => controller.abort();
+	});
+
+	function select(id, fromCanvas = false) {
+		if (id !== 'page-content' && !blocks.some((block) => block.id === id)) return;
+		selectedId = id;
+		library = false;
+		if (fromCanvas && window.matchMedia('(max-width: 760px)').matches) pane = 'inspect';
+	}
+
+	function reloadFrame() {
+		frameReady = false;
+		nonce = crypto.randomUUID();
+	}
+	function choosePage(event) {
+		route = event.currentTarget.value;
+		const recordsForRoute =
+			route === 'project-detail'
+				? data?.caseStudies
+				: route === 'work-detail'
+					? data?.workCaseStudies
+					: route === 'blog-detail'
+						? posts
+						: [];
+		chosenRecord = recordsForRoute?.[0]?.slug ?? '';
+		selectedId = draft?.pages[route === 'home-profile' ? 'home' : route]?.[0]?.id ?? 'page-content';
+		reloadFrame();
+	}
+	function chooseRecord(event) {
+		chosenRecord = event.currentTarget.value;
+		reloadFrame();
+	}
+
+	function move(from, to) {
+		const fromIndex = blocks.findIndex((block) => block.id === from);
+		const toIndex = blocks.findIndex((block) => block.id === to);
+		if (busy || fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+		changed();
+		draft.pages[pageId] = moveSection(blocks, fromIndex, toIndex);
+		notice = 'Moved ' + titleOf(blocks[toIndex]) + '.';
+	}
+	function add(type) {
+		if (busy || blocks.length >= 20) return;
+		changed();
+		const block = newSection(type, crypto.randomUUID());
+		const adjacent = blocks.findIndex(({ id }) => id === selectedId);
+		const next = [...blocks];
+		next.splice(adjacent < 0 ? next.length : adjacent + 1, 0, block);
+		draft.pages[pageId] = next;
+		selectedId = block.id;
+		library = false;
+		pane = 'inspect';
+	}
+	function remove() {
+		if (busy || !selected || sectionRegistry[selected.type].required) return;
+		changed();
+		draft.pages[pageId] = blocks.filter(({ id }) => id !== selectedId);
+		selectedId = '';
+	}
+	function duplicate() {
+		if (busy || !selected || sectionRegistry[selected.type].native || blocks.length >= 20) return;
+		changed();
+		const block = { ...selected, id: crypto.randomUUID() };
+		const index = blocks.findIndex(({ id }) => id === selectedId);
+		const next = [...blocks];
+		next.splice(index + 1, 0, block);
+		draft.pages[pageId] = next;
+		selectedId = block.id;
+	}
+	function resetColors() {
+		changed();
+		draft.palette = { ...defaultPalette };
+	}
+	function titleOf(block) {
+		return block?.heading || sectionRegistry[block?.type]?.label || 'section';
+	}
+
+	function message(event) {
+		const payload = event.data;
+		if (
+			!canvasFrame ||
+			event.source !== canvasFrame.contentWindow ||
+			event.origin !== window.location.origin ||
+			payload?.scope !== 'portfolio-canvas' ||
+			payload.channel !== nonce
+		)
+			return;
+		if (payload.kind === 'ready') frameReady = true;
+		if (payload.kind === 'select' && typeof payload.id === 'string') select(payload.id, true);
+		if (
+			payload.kind === 'move' &&
+			typeof payload.from === 'string' &&
+			typeof payload.to === 'string'
+		)
+			move(payload.from, payload.to);
+	}
+
+	$effect(() => {
+		if (!frameReady || !draft || !canvasFrame || !nonce) return;
+		const payload = {
+			scope: 'portfolio-canvas',
+			channel: nonce,
+			kind: 'design',
+			design: $state.snapshot(draft),
+			selectedId,
+			viewportTheme: theme
+		};
+		canvasFrame.contentWindow?.postMessage(payload, window.location.origin);
+	});
+
+	async function persist(action) {
+		if (busy || !entry || (action !== 'save' && dirty)) return;
+		if (
+			action === 'publish' &&
+			!window.confirm('Publish this saved design to the public portfolio?')
+		)
+			return;
+		if (
+			action === 'restore' &&
+			!window.confirm('Restore the original public design? Your saved draft will stay.')
+		)
+			return;
+		busy = true;
+		error = '';
+		notice = '';
+		try {
+			const input = {
+				action,
+				revision: entry.revision,
+				...(action === 'save' ? { draft: normalizeDesign($state.snapshot(draft)) } : {})
+			};
+			const response = await writeEditorDesign(input);
+			entry = response.entry;
+			setDraft(entry.draft);
+			notice = {
+				save: 'Draft saved. Nothing public changed.',
+				publish: 'Saved design published.',
+				restore: 'Original public design restored. Draft kept.'
+			}[action];
+			if (action !== 'save') await invalidateAll();
+		} catch (cause) {
+			error = cause.message;
+		} finally {
+			busy = false;
+		}
+	}
+</script>
+
+<svelte:head><title>Visual Designer | Portfolio Studio</title></svelte:head>
+<svelte:window onmessage={message} onkeydown={keyboard} />
+
+<section class="visual-studio" aria-label="Visual portfolio designer">
+	<header class="visual-toolbar">
+		<div class="visual-identity">
+			<a href="/editor" class="ui-icon" aria-label="Back to portfolio editor"
+				><ArrowLeft size={17} /></a
+			>
+			<div>
+				<span>Portfolio Studio</span>
+				<h1>Visual designer</h1>
+			</div>
+		</div>
+		<div class="visual-route">
+			<label class="sr-only" for="canvas-page">Page to design</label>
+			<select id="canvas-page" value={route} onchange={choosePage} disabled={!draft}>
+				{#each Object.entries(pageRegistry) as [key, name] (key)}<option value={key}>{name}</option
+					>{/each}
+				<option value="home-profile">Home · profile view</option>
+			</select>
+			{#if records.length}
+				<label class="sr-only" for="canvas-record">Record to preview</label>
+				<select id="canvas-record" value={chosenRecord} onchange={chooseRecord}>
+					{#each records as record (record.slug)}<option value={record.slug}>{record.title}</option
+						>{/each}
+				</select>
+			{/if}
+		</div>
+		<div class="visual-actions">
+			<button
+				type="button"
+				class="ui-icon"
+				aria-label="Undo"
+				title="Undo"
+				disabled={!undoStack.length || busy}
+				onclick={undo}><Undo2 size={17} /></button
+			>
+			<button
+				type="button"
+				class="ui-icon"
+				aria-label="Redo"
+				title="Redo"
+				disabled={!redoStack.length || busy}
+				onclick={redo}><Redo2 size={17} /></button
+			>
+			<button
+				type="button"
+				class="ui-button"
+				disabled={!configured || busy || !dirty}
+				onclick={() => persist('save')}>Save draft</button
+			>
+			<button
+				type="button"
+				class="ui-primary"
+				disabled={!configured ||
+					busy ||
+					dirty ||
+					!entry?.hasSavedDraft ||
+					JSON.stringify(entry?.published) === saved}
+				onclick={() => persist('publish')}>Publish</button
+			>
+		</div>
+	</header>
+
+	{#if error}<p class="visual-message is-error" role="alert">
+			{error}{#if !draft}<button onclick={() => load()} type="button">Retry</button>{/if}
+		</p>{/if}
+	{#if notice}<p class="visual-message" role="status">{notice}</p>{/if}
+	{#if draft && !configured}<p class="visual-message" role="status">
+			Preview only. Apply the portfolio design migration to enable Save and Publish.
+		</p>{/if}
+
+	{#if draft}
+		<div class="visual-mobile" aria-label="Designer panels">
+			<button type="button" aria-pressed={pane === 'layers'} onclick={() => (pane = 'layers')}
+				><Layers3 size={15} /> Layers</button
+			>
+			<button type="button" aria-pressed={pane === 'canvas'} onclick={() => (pane = 'canvas')}
+				><Monitor size={15} /> Canvas</button
+			>
+			<button type="button" aria-pressed={pane === 'inspect'} onclick={() => (pane = 'inspect')}
+				><PanelRight size={15} /> Inspector</button
+			>
+		</div>
+		<div class="visual-grid" data-pane={pane}>
+			<aside class="visual-layers" aria-label="Page layers and component library">
+				<div class="visual-side-head">
+					<div>
+						<span class="ui-eyebrow">Workspace</span>
+						<h2>{library ? 'Components' : 'Layers'}</h2>
+					</div>
+					<button
+						class="ui-icon"
+						type="button"
+						onclick={() => (library = !library)}
+						aria-label={library ? 'Show layers' : 'Add component'}
+						title={library ? 'Show layers' : 'Add component'}
+					>
+						{#if library}<Layers3 size={17} />{:else}<Plus size={18} />{/if}
+					</button>
+				</div>
+				{#if library}
+					<p class="ui-copy">
+						Insert a registered component {selected ? 'after the selected layer' : 'on this page'}.
+					</p>
+					<ul class="visual-library">
+						{#each available as [type, spec] (type)}
+							<li>
+								<button
+									disabled={busy || blocks.length >= 20}
+									type="button"
+									onclick={() => add(type)}
+									><Plus size={15} /><span
+										><strong>{spec.label}</strong><small
+											>{type === 'text'
+												? 'Manual text or profile field'
+												: type === 'exploring'
+													? 'Shared editable topics'
+													: spec.limit
+														? 'Published API records'
+														: 'Built-in section'}</small
+										></span
+									></button
+								>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="ui-copy">
+						{pageId === 'home'
+							? 'Drag a layer or move it with the arrow buttons.'
+							: 'The existing page stays in place. Add reusable layers beneath it.'}
+					</p>
+					<ol class="visual-layer-list">
+						{#if pageId !== 'home'}<li>
+								<button
+									type="button"
+									class="layer-name"
+									aria-current={selectedId === 'page-content' ? 'true' : undefined}
+									onclick={() => select('page-content')}>Existing page content</button
+								>
+							</li>{/if}
+						{#each blocks as block, index (block.id)}
+							<li
+								class:target={dragTarget === block.id}
+								ondragover={(event) => {
+									if (dragged) {
+										event.preventDefault();
+										dragTarget = block.id;
+									}
+								}}
+								ondrop={(event) => {
+									if (dragged) {
+										event.preventDefault();
+										move(dragged, block.id);
+										dragged = '';
+										dragTarget = '';
+									}
+								}}
+							>
+								<span
+									class="layer-grip"
+									draggable={!busy}
+									aria-hidden="true"
+									ondragstart={(event) => {
+										dragged = block.id;
+										event.dataTransfer.setData('text/plain', block.id);
+										event.dataTransfer.effectAllowed = 'move';
+									}}
+									ondragend={() => {
+										dragged = '';
+										dragTarget = '';
+									}}><GripVertical size={15} /></span
+								>
+								<button
+									type="button"
+									class="layer-name"
+									aria-current={selectedId === block.id ? 'true' : undefined}
+									onclick={() => select(block.id)}>{titleOf(block)}</button
+								>
+								<button
+									class="layer-arrow"
+									type="button"
+									disabled={busy || index === 0}
+									aria-label={'Move ' + titleOf(block) + ' up'}
+									onclick={() => move(block.id, blocks[index - 1]?.id)}
+									><ArrowUp size={13} /></button
+								>
+								<button
+									class="layer-arrow"
+									type="button"
+									disabled={busy || index === blocks.length - 1}
+									aria-label={'Move ' + titleOf(block) + ' down'}
+									onclick={() => move(block.id, blocks[index + 1]?.id)}
+									><ArrowDown size={13} /></button
+								>
+							</li>
+						{/each}
+					</ol>
+					<button class="insert-cta" type="button" onclick={() => (library = true)}
+						><Plus size={16} /> Insert component</button
+					>
+				{/if}
+			</aside>
+
+			<div class="visual-center">
+				<div class="canvas-toolbar" aria-label="Canvas controls">
+					<div class="frame-controls" role="group" aria-label="Viewport width">
+						<button
+							type="button"
+							class="ui-icon"
+							aria-label="Desktop viewport"
+							aria-pressed={device === 'desktop'}
+							onclick={() => (device = 'desktop')}><Monitor size={16} /></button
+						>
+						<button
+							type="button"
+							class="ui-icon"
+							aria-label="Tablet viewport"
+							aria-pressed={device === 'tablet'}
+							onclick={() => (device = 'tablet')}><Tablet size={16} /></button
+						>
+						<button
+							type="button"
+							class="ui-icon"
+							aria-label="Phone viewport"
+							aria-pressed={device === 'phone'}
+							onclick={() => (device = 'phone')}><Smartphone size={16} /></button
+						>
+					</div>
+					<span>{widths[device]} px · {Math.round(canvasScale * 100)}%</span>
+					<button
+						type="button"
+						class="ui-icon"
+						title="Switch preview theme"
+						aria-label={theme === 'light' ? 'Preview dark mode' : 'Preview light mode'}
+						aria-pressed={theme === 'dark'}
+						onclick={() => (theme = theme === 'light' ? 'dark' : 'light')}
+					>
+						{#if theme === 'light'}<Moon size={16} />{:else}<Sun size={16} />{/if}
+					</button>
+				</div>
+				<div class="visual-canvas" bind:clientWidth={canvasWidth} bind:clientHeight={canvasHeight}>
+					{#if frameUrl}
+						{#key frameUrl}
+							<div
+								class="frame-viewport"
+								style:width={widths[device] * canvasScale + 'px'}
+								style:height={frameHeight * canvasScale + 'px'}
+							>
+								<iframe
+									bind:this={canvasFrame}
+									title="Live portfolio design canvas"
+									src={frameUrl}
+									style:width={widths[device] + 'px'}
+									style:height={frameHeight + 'px'}
+									style:transform={'scale(' + canvasScale + ')'}
+								></iframe>
+							</div>
+						{/key}
+						{#if !frameReady}<div class="canvas-loading" role="status">
+								Connecting to the real portfolio… <button type="button" onclick={reloadFrame}
+									>Reload canvas</button
+								>
+							</div>{/if}
+					{:else}
+						<p class="no-canvas">
+							{route === 'blog-detail' && postsUnavailable
+								? 'Could not load blog posts.'
+								: 'No published record is available to preview for this template.'}
+						</p>
+					{/if}
+				</div>
+			</div>
+
+			<aside class="visual-inspector" aria-label="Properties and data bindings">
+				<div class="visual-side-head">
+					<div>
+						<span class="ui-eyebrow">Properties</span>
+						<h2>{selected ? titleOf(selected) : 'Page settings'}</h2>
+					</div>
+					{#if selectedId}<button
+							class="ui-icon"
+							type="button"
+							aria-label="Show page settings"
+							title="Page settings"
+							onclick={() => (selectedId = '')}><ChevronDown size={17} /></button
+						>{/if}
+				</div>
+				{#if selected}
+					<div class="inspect-group">
+						<h3><Database size={14} /> Data source</h3>
+						<p class="ui-copy">{sourceRules[selected.type]}</p>
+						{#if selected.type === 'text'}
+							<label for="inspector-binding">Text source</label>
+							<select
+								id="inspector-binding"
+								value={selected.binding ?? 'manual'}
+								onchange={(event) => {
+									changed();
+									selected.binding = event.currentTarget.value;
+								}}
+								disabled={busy}
+							>
+								{#each Object.entries(textBindings) as [key, binding] (key)}
+									<option value={key}>{binding.label}</option>
+								{/each}
+							</select>
+							{#if selected.binding && selected.binding !== 'manual'}
+								<dl class="source-preview">
+									<dt>{textBindings[selected.binding]?.description}</dt>
+									<dd>{sectionBody(selected, data) || 'No value returned.'}</dd>
+								</dl>
+							{/if}
+						{:else if sectionRegistry[selected.type].limit}
+							<p class="source-result">
+								{sectionItems(selected, data).length} published records shown.
+							</p>
+							<label for="inspector-limit">Maximum cards</label>
+							<select
+								id="inspector-limit"
+								value={selected.limit ?? 3}
+								onchange={(event) => {
+									changed();
+									selected.limit = Number(event.currentTarget.value);
+								}}
+								disabled={busy}
+							>
+								{#each [1, 2, 3, 4, 5, 6] as count (count)}<option value={count}>{count}</option
+									>{/each}
+							</select>
+						{/if}
+					</div>
+					{#if sectionRegistry[selected.type].fields}
+						<div class="inspect-group">
+							<h3>Content</h3>
+							<label for="inspector-heading">Section heading</label>
+							<input
+								id="inspector-heading"
+								bind:value={selected.heading}
+								onfocus={changed}
+								maxlength="100"
+								disabled={busy}
+							/>
+							{#if selected.type === 'text' && (!selected.binding || selected.binding === 'manual')}
+								<label for="inspector-body">Section text</label>
+								<textarea
+									id="inspector-body"
+									bind:value={selected.body}
+									onfocus={changed}
+									maxlength="4000"
+									rows="5"
+									disabled={busy}></textarea>
+							{/if}
+							{#if sectionRegistry[selected.type].topics}
+								{#each draft.topics as topic, index (index)}
+									<div class="inspector-topic">
+										<label for={'inspector-topic-' + index}>Topic {index + 1}</label>
+										<input
+											id={'inspector-topic-' + index}
+											bind:value={topic.title}
+											onfocus={changed}
+											maxlength="100"
+											disabled={busy}
+										/>
+										<label for={'inspector-detail-' + index}>Description</label>
+										<textarea
+											id={'inspector-detail-' + index}
+											bind:value={topic.detail}
+											onfocus={changed}
+											maxlength="1200"
+											rows="3"
+											disabled={busy}></textarea>
+										<button
+											type="button"
+											class="ui-button"
+											disabled={busy}
+											onclick={() => {
+												changed();
+												draft.topics.splice(index, 1);
+											}}>Remove topic {index + 1}</button
+										>
+									</div>
+								{/each}
+								<button
+									class="ui-button"
+									type="button"
+									disabled={busy || draft.topics.length >= 12}
+									onclick={() => {
+										changed();
+										draft.topics.push({ title: '', detail: '' });
+									}}>Add topic</button
+								>
+							{/if}
+						</div>
+					{/if}
+					{#if !sectionRegistry[selected.type].native || !sectionRegistry[selected.type].required}
+						<div class="inspect-group inspect-buttons">
+							{#if !sectionRegistry[selected.type].native}<button
+									type="button"
+									class="ui-button"
+									disabled={busy || blocks.length >= 20}
+									onclick={duplicate}>Duplicate</button
+								>{/if}
+							{#if !sectionRegistry[selected.type].required}<button
+									type="button"
+									class="ui-button"
+									disabled={busy}
+									onclick={remove}>Remove section</button
+								>{/if}
+						</div>
+					{/if}
+				{:else if selectedId === 'page-content'}
+					<div class="inspect-group">
+						<h3>Existing page content</h3>
+						<p class="ui-copy">
+							This is the real route and its published data. Add registered components after it;
+							this template’s built-in layout is not editable yet.
+						</p>
+					</div>
+				{:else}
+					<div class="inspect-group">
+						<h3>Accent colors</h3>
+						<p class="ui-copy">
+							These colors apply across the portfolio. The canvas theme switch only changes your
+							preview.
+						</p>
+						<label for="design-light">Light mode accent</label>
+						<div class="color-value">
+							<input
+								id="design-light"
+								type="color"
+								bind:value={draft.palette.light}
+								onfocus={changed}
+								disabled={busy}
+							/><code>{draft.palette.light}</code>
+						</div>
+						<label for="design-dark">Dark mode accent</label>
+						<div class="color-value">
+							<input
+								id="design-dark"
+								type="color"
+								bind:value={draft.palette.dark}
+								onfocus={changed}
+								disabled={busy}
+							/><code>{draft.palette.dark}</code>
+						</div>
+						<button type="button" class="ui-button" disabled={busy} onclick={resetColors}
+							>Reset accent colors</button
+						>
+					</div>
+					{#if entry?.published}
+						<div class="inspect-group">
+							<button
+								type="button"
+								class="ui-button"
+								disabled={busy || dirty}
+								onclick={() => persist('restore')}>Restore original public design</button
+							>
+						</div>
+					{/if}
+				{/if}
+			</aside>
+		</div>
+	{:else if !error}
+		<p class="visual-message" role="status">Loading your portfolio and design…</p>
+	{/if}
+</section>
