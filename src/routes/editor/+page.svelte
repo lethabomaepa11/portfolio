@@ -5,6 +5,7 @@
 	import Toast from '$lib/custom_components/Toast.svelte';
 	import Loading from '$lib/custom_components/Loading.svelte';
 	import ResumeCard from '$lib/components/portfolio/ResumeCard.svelte';
+	import ContentEditor from '$lib/components/portfolio/ContentEditor.svelte';
 
 	import {
 		Plus,
@@ -12,6 +13,7 @@
 		Edit,
 		Save,
 		ChevronDown,
+		BriefcaseBusiness,
 		Contact,
 		FolderCode,
 		HelpingHand,
@@ -54,6 +56,14 @@
 			icon: House
 		},
 		{
+			id: 'content',
+			label: 'Work',
+			title: 'Work & experience',
+			description:
+				'Edit case studies and timeline entries. Drafts stay private until you publish them.',
+			icon: BriefcaseBusiness
+		},
+		{
 			id: 'projects',
 			label: 'Projects',
 			title: 'Projects',
@@ -77,11 +87,13 @@
 		}
 	];
 	let activeTab = $state('home');
+	let contentEditor = $state();
 	const currentSection = $derived(
 		sections.find((section) => section.id === activeTab) ?? sections[0]
 	);
 	function selectSection(id) {
-		if (activeTab === id) return;
+		if (activeTab === id || (activeTab === 'content' && contentEditor && !contentEditor.canLeave()))
+			return;
 		activeTab = id;
 		if (id === 'blog') void fetchBlogPosts();
 	}
@@ -348,7 +360,9 @@
 	</aside>
 
 	<section class="studio-content" aria-labelledby="studio-section-heading">
-		{#if recordsLoading}
+		{#if activeTab === 'content'}
+			<ContentEditor bind:this={contentEditor} />
+		{:else if recordsLoading}
 			<p class="studio-card studio-card__pad text-sm text-muted-foreground" role="status">
 				Loading your editor records…
 			</p>

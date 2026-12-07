@@ -180,3 +180,140 @@ test('CV publishing stores a new PDF without replacing the previous storage obje
 	assert.equal(result.resume, 'https://storage.example/' + changes[0]);
 	assert.equal(changes[1], result.resume);
 });
+
+import {
+	normalizePortfolioEntry,
+	publicPortfolioSnapshots,
+	readPublicPortfolioEntries,
+	writeEditorPortfolioEntry
+} from '../src/lib/server/portfolio-entries.js';
+
+test('published portfolio entries expose only normalized snapshots, never drafts', () => {
+	const rows = [
+		{
+			id: 'apprentice',
+			draft: { title: 'Private change' },
+			published: { title: 'Public role', description: 'Approved' }
+		},
+		{ id: 'private', draft: { title: 'Private only' }, published: null },
+		{ id: 'broken', published: { title: '' } }
+	];
+	const result = publicPortfolioSnapshots('experience', rows);
+	assert.deepEqual(
+		result.map(({ title }) => title),
+		['Public role']
+	);
+	assert.equal(result[0].id, 'apprentice');
+	assert.doesNotMatch(JSON.stringify(result), /Private/);
+	assert.throws(
+		() =>
+			normalizePortfolioEntry('experience', {
+				title: 'Public role',
+				links: [{ label: 'Source', url: 'http://example.com' }]
+			}),
+		/HTTPS/
+	);
+});
+
+test('missing content tables use reviewed copy, but an empty configured table stays empty', async () => {
+	const backend = (answer) => ({
+		from: () => ({
+			select: (fields) => {
+				assert.equal(fields, 'id,published');
+				return { not: () => Promise.resolve(answer) };
+			}
+		})
+	});
+	assert.ok(
+		(await readPublicPortfolioEntries(backend({ error: { code: 'PGRST205' } }), 'work')).some(
+			({ slug }) => slug === 'boxfusion'
+		)
+	);
+	assert.deepEqual(
+		await readPublicPortfolioEntries(backend({ data: [], error: null }), 'work'),
+		[]
+	);
+	assert.deepEqual(
+		await readPublicPortfolioEntries(backend({ error: { code: 'PGRST500' } }), 'work'),
+		[]
+	);
+});
+
+test('content actions separate private saves from publication and use optimistic concurrency', async () => {
+	let row = null;
+	let counter = 0;
+	const backend = {
+		from: (table) => {
+			assert.equal(table, 'portfolio_work_entries');
+			const query = (op, value) => {
+				const where = {};
+				return {
+					select() {
+						return this;
+					},
+					eq(key, val) {
+						where[key] = val;
+						return this;
+					},
+					async maybeSingle() {
+						if (op === 'insert') {
+							if (row) return { error: { code: '23505' } };
+							row = { published: null, ...value };
+						} else if (!row || Object.entries(where).some(([k, v]) => row[k] !== v)) {
+							return { data: null };
+						} else if (op === 'update') {
+							row = { ...row, ...value };
+						}
+						if (op !== 'read')
+							row.updated_at = new Date(1700000000000 + ++counter * 1000).toISOString();
+						return { data: JSON.parse(JSON.stringify(row)) };
+					}
+				};
+			};
+			return {
+				select: () => query('read'),
+				insert: (data) => query('insert', data),
+				update: (data) => query('update', data)
+			};
+		}
+	};
+	const seed = {
+		kind: 'work',
+		id: 'case-study',
+		draft: { title: 'First', summary: 'First draft' }
+	};
+	const first = await writeEditorPortfolioEntry(backend, { ...seed, action: 'create' });
+	assert.equal(first.status, 201);
+	assert.equal(row.published, null);
+	const live = await writeEditorPortfolioEntry(backend, {
+		...seed,
+		action: 'publish',
+		updatedAt: first.entry.updated_at
+	});
+	assert.equal(live.entry.published.title, 'First');
+	const save = await writeEditorPortfolioEntry(backend, {
+		...seed,
+		draft: { title: 'Second', summary: 'Second draft' },
+		action: 'save',
+		updatedAt: live.entry.updated_at
+	});
+	assert.equal(save.entry.draft.title, 'Second');
+	assert.equal(save.entry.published.title, 'First');
+	assert.equal(
+		(
+			await writeEditorPortfolioEntry(backend, {
+				...seed,
+				action: 'publish',
+				updatedAt: live.entry.updated_at
+			})
+		).status,
+		409
+	);
+	const removed = await writeEditorPortfolioEntry(backend, {
+		...seed,
+		action: 'unpublish',
+		updatedAt: save.entry.updated_at
+	});
+	assert.equal(removed.entry.published, null);
+	assert.equal(removed.entry.draft.title, 'Second');
+});

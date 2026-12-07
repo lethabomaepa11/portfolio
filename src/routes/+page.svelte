@@ -1,5 +1,6 @@
 <script>
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import Seo from '$lib/custom_components/SEO.svelte';
 	import Contact from '$lib/pages/Contact.svelte';
 	import CaseStudyCard from '$lib/components/portfolio/CaseStudyCard.svelte';
@@ -8,7 +9,7 @@
 	let { data } = $props();
 	const pageData = $derived(data.data ?? {});
 	const info = $derived(pageData.info ?? {});
-	const work = $derived(pageData.professionalCaseStudy);
+	const work = $derived(pageData.workCaseStudies ?? []);
 
 	const projects = $derived(pageData.caseStudies ?? []);
 	const featured = $derived(
@@ -73,16 +74,18 @@
 			</div>
 		{/if}
 	</header>
-	{#if work}
+	{#if work.length}
 		<section id="professional-work" class="split">
-			<div>
-				<h2>Professional work</h2>
-				<p class="muted">{work.organization} · {work.dates}</p>
-			</div>
-			<div>
-				<h3>{work.title}</h3>
-				<p>{work.summary}</p>
-				<a href={'/work/' + work.slug}>My contribution at Boxfusion →</a>
+			<div><h2>Professional work</h2></div>
+			<div class="space-y-6">
+				{#each work as study (study.slug)}
+					<article>
+						<p class="muted">{[study.organization, study.dates].filter(Boolean).join(' / ')}</p>
+						<h3>{study.title}</h3>
+						<p>{study.summary}</p>
+						<a href={resolve('/work/[slug]', { slug: study.slug })}>Read case study</a>
+					</article>
+				{/each}
 			</div>
 		</section>
 	{/if}

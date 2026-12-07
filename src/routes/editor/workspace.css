@@ -395,7 +395,7 @@
 		display: none;
 	}
 	.studio-nav {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: 0.18rem;
 		padding: 0.24rem;
 		border: 1px solid var(--studio-border);

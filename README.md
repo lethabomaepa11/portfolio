@@ -41,3 +41,16 @@ npm audit --omit=dev
 Public portfolio data flows through `/api/portfolio`. The editor lives at `/editor`; write endpoints require the secure editor session. Career highlights, comment moderation, and editor credential hardening are defined in the Supabase migrations under `supabase/migrations`.
 
 Sensitive credentials must remain in environment variables and must never be committed.
+
+### Work and Experience
+
+With migration `supabase/migrations/0010_managed_work_and_experience.sql` applied to the linked
+Supabase project, open **Editor / Work** and switch between **Work** and **Experience**.
+Use **Save draft** to write private changes and **Publish saved draft** to change what visitors see.
+**Unpublish** removes the public snapshot without deleting the draft.
+
+The migration copies the already reviewed work and experience copy as initial entries. It does
+not overwrite existing entries or modify the resume. Both tables are private and the server
+needs its existing `SUPABASE_SERVICE_ROLE_KEY` to access them. Do not add the key to GitHub.
+Without the migration the public site uses the existing reviewed copy and the editor shows a
+setup message. Apply the migration through the normal reviewed Supabase release process.

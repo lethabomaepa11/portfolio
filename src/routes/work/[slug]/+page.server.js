@@ -1,10 +1,9 @@
 import { error, redirect } from '@sveltejs/kit';
-import { professionalCaseStudy } from '$lib/server/portfolio-content.js';
 
-export const load = ({ params }) => {
+export const load = async ({ params, parent }) => {
 	if (params.slug === 'enterprise-membership-events') redirect(301, '/work/boxfusion');
-	if (params.slug !== professionalCaseStudy.slug) {
-		throw error(404, 'Case study not found.');
-	}
-	return { study: professionalCaseStudy };
+	const { data } = await parent();
+	const study = data.workCaseStudies?.find(({ slug }) => slug === params.slug);
+	if (!study) error(404, 'Case study not found.');
+	return { study };
 };

@@ -1,5 +1,3 @@
-import { professionalCaseStudy } from '$lib/server/portfolio-content.js';
-
 const siteUrl = 'https://lethabomaepa.netlify.app';
 
 export const GET = async ({ fetch }) => {
@@ -10,10 +8,10 @@ export const GET = async ({ fetch }) => {
 		'/projects',
 		'/experience',
 		'/skills',
- '/services',
+		'/services',
 		'/about',
 		'/contact',
-		`/work/${professionalCaseStudy.slug}`,
+		...(portfolio.workCaseStudies ?? []).map((study) => `/work/${study.slug}`),
 		...(portfolio.caseStudies ?? []).map((project) => `/projects/${project.slug}`)
 	];
 
