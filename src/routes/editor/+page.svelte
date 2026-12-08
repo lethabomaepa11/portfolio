@@ -95,7 +95,8 @@
 			icon: Contact
 		}
 	];
-	let activeTab = $state(untrack(() => data.canvasWorkspaceView ?? 'home'));
+	const canvasTimeline = $derived(data.canvasWorkspaceView === 'content-timeline');
+	let activeTab = $state(untrack(() => canvasTimeline ? 'content' : data.canvasWorkspaceView ?? 'home'));
 	onMount(() => { if (activeTab === 'blog') void fetchBlogPosts(); });
 	let contentEditor = $state();
 	let profileEditor = $state();
@@ -351,7 +352,7 @@
 
 	<section data-part="workspace-content" data-record={activeTab} class="studio-content" aria-labelledby="studio-section-heading">
 		{#if activeTab === 'content'}
-			<div data-part="workspace-work-editor"><ContentEditor bind:this={contentEditor} /></div>
+			<div data-part="workspace-work-editor"><ContentEditor bind:this={contentEditor} initialKind={canvasTimeline ? 'experience' : 'work'} /></div>
 		{:else if recordsLoading}
 			<p class="studio-card studio-card__pad text-sm text-muted-foreground" role="status">
 				Loading your editor records…
@@ -544,7 +545,7 @@
 						placeholder="https://github.com/..."
 					/>
 				</div>
-				<Button type="submit" class="w-full md:w-auto"
+				<Button type="submit" data-part="workspace-dashboard-action" data-record="contact-save" class="w-full md:w-auto"
 					><Save class="mr-2" size={16} /> Save Contact Info</Button
 				>
 			</form>
@@ -552,7 +553,7 @@
 			<div data-part="workspace-blog-list" class="mb-20">
 				<div data-part="workspace-blog-toolbar" class="mb-6 flex items-center justify-between">
 					<h2 class="text-xl font-semibold">Manage Blog Posts</h2>
-					<Button onclick={() => goto('/editor/blog')}>
+					<Button data-part="workspace-dashboard-action" data-record="blog-add" onclick={() => goto('/editor/blog')}>
 						<Plus class="mr-2" size={16} /> Add Post
 					</Button>
 				</div>

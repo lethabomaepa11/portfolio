@@ -155,7 +155,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesHomeItemLimitMin).max(editorDesignConfiguredEntryDraftPagesHomeItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -170,7 +170,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesHomeProfileItemLimitMin).max(editorDesignConfiguredEntryDraftPagesHomeProfileItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -185,7 +185,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesAboutItemLimitMin).max(editorDesignConfiguredEntryDraftPagesAboutItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -200,7 +200,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesSkillsItemLimitMin).max(editorDesignConfiguredEntryDraftPagesSkillsItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -215,7 +215,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesExperienceItemLimitMin).max(editorDesignConfiguredEntryDraftPagesExperienceItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -230,7 +230,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesContactItemLimitMin).max(editorDesignConfiguredEntryDraftPagesContactItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -245,7 +245,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesServicesItemLimitMin).max(editorDesignConfiguredEntryDraftPagesServicesItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -260,7 +260,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesProjectsItemLimitMin).max(editorDesignConfiguredEntryDraftPagesProjectsItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -275,7 +275,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesProjectDetailItemLimitMin).max(editorDesignConfiguredEntryDraftPagesProjectDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -290,7 +290,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesWorkDetailItemLimitMin).max(editorDesignConfiguredEntryDraftPagesWorkDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -305,7 +305,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesBlogItemLimitMin).max(editorDesignConfiguredEntryDraftPagesBlogItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -320,7 +320,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryDraftPagesBlogDetailItemLimitMin).max(editorDesignConfiguredEntryDraftPagesBlogDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -348,7 +348,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesHomeItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesHomeItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -363,7 +363,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesHomeProfileItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesHomeProfileItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -378,7 +378,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesAboutItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesAboutItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -393,7 +393,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesSkillsItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesSkillsItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -408,7 +408,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesExperienceItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesExperienceItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -423,7 +423,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesContactItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesContactItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -438,7 +438,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesServicesItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesServicesItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -453,7 +453,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesProjectsItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesProjectsItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -468,7 +468,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesProjectDetailItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesProjectDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -483,7 +483,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesWorkDetailItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesWorkDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -498,7 +498,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesBlogItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesBlogItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -513,7 +513,7 @@ export const EditorDesignConfigured = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(editorDesignConfiguredEntryPublishedOnePagesBlogDetailItemLimitMin).max(editorDesignConfiguredEntryPublishedOnePagesBlogDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()

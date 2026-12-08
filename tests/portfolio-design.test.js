@@ -57,6 +57,38 @@ test('a page import validates and restores only the selected page layout', () =>
 	}), /valid page path/);
 });
 
+test('page JSON round-trips button, text and group instance styles without affecting other scopes', () => {
+	const design = defaultDesign([]);
+	const button = newSection('action', 'one-button');
+	const group = newSection('group', 'one-group');
+	design.pages.about = [group, { ...button, parent: group.id }, newSection('text', 'one-text')];
+	design.pages.contact = [newSection('action', 'other-button')];
+	const parts = {
+		'builder-action-link@one-button': { phone: { 'padding-block': 20 } },
+		'builder-group-title@one-group': { base: { 'font-size': 37 } },
+		'reusablesection-p-3@one-text': { base: { 'font-size': 18 } },
+		'builder-action-link@other-button': { base: { 'font-size': 23 } },
+		'builder-action-link': { base: { 'font-size': 19 } },
+		'workspace-signout': { base: { 'font-size': 17 } }
+	};
+	const snapshot = pageSnapshot({ ...design, parts }, 'about', []);
+	assert.deepEqual(Object.keys(snapshot.instanceParts), ['builder-action-link@one-button', 'builder-group-title@one-group', 'reusablesection-p-3@one-text']);
+	const shared = { ...design, parts, pages: { ...design.pages, contact: [button] } };
+	assert.deepEqual(Object.keys(pageSnapshot(shared, 'about', []).instanceParts), ['builder-group-title@one-group', 'reusablesection-p-3@one-text']);
+	const current = { ...design, parts: { ...parts, 'builder-group-title@one-group': { base: { 'font-size': 31 } } } };
+	assert.deepEqual(importPageLayout(current, 'about', snapshot).parts, parts);
+	assert.throws(() => importPageLayout(current, 'about', {
+		...snapshot, sections: [...snapshot.sections, newSection('action', 'other-button')],
+		instanceParts: { 'builder-action-link@other-button': { base: { 'font-size': 30 } } }
+	}), /own supported blocks/);
+	assert.throws(() => importPageLayout(current, 'about', {
+		...snapshot, instanceParts: { 'workspace-signout@one-group': { base: { 'font-size': 40 } } }
+	}), /own supported blocks/);
+	assert.throws(() => importPageLayout(current, 'about', {
+		...snapshot, instanceParts: { 'builder-action-link@one-button': { base: { 'font-size': 'bad' } } }
+	}), /Invalid component style/);
+});
+
 test('layout groups persist reusable children and reject invalid parents', () => {
 	const design = defaultDesign([]);
 	const group = { ...newSection('group', 'layout-group'), layout: 'columns' };
@@ -73,6 +105,17 @@ test('layout groups persist reusable children and reject invalid parents', () =>
 	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [group, { ...text, parent: 'unknown' }] } }), /group on this page/);
 	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [{ ...group, parent: group.id }] } }), /group on this page/);
 	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [{ ...group, layout: 'random' }] } }), /supported group layout/);
+});
+
+test('dropping onto a group appends after its last child regardless of source position', () => {
+	const group = newSection('group', 'group-1');
+	const child = { ...newSection('text', 'child-1'), parent: group.id };
+	const early = newSection('action', 'early');
+	const late = newSection('action', 'late');
+	let blocks = [early, group, child, late];
+	for (const source of [late, early]) blocks = placeSection(blocks, source.id, group.id, true);
+	assert.deepEqual(sectionChildren(blocks, group.id).map((block) => block.id), ['child-1', 'late', 'early']);
+	assert.equal(placeSection(blocks, early.id, group.id, true), blocks);
 });
 
 test('registered sections reorder, reuse, and preserve the homepage navigation anchors', () => {

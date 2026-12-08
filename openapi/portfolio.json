@@ -256,7 +256,8 @@
               "manual",
               "profile-intro",
               "profile-about",
-              "profile-growth"
+              "profile-growth",
+              "profile-headline"
             ]
           },
           "limit": {

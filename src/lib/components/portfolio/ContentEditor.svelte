@@ -1,5 +1,5 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { Plus, Save, Globe, EyeOff, X } from 'lucide-svelte';
 	import Button from '$lib/components/ui/button/button.svelte';
 
@@ -7,7 +7,8 @@
 		{ id: 'work', label: 'Work' },
 		{ id: 'experience', label: 'Experience' }
 	];
-	let kind = $state('work');
+	let { initialKind = 'work' } = $props();
+	let kind = $state(untrack(() => initialKind === 'experience' ? 'experience' : 'work'));
 	let entries = $state({ work: [], experience: [] });
 	let selected = $state(null);
 	let draft = $state(null);
@@ -153,7 +154,7 @@
 					>
 				{/each}
 			</div>
-			<Button variant="outline" disabled={busy} onclick={newEntry}
+			<Button variant="outline" data-part="workspace-dashboard-action" data-record={kind === 'work' ? 'content-new-case-study' : 'content-new-experience'} disabled={busy} onclick={newEntry}
 				><Plus size={16} /> New {kind === 'work' ? 'case study' : 'experience'}</Button
 			>
 		</div>

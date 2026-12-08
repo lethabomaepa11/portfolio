@@ -167,6 +167,11 @@
 	const pageId = $derived(route);
 	const blocks = $derived(workspace ? [] : sectionsFor(draft, pageId));
 	const selected = $derived(blocks.find((block) => block.id === selectedId));
+	const duplicateSources = $derived(selected
+		? [selected, ...(selected.type === 'group' ? sectionChildren(blocks, selected.id) : [])]
+		: []);
+	const canDuplicate = $derived(Boolean(selected && !sectionRegistry[selected.type].native &&
+		blocks.length + duplicateSources.length <= 20));
 	const dirty = $derived(Boolean(draft && JSON.stringify(draft) !== saved));
 	const records = $derived(
 		route === 'project-detail'
@@ -355,9 +360,10 @@
 		const fromIndex = blocks.findIndex((block) => block.id === from);
 		const toIndex = blocks.findIndex((block) => block.id === to);
 		if (busy || fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+		const source = blocks[fromIndex];
 		changed();
 		draft.pages[pageId] = moveSection(blocks, fromIndex, toIndex);
-		notice = 'Moved ' + titleOf(blocks[toIndex]) + '.';
+		notice = 'Moved ' + titleOf(source) + '.';
 	}
 	function add(type, after = selectedId) {
 		if (busy || workspace || blocks.length >= 20 || !available.some(([id]) => id === type)) return;
@@ -366,13 +372,29 @@
 		const target = blocks.find(({ id }) => id === after);
 		const parent = target?.type === 'group' ? target.id : target?.parent;
 		if (parent && canGroup(type)) block.parent = parent;
-		const adjacent = blocks.findIndex(({ id }) => id === after);
+		const anchor = target?.type === 'group' && parent && canGroup(type)
+			? sectionChildren(blocks, parent).at(-1)?.id ?? after
+			: after;
+		const adjacent = blocks.findIndex(({ id }) => id === anchor);
 		const next = [...blocks];
 		next.splice(adjacent < 0 ? next.length : adjacent + 1, 0, block);
 		draft.pages[pageId] = next;
 		selectedId = block.id;
 		library = false;
 		pane = 'inspect';
+	}
+	function placeIn(block, groupId) {
+		if (!block || busy || (block.parent ?? '') === groupId) return;
+		const next = groupId
+			? placeSection(blocks, block.id, groupId, true)
+			: blocks.map((item) => {
+				if (item.id !== block.id) return item;
+				const { parent, ...root } = item;
+				return root;
+			});
+		if (next === blocks) return;
+		changed();
+		draft.pages[pageId] = next;
 	}
 	function exportPage() {
 		const value = pageSnapshot($state.snapshot(draft), pageId, rows);
@@ -436,14 +458,27 @@
 		selectedId = '';
 	}
 	function duplicate() {
-		if (busy || !selected || selected.type === 'group' || sectionRegistry[selected.type].native || blocks.length >= 20) return;
+		if (busy || !canDuplicate) return;
+		const sources = $state.snapshot(duplicateSources);
+		const ids = new Map(sources.map(({ id }) => [id, crypto.randomUUID()]));
+		const copies = sources.map((source) => ({
+			...source,
+			id: ids.get(source.id),
+			...(ids.has(source.parent) ? { parent: ids.get(source.parent) } : {})
+		}));
 		changed();
-		const block = { ...selected, id: crypto.randomUUID() };
 		const index = blocks.findIndex(({ id }) => id === selectedId);
 		const next = [...blocks];
-		next.splice(index + 1, 0, block);
+		next.splice(index + 1, 0, ...copies);
 		draft.pages[pageId] = next;
-		selectedId = block.id;
+		const parts = $state.snapshot(draft.parts ?? {});
+		for (const [key, styles] of Object.entries(parts)) {
+			const [component, instance] = key.split('@');
+			const copy = ids.get(instance);
+			if (copy) (draft.parts ??= {})[component + '@' + copy] = styles;
+		}
+		selectedId = copies[0].id;
+		if (copies[0].type === 'group') notice = 'Duplicated group and its components.';
 	}
 	function resetColors() {
 		changed();
@@ -575,7 +610,7 @@
 		<div class="visual-actions">
 			<input bind:this={importFile} hidden type="file" accept=".json,application/json" onchange={importPage} />
 			<button type="button" class="ui-icon" disabled={busy || workspace || !draft}
-				aria-label="Import page layout JSON" title="Import layout only; shared colors and styles stay the same"
+				aria-label="Import page layout JSON" title="Import layout and saved button, text and group styles; shared styles stay the same"
 				onclick={() => importFile?.click()}><Upload size={17} /></button>
 			<button type="button" class="ui-icon" disabled={!frameReady || !draft} aria-label="Export page JSON" title="Export page JSON" onclick={exportPage}><Download size={17} /></button>
 			<button
@@ -653,7 +688,7 @@
 				</div>
 				{#if library}
 					<p class="ui-copy">
-						Drag a component onto the canvas, or click to insert it {selected ? 'after the selected layer' : 'on this page'}.
+						Drag a component onto the canvas, or click to insert it {selected?.type === 'group' ? 'at the end of the selected group (or on the page if it cannot be grouped)' : selected ? 'after the selected layer' : 'on this page'}.
 					</p>
 					<ul class="visual-library">
 						{#each available as [type, spec] (type)}
@@ -1073,12 +1108,7 @@
 					{:else if canGroup(selected.type) && blocks.some((block) => block.type === 'group')}
 						<div class="inspect-group">
 							<label for="inspector-parent">Place in</label>
-							<select id="inspector-parent" value={selected.parent ?? ''} onchange={({currentTarget}) => {
-								changed();
-								const { parent, ...block } = selected;
-								const value = currentTarget.value;
-								draft.pages[pageId] = blocks.map((item) => item.id === block.id ? (value ? { ...block, parent: value } : block) : item);
-							}} disabled={busy}>
+							<select id="inspector-parent" value={selected.parent ?? ''} onchange={({currentTarget}) => placeIn(selected, currentTarget.value)} disabled={busy}>
 								<option value="">Page</option>
 								{#each blocks.filter((block) => block.type === 'group') as group (group.id)}
 									<option value={group.id}>{titleOf(group)}</option>
@@ -1173,11 +1203,11 @@
 					{/if}
 					{#if selected}
 						<div class="inspect-group inspect-buttons">
-							{#if !sectionRegistry[selected.type].native && selected.type !== 'group'}<button
+							{#if !sectionRegistry[selected.type].native}<button
 									type="button"
 									class="ui-button"
-									disabled={busy || blocks.length >= 20}
-									onclick={duplicate}>Duplicate</button
+									disabled={busy || !canDuplicate}
+									onclick={duplicate}>{selected.type === 'group' ? 'Duplicate group' : 'Duplicate'}</button
 								>{/if}
 							{#if sectionRegistry[selected.type].required}
 								<button type="button" class="ui-button" disabled={busy} onclick={hideSection}>{selected.hidden ? 'Restore section' : 'Hide section'}</button>

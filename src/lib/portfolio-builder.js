@@ -28,7 +28,8 @@ export const sectionRegistry = {
 };
 export const workspaceViews = {
 	home: 'Profile and CV',
-	content: 'Work and experience',
+	content: 'Work case studies',
+	'content-timeline': 'Experience timeline',
 	projects: 'Projects',
 	blog: 'Blog posts',
 	contact: 'Contact details'
@@ -106,6 +107,11 @@ export function pageKey(path) {
 }
 export const textBindings = {
 	manual: { label: 'Write text', description: 'Only in this section', field: null },
+	'profile-headline': {
+		label: 'Profile headline',
+		description: 'Portfolio API · info.headline',
+		field: 'headline'
+	},
 	'profile-intro': {
 		label: 'Profile introduction',
 		description: 'Portfolio API · info.intro',
@@ -172,10 +178,19 @@ export function placeSection(blocks, from, to, inside = false) {
 	const source = blocks.find((block) => block.id === from);
 	const target = blocks.find((block) => block.id === to);
 	if (!source || !target || source === target) return blocks;
-	const parent = inside && target.type === 'group' ? target.id : target.parent;
+	const intoGroup = inside && target.type === 'group';
+	const parent = intoGroup ? target.id : target.parent;
 	if (parent && !canGroup(source.type)) return blocks;
 	const { parent: previous, ...root } = source;
 	const moved = parent ? { ...root, parent } : root;
+	if (intoGroup) {
+		const siblings = sectionChildren(blocks, parent);
+		if (source.parent === parent && siblings.at(-1) === source) return blocks;
+		const next = blocks.filter((block) => block !== source);
+		const anchor = siblings.findLast((block) => block !== source) ?? target;
+		next.splice(next.indexOf(anchor) + 1, 0, moved);
+		return next;
+	}
 	const next = moveSection(blocks, blocks.indexOf(source), blocks.indexOf(target));
 	return next.map((block) => block === source ? moved : block);
 }
@@ -346,15 +361,39 @@ export function publicLayout(design) {
 	return Object.keys(parts).length ? { ...layout, parts } : layout;
 }
 
+const portableParts = {
+	action: new Set(['builder-action-container', 'builder-action-link']),
+	text: new Set(['reusablesection-reusable-section', 'reusablesection-h2', 'reusablesection-p-3']),
+	group: new Set(['builder-group', 'builder-group-title', 'builder-group-grid', 'builder-group-empty'])
+};
+function pageInstanceParts(parts, sections, excludedIds = new Set()) {
+	const types = new Map(sections.map(({ id, type }) => [id, type]));
+	return Object.fromEntries(Object.entries(parts ?? {}).filter(([key]) => {
+		const [part, id, extra] = key.split('@');
+		const type = types.get(id);
+		return id && extra === undefined && !excludedIds.has(id) &&
+			Object.hasOwn(portableParts, type) && portableParts[type].has(part);
+	}));
+}
+
+
+function otherPageBlockIds(design, page) {
+	return new Set(Object.keys(pageRegistry).filter((key) => key !== page)
+		.flatMap((key) => sectionsFor(design, key).map(({ id }) => id)));
+}
+
 export function pageSnapshot(design, page, rows) {
 	const ids = new Set(rows.map((row) => row.id));
 	const parts = Object.fromEntries(Object.entries(design.parts ?? {}).filter(([key]) =>
 		ids.has(key.split('@')[0]) && isWorkspacePart(key) === (page === 'workspace')
 	));
+	const sections = page === 'workspace' ? [] : sectionsFor(design, page);
+	const instanceParts = pageInstanceParts(design.parts, sections, otherPageBlockIds(design, page));
 	return {
 		version: 1, page,
-		sections: page === 'workspace' ? [] : sectionsFor(design, page),
+		sections,
 		parts,
+		...(Object.keys(instanceParts).length ? { instanceParts } : {}),
 		...(page === 'workspace' ? {} : { palette: design.palette }),
 		...(sectionsFor(design, page).some((block) => block.type === 'exploring') ? { topics: design.topics } : {})
 	};
@@ -369,8 +408,17 @@ export function importPageLayout(design, page, snapshot) {
 		!Array.isArray(snapshot.sections)
 	)
 		throw new Error('Choose a version 1 JSON export for the page selected in the designer.');
-	// Page imports may not overwrite site-wide colors, topics, or shared component styles.
-	return normalizeDesign({ ...design, pages: { ...design.pages, [page]: snapshot.sections } });
+	// Older files contain only an informational parts listing. Do not restore it.
+	const next = normalizeDesign({ ...design, pages: { ...design.pages, [page]: snapshot.sections } });
+	if (snapshot.instanceParts === undefined) return next;
+	if (!snapshot.instanceParts || typeof snapshot.instanceParts !== 'object' || Array.isArray(snapshot.instanceParts))
+		throw new Error('Invalid page instance styles.');
+	const outside = otherPageBlockIds(design, page);
+	const scoped = pageInstanceParts(snapshot.instanceParts, next.pages[page], outside);
+	if (Object.keys(scoped).length !== Object.keys(snapshot.instanceParts).length)
+		throw new Error('Page JSON can only restore styles for its own supported blocks.');
+	if (!Object.keys(scoped).length) return next;
+	return { ...next, parts: { ...next.parts, ...normalizeParts(scoped) } };
 }
 
 export function moveSection(items, from, to) {
