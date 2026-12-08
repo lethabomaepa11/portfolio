@@ -723,6 +723,13 @@ try {
 	await js(`document.querySelector('[aria-label="Add component"]').click()`);
 	await js(`(()=>{const icon=[...document.querySelectorAll('.visual-library button')].find(el=>el.querySelector('strong')?.textContent==='Button');const dt=new DataTransfer();icon.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));const target=${frameDoc}.querySelector('[data-part="builder-group-title"]');target.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt}));target.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt}));})()`);
 	await until(() => js(`${frameDoc}.querySelectorAll('[data-part="builder-group"] [data-part="builder-action-link"]').length===2`), 'toolbox drop inserts into the group');
+	const groupButtons = () => js(`[...${frameDoc}.querySelectorAll('[data-part="builder-group"] [data-part="builder-action-link"]')].map(link=>link.getAttribute('href'))`);
+	assert.deepEqual(await groupButtons(), ['/projects', '/contact']);
+	const currentLayerArrow = (direction) => `document.querySelector('.layer-name[aria-current="true"]').closest('li').querySelector('[aria-label$=" ${direction}"]').click()`;
+	await js(currentLayerArrow('up'));
+	await until(async () => (await groupButtons())[0] === '/contact', 'move new button up within its group');
+	await js(currentLayerArrow('down'));
+	await until(async () => (await groupButtons())[1] === '/contact', 'move new button back down');
 	await js('document.querySelector(\'[aria-label="Desktop viewport"]\').click()');
 	await until(() => js("document.querySelector('iframe').contentWindow.innerWidth===1440"), 'switch to desktop group preview');
 	const columnCount = () => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="builder-group-grid"]')).gridTemplateColumns.split(' ').length`);

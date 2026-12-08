@@ -355,9 +355,10 @@
 		const fromIndex = blocks.findIndex((block) => block.id === from);
 		const toIndex = blocks.findIndex((block) => block.id === to);
 		if (busy || fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+		const source = blocks[fromIndex];
 		changed();
 		draft.pages[pageId] = moveSection(blocks, fromIndex, toIndex);
-		notice = 'Moved ' + titleOf(blocks[toIndex]) + '.';
+		notice = 'Moved ' + titleOf(source) + '.';
 	}
 	function add(type, after = selectedId) {
 		if (busy || workspace || blocks.length >= 20 || !available.some(([id]) => id === type)) return;
@@ -366,7 +367,10 @@
 		const target = blocks.find(({ id }) => id === after);
 		const parent = target?.type === 'group' ? target.id : target?.parent;
 		if (parent && canGroup(type)) block.parent = parent;
-		const adjacent = blocks.findIndex(({ id }) => id === after);
+		const anchor = target?.type === 'group' && parent && canGroup(type)
+			? sectionChildren(blocks, parent).at(-1)?.id ?? after
+			: after;
+		const adjacent = blocks.findIndex(({ id }) => id === anchor);
 		const next = [...blocks];
 		next.splice(adjacent < 0 ? next.length : adjacent + 1, 0, block);
 		draft.pages[pageId] = next;

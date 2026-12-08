@@ -75,6 +75,17 @@ test('layout groups persist reusable children and reject invalid parents', () =>
 	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [{ ...group, layout: 'random' }] } }), /supported group layout/);
 });
 
+test('dropping onto a group appends after its last child regardless of source position', () => {
+	const group = newSection('group', 'group-1');
+	const child = { ...newSection('text', 'child-1'), parent: group.id };
+	const early = newSection('action', 'early');
+	const late = newSection('action', 'late');
+	let blocks = [early, group, child, late];
+	for (const source of [late, early]) blocks = placeSection(blocks, source.id, group.id, true);
+	assert.deepEqual(sectionChildren(blocks, group.id).map((block) => block.id), ['child-1', 'late', 'early']);
+	assert.equal(placeSection(blocks, early.id, group.id, true), blocks);
+});
+
 test('registered sections reorder, reuse, and preserve the homepage navigation anchors', () => {
 	const design = defaultDesign([{ title: 'Cloud', detail: 'My cloud notes' }]);
 	const original = design.pages.home.map(({ id }) => id);

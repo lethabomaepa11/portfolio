@@ -172,10 +172,19 @@ export function placeSection(blocks, from, to, inside = false) {
 	const source = blocks.find((block) => block.id === from);
 	const target = blocks.find((block) => block.id === to);
 	if (!source || !target || source === target) return blocks;
-	const parent = inside && target.type === 'group' ? target.id : target.parent;
+	const intoGroup = inside && target.type === 'group';
+	const parent = intoGroup ? target.id : target.parent;
 	if (parent && !canGroup(source.type)) return blocks;
 	const { parent: previous, ...root } = source;
 	const moved = parent ? { ...root, parent } : root;
+	if (intoGroup) {
+		const siblings = sectionChildren(blocks, parent);
+		if (source.parent === parent && siblings.at(-1) === source) return blocks;
+		const next = blocks.filter((block) => block !== source);
+		const anchor = siblings.findLast((block) => block !== source) ?? target;
+		next.splice(next.indexOf(anchor) + 1, 0, moved);
+		return next;
+	}
 	const next = moveSection(blocks, blocks.indexOf(source), blocks.indexOf(target));
 	return next.map((block) => block === source ? moved : block);
 }
