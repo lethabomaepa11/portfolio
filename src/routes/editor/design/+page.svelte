@@ -460,6 +460,11 @@
 		const next = [...blocks];
 		next.splice(index + 1, 0, block);
 		draft.pages[pageId] = next;
+		const parts = $state.snapshot(draft.parts ?? {});
+		for (const [key, styles] of Object.entries(parts)) {
+			const [component, instance] = key.split('@');
+			if (instance === selectedId) (draft.parts ??= {})[component + '@' + block.id] = styles;
+		}
 		selectedId = block.id;
 	}
 	function resetColors() {
