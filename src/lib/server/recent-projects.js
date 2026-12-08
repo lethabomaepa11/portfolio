@@ -48,8 +48,8 @@ const catalog = [
 		'competitionos',
 		'CompetitionOS',
 		'Competition management',
-		'Project snapshot',
-		'A competition management application that connects registration, fixtures, scoring and progression with public results.',
+		'Used for a company tournament',
+		'A competition management application I used for my company’s FIFA tournament. It connects fixtures, scoring and progression with public results.',
 		'Organisers manage competition setup and results, while teams and spectators use public competition views. Domain services separate competition rules, standings and progression from the interface, making those rules easier to follow as events move between stages.',
 		['Next.js', 'TypeScript'],
 		'competition-os',
@@ -118,6 +118,7 @@ const caseStudyNotes = {
 			'A spending total alone does not show how recorded expenses compare with a plan or upcoming commitments.'
 	},
 	competitionos: {
+		contributions: ['Used CompetitionOS for an internal company FIFA tournament.'],
 		problem:
 			'Competition setup, registrations and results need to remain connected as an event progresses.',
 		decisions: [
