@@ -2,11 +2,21 @@
 	import PortfolioRouteLayers from '$lib/components/portfolio/PortfolioRouteLayers.svelte';
 	import { onMount } from 'svelte';
 	import LiveJourney from '$lib/journey/LiveJourney.svelte';
+	import StoryIllustration from '$lib/journey/StoryIllustration.svelte';
+	import { storyVariant } from '$lib/journey/variant.js';
 	import { storyEnding } from '$lib/journey/growth.js';
-	import { ArrowUpRight, BriefcaseBusiness, Code2, GraduationCap, Users } from 'lucide-svelte';
+	import {
+		ArrowUpRight,
+		BriefcaseBusiness,
+		Code2,
+		GraduationCap,
+		Users,
+		Shuffle
+	} from 'lucide-svelte';
 
 	let { layerRoute, pageData, home = false } = $props();
 	let list = $state(null);
+	let variant = $state('3d');
 	let motion = $state(false);
 	let hasLiveFrame = $state(false);
 	let active = $state(0);
@@ -96,6 +106,7 @@
 					: Users;
 
 	onMount(() => {
+		variant = storyVariant(crypto.getRandomValues(new Uint8Array(1))[0]);
 		if (!list || !('IntersectionObserver' in window)) return;
 		const media = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const entries = [...list.querySelectorAll('[data-journey-row]')];
@@ -185,30 +196,44 @@
 						data-part="experience-illustrated-stage"
 						class="illustrated-stage"
 						data-journey-scene={scenes[visibleScene].key}
+						data-story-style={variant}
 					>
-						<LiveJourney
-							frame={scenes[visibleScene]}
-							{progress}
-							enabled={motion}
-							bind:hasFrame={hasLiveFrame}
-						/>
-						{#if !hasLiveFrame}
-							<div data-part="experience-stage-art" class="stage-art" aria-hidden="true">
-								{#each scenes as frame, i (frame.file)}
-									<img
-										data-part="experience-stage-frame"
-										class="stage-frame"
-										class:visible={i === visibleScene}
-										src={'/journey/rendered/' + frame.file}
-										alt=""
-										width="560"
-										height="490"
-										loading="lazy"
-										decoding="async"
-									/>
-								{/each}
-							</div>
+						{#if variant === 'illustrated'}
+							<StoryIllustration frame={scenes[visibleScene]} {progress} enabled={motion} />
+						{:else}
+							<LiveJourney
+								frame={scenes[visibleScene]}
+								{progress}
+								enabled={motion}
+								bind:hasFrame={hasLiveFrame}
+							/>
+							{#if !hasLiveFrame}
+								<div data-part="experience-stage-art" class="stage-art" aria-hidden="true">
+									{#each scenes as frame, i (frame.file)}
+										<img
+											data-part="experience-stage-frame"
+											class="stage-frame"
+											class:visible={i === visibleScene}
+											src={'/journey/rendered/' + frame.file}
+											alt=""
+											width="560"
+											height="490"
+											loading="lazy"
+											decoding="async"
+										/>
+									{/each}
+								</div>
+							{/if}
 						{/if}
+						<button
+							data-part="experience-artwork-switch"
+							class="artwork-switch"
+							type="button"
+							aria-label="Switch story artwork"
+							title="Switch story artwork"
+							onclick={() => (variant = variant === '3d' ? 'illustrated' : '3d')}
+							><Shuffle size={14} /></button
+						>
 					</div>
 					<figcaption data-part="experience-stage-meta" class="stage-meta">
 						<div data-part="experience-chapter-count" class="chapter-count" aria-hidden="true">
@@ -316,6 +341,24 @@
 </section>
 
 <style>
+	.artwork-switch {
+		position: absolute;
+		z-index: 3;
+		right: 0.45rem;
+		top: 0.45rem;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid hsl(var(--border));
+		border-radius: 50%;
+		background: hsl(var(--background));
+		color: hsl(var(--foreground));
+	}
+	.artwork-switch:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
 	.story-ending {
 		padding-top: 2.5rem;
 	}

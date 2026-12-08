@@ -295,7 +295,7 @@ try {
 	);
 	assert.deepEqual(
 		await js(
-			"(()=>{const d=document.querySelector('iframe').contentDocument;return [!!d.querySelector('#experience [data-journey-scene] canvas'),!!d.querySelector('[data-portfolio-opening]'),!!d.querySelector('[data-portfolio-closing]')];})()"
+			"(()=>{const d=document.querySelector('iframe').contentDocument;return [!!d.querySelector('#experience [data-journey-scene] canvas, #experience [data-part=storydrawing-svg]'),!!d.querySelector('[data-portfolio-opening]'),!!d.querySelector('[data-portfolio-closing]')];})()"
 		),
 		[true, false, false]
 	);
@@ -447,6 +447,7 @@ await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'openi
  await until(()=>js("!!document.querySelector('[data-journey-row=next]')"),'open story ending renders');
  await js("document.querySelector('[data-journey-row=next]').scrollIntoView({block:'center',behavior:'instant'})");
  await until(()=>js("document.querySelector('[data-journey-scene]')?.dataset.journeyScene==='next'"),'reduced-motion story follows the reader to the ending');
+ if(await js("document.querySelector('[data-story-style]').dataset.storyStyle==='illustrated'")) await js("document.querySelector('[data-part=experience-artwork-switch]').click()");
  await until(()=>js("document.querySelector('.stage-frame.visible')?.naturalWidth>0"),'ending still loads');
  assert.equal(await js("document.querySelector('.stage-frame.visible').getAttribute('src')"),'/journey/rendered/next.webp');
  assert.equal(await js("document.querySelector('[data-part=experience-ending-title]').textContent"),'Still curious. Ready for more.');
@@ -459,7 +460,19 @@ await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'openi
  assert.equal(await js('document.documentElement.scrollWidth<=innerWidth'),true);
  await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'story-ending-mobile.png'),Buffer.from(data,'base64')));
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+
+ await js("document.querySelector('[data-part=experience-artwork-switch]').click()");
+ await until(()=>js("!!document.querySelector('[data-part=storydrawing-svg]')"),'alternate illustrated story appears');
+ assert.equal(await js("!!document.querySelector('[data-part=livejourney-canvas]')"),false);
+ assert.equal(await js("getComputedStyle(document.querySelector('[data-part=storydrawing-svg] .eyes')).animationName"),'none');
+ await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'story-notebook-ending.png'),Buffer.from(data,'base64')));
  await send('Emulation.setEmulatedMedia',{features:[]});
+ await until(()=>js("document.querySelector('[data-part=storydrawing-root]').classList.contains('animated')"),'illustrated motion enables when permitted');
+ await js("document.querySelector('[data-part=storydrawing-pause]').click()");
+ assert.equal(await js("document.querySelector('[data-part=storydrawing-root]').classList.contains('animated')"),false);
+ await js("document.querySelector('[data-part=experience-artwork-switch]').click()");
+ await until(()=>js("!!document.querySelector('[data-part=livejourney-canvas]')"),'original 3D story remains available');
+
  console.log('Verified open ending, contact link and matching reduced-motion artwork. Story preview: '+out);
 	await send('Page.navigate', { url: base + '/editor' });
 	await until(

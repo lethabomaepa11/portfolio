@@ -11,3 +11,7 @@ The capture tool requires a Playwright-supported Microsoft Edge installation. Se
 tools/journey-art/render.py is the previous Blender illustration pipeline. The current fallback images come from capture.mjs so live and reduced-motion characters remain consistent.
 
 The laptop mesh is from [Kenney's Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 1.0. Character geometry and animation are authored in this repository.
+
+The alternate notebook artwork is an original SVG component in src/lib/journey/StoryIllustration.svelte. The page chooses a style once on mount using a random byte. The artwork switch lets readers select the other version without changing the active chapter. Motion pauses outside the viewport and when the page is hidden, and respects reduced-motion preferences. The 3D renderer and its images remain available.
+
+Run node tools/journey-art/capture-illustration.mjs to capture all eleven illustrated chapters to a temporary folder for review. It uses the same optional Playwright installation as the 3D capture tool.
