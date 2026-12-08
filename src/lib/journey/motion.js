@@ -8,14 +8,17 @@ const chapterActions = Object.freeze({
 	mentoring: 'mentor',
 	backend: 'server',
 	degree: 'graduate',
-	graduate: 'ship'
+	graduate: 'ship',
+	next: 'next'
 });
 
-const personas = Object.freeze([
-	{ id: 'ninja', suit: 0x262b53, accent: 0x69efdf, speed: 1.24, energy: 0.7 },
-	{ id: 'spark', suit: 0xe4693c, accent: 0xffcc70, speed: 0.96, energy: 1.2 },
-	{ id: 'runner', suit: 0x4474dd, accent: 0xcd88ff, speed: 1.1, energy: 1 }
-]);
+const persona = Object.freeze({
+	id: 'lethabo',
+	suit: 0x3e555e,
+	accent: 0xb5c8bd,
+	speed: 1,
+	energy: 0.12
+});
 
 export function randomStream(seed) {
 	let state = Uint32Array.from(seed);
@@ -35,11 +38,11 @@ export function randomStream(seed) {
 export function visitMotion(seed) {
 	const next = randomStream(seed);
 	return {
-		persona: personas[Math.floor(next() * personas.length)],
+		persona,
 		phase: next() * Math.PI * 2,
-		pace: 0.84 + next() * 0.36,
-		direction: next() > 0.5 ? 1 : -1,
-		orbit: 0.17 + next() * 0.18,
+		pace: 1,
+		direction: 1,
+		orbit: 0,
 		detail: next
 	};
 }

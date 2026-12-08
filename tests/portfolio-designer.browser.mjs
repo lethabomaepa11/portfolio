@@ -441,6 +441,26 @@ await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'openi
 		deviceScaleFactor: 1,
 		mobile: false
 	});
+
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ await send('Page.navigate',{url:base+'/experience'});
+ await until(()=>js("!!document.querySelector('[data-journey-row=next]')"),'open story ending renders');
+ await js("document.querySelector('[data-journey-row=next]').scrollIntoView({block:'center',behavior:'instant'})");
+ await until(()=>js("document.querySelector('[data-journey-scene]')?.dataset.journeyScene==='next'"),'reduced-motion story follows the reader to the ending');
+ await until(()=>js("document.querySelector('.stage-frame.visible')?.naturalWidth>0"),'ending still loads');
+ assert.equal(await js("document.querySelector('.stage-frame.visible').getAttribute('src')"),'/journey/rendered/next.webp');
+ assert.equal(await js("document.querySelector('[data-part=experience-ending-title]').textContent"),'Still curious. Ready for more.');
+ assert.equal(await js("document.querySelector('[data-part=experience-ending-link]').getAttribute('href')"),'/contact');
+ assert.equal(await js("!!document.querySelector('[data-part=livejourney-canvas].has-frame')"),false);
+ await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'story-ending.png'),Buffer.from(data,'base64')));
+
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await js("document.querySelector('[data-journey-row=next]').scrollIntoView({block:'center',behavior:'instant'})");
+ assert.equal(await js('document.documentElement.scrollWidth<=innerWidth'),true);
+ await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'story-ending-mobile.png'),Buffer.from(data,'base64')));
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await send('Emulation.setEmulatedMedia',{features:[]});
+ console.log('Verified open ending, contact link and matching reduced-motion artwork. Story preview: '+out);
 	await send('Page.navigate', { url: base + '/editor' });
 	await until(
 		() =>
