@@ -57,6 +57,37 @@ test('a page import validates and restores only the selected page layout', () =>
 	}), /valid page path/);
 });
 
+test('page JSON round-trips button and group instance styles without affecting other scopes', () => {
+	const design = defaultDesign([]);
+	const button = newSection('action', 'one-button');
+	const group = newSection('group', 'one-group');
+	design.pages.about = [group, { ...button, parent: group.id }];
+	design.pages.contact = [newSection('action', 'other-button')];
+	const parts = {
+		'builder-action-link@one-button': { phone: { 'padding-block': 20 } },
+		'builder-group-title@one-group': { base: { 'font-size': 37 } },
+		'builder-action-link@other-button': { base: { 'font-size': 23 } },
+		'builder-action-link': { base: { 'font-size': 19 } },
+		'workspace-signout': { base: { 'font-size': 17 } }
+	};
+	const snapshot = pageSnapshot({ ...design, parts }, 'about', []);
+	assert.deepEqual(Object.keys(snapshot.instanceParts), ['builder-action-link@one-button', 'builder-group-title@one-group']);
+	const shared = { ...design, parts, pages: { ...design.pages, contact: [button] } };
+	assert.deepEqual(Object.keys(pageSnapshot(shared, 'about', []).instanceParts), ['builder-group-title@one-group']);
+	const current = { ...design, parts: { ...parts, 'builder-group-title@one-group': { base: { 'font-size': 31 } } } };
+	assert.deepEqual(importPageLayout(current, 'about', snapshot).parts, parts);
+	assert.throws(() => importPageLayout(current, 'about', {
+		...snapshot, sections: [...snapshot.sections, newSection('action', 'other-button')],
+		instanceParts: { 'builder-action-link@other-button': { base: { 'font-size': 30 } } }
+	}), /own buttons and groups/);
+	assert.throws(() => importPageLayout(current, 'about', {
+		...snapshot, instanceParts: { 'workspace-signout@one-group': { base: { 'font-size': 40 } } }
+	}), /own buttons and groups/);
+	assert.throws(() => importPageLayout(current, 'about', {
+		...snapshot, instanceParts: { 'builder-action-link@one-button': { base: { 'font-size': 'bad' } } }
+	}), /Invalid component style/);
+});
+
 test('layout groups persist reusable children and reject invalid parents', () => {
 	const design = defaultDesign([]);
 	const group = { ...newSection('group', 'layout-group'), layout: 'columns' };

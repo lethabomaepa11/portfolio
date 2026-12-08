@@ -705,6 +705,13 @@ try {
 	await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='padding block').querySelector('input');el.value='33';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
 	const buttonStyles = () => js(`[...${frameDoc}.querySelectorAll('[data-part="builder-action-link"]')].map(el=>document.querySelector('iframe').contentWindow.getComputedStyle(el).paddingTop)`);
 	await until(async () => (await buttonStyles()).join('|') === '33px', 'original button scoped padding');
+	await js(`document.querySelector('[aria-label="Export page JSON"]').click()`);
+	const styledSnapshot = JSON.parse(await js('window.testDesignExport'));
+	assert.ok(styledSnapshot.instanceParts['builder-action-link@' + originalAction], 'page export includes button instance styling');
+	await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='padding block').querySelector('input');el.value='24';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+	await until(async () => (await buttonStyles()).join('|') === '24px', 'saved snapshot differs from current button style');
+	await js(`document.querySelector('[aria-label="Undo"]').click()`);
+	await until(async () => (await buttonStyles()).join('|') === '33px', 'restore original button style before duplication');
 	const selectAction = () => js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Get in touch').click()`);
 	await selectAction();
 	await js(button('Duplicate') + '.click()');
@@ -720,7 +727,8 @@ try {
 	await upload({ ...snapshot, page: 'skills' });
 	await until(() => js("document.querySelector('.visual-message[role=alert]')?.textContent.includes('page selected')"), 'reject another page’s JSON');
 	assert.equal(await js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), false);
-	await upload(snapshot);
+	await upload({ ...styledSnapshot, instanceParts: { ['builder-action-link@' + originalAction]: { base: { 'padding-block': 34 } } } });
+	await until(async () => (await buttonStyles()).join('|') === '34px', 'page import restores a changed instance style in the real canvas');
 	await until(() => js(`${frameDoc}.querySelector('[data-part="builder-action-link"]')?.getAttribute('href')==='/projects'`), 'import restores the same button and link');
 	await js(`document.querySelector('[aria-label="Undo"]').click()`);
 	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-action-link"]')`), 'undo reverses page import');
