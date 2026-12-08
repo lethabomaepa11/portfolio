@@ -769,6 +769,13 @@ try {
 	await js(field('canvas-workspace-view', 'blog'));
 	await setActionPadding('blog-add', '19');
 	assert.match(await js(`${frameDoc}.location.search`), /workspaceView=blog/);
+	await js(field('canvas-workspace-view', 'content-timeline'));
+	await setActionPadding('content-new-experience', '28');
+	assert.match(await js(`${frameDoc}.querySelector('[data-part="workspace-work-editor"]').textContent`), /Timeline entries/);
+	assert.doesNotMatch(await js(`${frameDoc}.querySelector('[data-part="workspace-work-editor"]').textContent`), /New draft/);
+	await js(field('canvas-workspace-view', 'content'));
+	await until(() => js(`Boolean(${frameDoc}.querySelector(${JSON.stringify(dashboardAction('content-new-case-study'))}))`), 'work case studies opens separately from experience timeline');
+	assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector(${JSON.stringify(dashboardAction('content-new-case-study'))})).paddingTop`), '28px');
 	await js(field('canvas-workspace-view', 'contact'));
 	await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector(${JSON.stringify(dashboardAction('contact-save'))})).paddingTop==='26px'`), 'contact style persists independently from Add Post');
 	await js(`${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="email"]').click()`);

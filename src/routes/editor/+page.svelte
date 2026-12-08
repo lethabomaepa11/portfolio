@@ -95,7 +95,8 @@
 			icon: Contact
 		}
 	];
-	let activeTab = $state(untrack(() => data.canvasWorkspaceView ?? 'home'));
+	const canvasTimeline = $derived(data.canvasWorkspaceView === 'content-timeline');
+	let activeTab = $state(untrack(() => canvasTimeline ? 'content' : data.canvasWorkspaceView ?? 'home'));
 	onMount(() => { if (activeTab === 'blog') void fetchBlogPosts(); });
 	let contentEditor = $state();
 	let profileEditor = $state();
@@ -351,7 +352,7 @@
 
 	<section data-part="workspace-content" data-record={activeTab} class="studio-content" aria-labelledby="studio-section-heading">
 		{#if activeTab === 'content'}
-			<div data-part="workspace-work-editor"><ContentEditor bind:this={contentEditor} /></div>
+			<div data-part="workspace-work-editor"><ContentEditor bind:this={contentEditor} initialKind={canvasTimeline ? 'experience' : 'work'} /></div>
 		{:else if recordsLoading}
 			<p class="studio-card studio-card__pad text-sm text-muted-foreground" role="status">
 				Loading your editor records…

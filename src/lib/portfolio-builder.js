@@ -28,7 +28,8 @@ export const sectionRegistry = {
 };
 export const workspaceViews = {
 	home: 'Profile and CV',
-	content: 'Work and experience',
+	content: 'Work case studies',
+	'content-timeline': 'Experience timeline',
 	projects: 'Projects',
 	blog: 'Blog posts',
 	contact: 'Contact details'
