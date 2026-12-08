@@ -8,7 +8,8 @@ const catalog = [
 		'I built a student society portal that brings member activities and events into one place, with a reusable setup for other chapters.',
 		'The portal grew out of my work with the Geekulcha Student Society at NWU Vaal. I brought its activities into a shared application and prepared self-hosting documentation so another chapter could set up its own copy.',
 		['SvelteKit', 'Supabase', 'Tailwind CSS'],
-		'nwu_vaal_gkss'
+		'nwu_vaal_gkss',
+		'https://nwu-vaal-gkss.netlify.app/'
 	],
 	[
 		'mosaic',
