@@ -142,12 +142,12 @@
 <div class="editor-page-shell mx-auto max-w-3xl p-4 py-8 md:p-8">
 	<div class="mb-6 flex items-center justify-between">
 		<div class="flex items-center gap-3">
-			<Button onclick={() => goto('/editor')} variant="ghost" size="sm" class="text-muted-foreground">
+			<Button data-part="workspace-form-action" data-record="blog-back" onclick={() => goto('/editor')} variant="ghost" size="sm" class="text-muted-foreground">
 				<ArrowLeft size={18} />
 			</Button>
 			<h1 class="text-2xl font-bold" data-part="workspace-form-title" data-record="blog">{isEdit ? 'Edit' : 'New'} Blog Post</h1>
 		</div>
-		<Button
+		<Button data-part="workspace-form-action" data-record="blog-cancel"
 			onclick={() => {
 				localStorage.removeItem('blogPostData');
 				goto('/editor');
@@ -262,7 +262,7 @@
 			<label for="published" data-part="workspace-form-field" data-record="blog-published" class="text-sm font-medium">Published</label>
 		</div>
 
-		<Button type="submit" class="w-full" disabled={isSaving}>
+		<Button data-part="workspace-form-action" data-record="blog-save" type="submit" class="w-full" disabled={isSaving}>
 			{#if isSaving}
 				<LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
 				Saving...

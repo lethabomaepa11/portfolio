@@ -411,6 +411,7 @@ export const partIds = [
 	'workspace-content',
 	'workspace-description',
 	'workspace-footer',
+	'workspace-form-action',
 	'workspace-form-field',
 	'workspace-form-panel',
 	'workspace-form-title',

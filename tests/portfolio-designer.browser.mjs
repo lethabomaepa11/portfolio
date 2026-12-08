@@ -765,6 +765,13 @@ try {
 		} else {
 			assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${selector}')).fontSize`), '44px');
 		}
+		assert.equal(await js(`${frameDoc}.querySelectorAll('[data-part="workspace-form-action"]').length`), 3);
+		const actionSelector = `button[data-part="workspace-form-action"][data-record="${kind}-save"]`;
+		await js(`${frameDoc}.querySelector('${actionSelector}').click()`);
+		await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'private Save button opens inspector: ' + kind);
+		await js(`(()=>{const input=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');input.value='21';input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+		await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${actionSelector}')).fontSize==='21px'`), 'private Save action design reaches preview: ' + kind);
+		assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('button[data-record="${kind}-cancel"]')).fontSize`), '21px');
 		const fieldKey = kind === 'project' ? 'project-description' : 'blog-excerpt';
 		const fieldSelector = `[data-part="workspace-form-field"][data-record="${fieldKey}"]`;
 		const fieldPadding = kind === 'project' ? '23' : '27';

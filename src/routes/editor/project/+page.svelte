@@ -164,7 +164,7 @@
 <div class="editor-page-shell mx-auto max-w-3xl p-4 py-8 md:p-8">
 	<div class="mb-6 flex items-center justify-between">
 		<div class="flex items-center gap-3">
-			<Button
+			<Button data-part="workspace-form-action" data-record="project-back"
 				onclick={() => goto(resolve('/editor'))}
 				variant="ghost"
 				size="sm"
@@ -174,7 +174,7 @@
 			</Button>
 			<h1 class="text-2xl font-bold" data-part="workspace-form-title" data-record="project">{isEdit ? 'Edit' : 'New'} Project</h1>
 		</div>
-		<Button
+		<Button data-part="workspace-form-action" data-record="project-cancel"
 			onclick={() => {
 				localStorage.removeItem('projectData');
 				goto(resolve('/editor'));
@@ -304,7 +304,7 @@
 			</div>
 			{#each [{ id: 'contributions', label: 'My contributions', hint: 'One contribution per line' }, { id: 'decisions', label: 'Engineering decisions', hint: 'One decision per line' }, { id: 'features', label: 'Key features', hint: 'One feature per line' }] as field (field.id)}
 				<div>
-					<label for={field.id} class="mb-1.5 block text-sm font-medium">{field.label}</label>
+					<label for={field.id} data-part="workspace-form-field" data-record={`project-${field.id}`} class="mb-1.5 block text-sm font-medium">{field.label}</label>
 					<textarea
 						id={field.id}
 						bind:value={projectData.project[field.id]}
@@ -401,7 +401,7 @@
 			/>
 		</div>
 
-		<Button type="submit" class="w-full" disabled={isSaving}>
+		<Button data-part="workspace-form-action" data-record="project-save" type="submit" class="w-full" disabled={isSaving}>
 			{#if isSaving}
 				<LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
 				Saving...
