@@ -167,6 +167,11 @@
 	const pageId = $derived(route);
 	const blocks = $derived(workspace ? [] : sectionsFor(draft, pageId));
 	const selected = $derived(blocks.find((block) => block.id === selectedId));
+	const duplicateSources = $derived(selected
+		? [selected, ...(selected.type === 'group' ? sectionChildren(blocks, selected.id) : [])]
+		: []);
+	const canDuplicate = $derived(Boolean(selected && !sectionRegistry[selected.type].native &&
+		blocks.length + duplicateSources.length <= 20));
 	const dirty = $derived(Boolean(draft && JSON.stringify(draft) !== saved));
 	const records = $derived(
 		route === 'project-detail'
@@ -453,19 +458,27 @@
 		selectedId = '';
 	}
 	function duplicate() {
-		if (busy || !selected || selected.type === 'group' || sectionRegistry[selected.type].native || blocks.length >= 20) return;
+		if (busy || !canDuplicate) return;
+		const sources = $state.snapshot(duplicateSources);
+		const ids = new Map(sources.map(({ id }) => [id, crypto.randomUUID()]));
+		const copies = sources.map((source) => ({
+			...source,
+			id: ids.get(source.id),
+			...(ids.has(source.parent) ? { parent: ids.get(source.parent) } : {})
+		}));
 		changed();
-		const block = { ...selected, id: crypto.randomUUID() };
 		const index = blocks.findIndex(({ id }) => id === selectedId);
 		const next = [...blocks];
-		next.splice(index + 1, 0, block);
+		next.splice(index + 1, 0, ...copies);
 		draft.pages[pageId] = next;
 		const parts = $state.snapshot(draft.parts ?? {});
 		for (const [key, styles] of Object.entries(parts)) {
 			const [component, instance] = key.split('@');
-			if (instance === selectedId) (draft.parts ??= {})[component + '@' + block.id] = styles;
+			const copy = ids.get(instance);
+			if (copy) (draft.parts ??= {})[component + '@' + copy] = styles;
 		}
-		selectedId = block.id;
+		selectedId = copies[0].id;
+		if (copies[0].type === 'group') notice = 'Duplicated group and its components.';
 	}
 	function resetColors() {
 		changed();
@@ -1190,11 +1203,11 @@
 					{/if}
 					{#if selected}
 						<div class="inspect-group inspect-buttons">
-							{#if !sectionRegistry[selected.type].native && selected.type !== 'group'}<button
+							{#if !sectionRegistry[selected.type].native}<button
 									type="button"
 									class="ui-button"
-									disabled={busy || blocks.length >= 20}
-									onclick={duplicate}>Duplicate</button
+									disabled={busy || !canDuplicate}
+									onclick={duplicate}>{selected.type === 'group' ? 'Duplicate group' : 'Duplicate'}</button
 								>{/if}
 							{#if sectionRegistry[selected.type].required}
 								<button type="button" class="ui-button" disabled={busy} onclick={hideSection}>{selected.hidden ? 'Restore section' : 'Hide section'}</button>
