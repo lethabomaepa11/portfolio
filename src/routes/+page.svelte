@@ -21,7 +21,7 @@
 
 	const projects = $derived(pageData.caseStudies ?? []);
 	const featured = $derived(
-		['mosaic', 'mosaic-apps', 'nwu-vaal-gkss', 'compoundhabits']
+		['mosaic', 'mosaic-apps', 'nwu-vaal-gkss', 'compoundhabits', 'betterbudgets', 'competitionos', 'competition-os']
 			.map((key) => projects.find((p) => p.slug === key))
 			.filter(Boolean)
 	);
@@ -131,7 +131,7 @@
 		</section>
 	{/snippet}
 	{#snippet contactSection()}
-		<Contact {pageData} />
+		<Contact {pageData} home />
 	{/snippet}
 	{#if design}
 		{@const native = {

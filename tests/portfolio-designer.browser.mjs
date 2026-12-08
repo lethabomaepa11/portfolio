@@ -88,7 +88,7 @@ globalThis.fetch = async (input, init) => {
 	const href = input instanceof Request ? input.url : String(input);
 	if (href.startsWith('https://studio-fixture.supabase.co/')) {
 		if (href.includes('/rpc/verify_editor_session')) return Response.json(true);
-		if (href.includes('/rest/v1/projects')) return Response.json([project, habits, other]);
+		if (href.includes('/rest/v1/projects')) return Response.json([project, habits, {id:4,slug:'competitionos'}, {id:5,slug:'mosaictalent'}, other]);
 		if (href.includes('/rest/v1/info')) return Response.json([info]);
 		if (href.includes('/rest/v1/portfolio_profile_copy'))
 			return Response.json({ code: 'PGRST205' }, { status: 404 });
@@ -172,7 +172,7 @@ const web = http.createServer(async (req, res) => {
 		}
 		const file = resolve('build', '.' + url.pathname);
 		const mediaType =
-			mime[extname(file)] ?? { '.webp': 'image/webp', '.woff2': 'font/woff2' }[extname(file)];
+			mime[extname(file)] ?? { '.mp4': 'video/mp4', '.webp': 'image/webp', '.woff2': 'font/woff2' }[extname(file)];
 		if (file.startsWith(root) && mediaType) {
 			const bytes = await readFile(file).catch(() => null);
 			if (bytes) {
@@ -295,7 +295,7 @@ try {
 	);
 	assert.deepEqual(
 		await js(
-			"(()=>{const d=document.querySelector('iframe').contentDocument;return [!!d.querySelector('#experience [data-journey-scene] canvas'),!!d.querySelector('[data-portfolio-opening]'),!!d.querySelector('[data-portfolio-closing]')];})()"
+			"(()=>{const d=document.querySelector('iframe').contentDocument;return [!!d.querySelector('#experience [data-journey-scene] canvas, #experience [data-part=storydrawing-svg]'),!!d.querySelector('[data-portfolio-opening]'),!!d.querySelector('[data-portfolio-closing]')];})()"
 		),
 		[true, false, false]
 	);
@@ -371,8 +371,83 @@ try {
 	for (const path of ['/', '/projects', '/skills', '/experience', '/services', '/contact']) {
 		const response = await fetch(base + path);
 		assert.equal(response.status, 200, path);
-		assert.match(await response.text(), /data-part="site-brand"/);
+		const markup=await response.text();
+ assert.match(markup,/data-part="site-brand"/);
+ assert.equal((markup.match(/<h1\b/g)||[]).length,1,path+' primary heading');
 	}
+
+ const listing=await (await fetch(base+'/projects')).text();
+ assert.match(listing,/Used for a company tournament/);
+ assert.match(listing,/Being refocused/);
+ assert.match(listing,/headingfigure-svg/);
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await send('Page.navigate',{url:base+'/projects'});
+ await until(()=>js("!!document.querySelector('[data-part=headingfigure-svg]')"),'seated projects accent renders');
+ assert.ok(await js("document.querySelector('#main-content input[type=search]').getBoundingClientRect().width>250"),'mobile project search keeps a readable width');
+ await js("(()=>{const input=document.querySelector('#main-content input[type=search]');input.value='competition';input.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>js("document.querySelectorAll('[data-part=casestudycard-article]').length===1"),'project search matches the used project');
+ assert.ok((await js("document.querySelector('[data-part=casestudycard-h3]').textContent")).includes('Competition'));
+ await js("(()=>{const input=document.querySelector('#main-content input[type=search]');input.value='no such project';input.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>js("!!document.querySelector('[data-part=projects-no-results]')"),'empty search result is explained');
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+	const mediaPage = await (await fetch(base + '/projects/compoundhabits')).text();
+	assert.match(mediaPage, /projects\/compoundhabits\/overview.png/);
+	assert.match(mediaPage, /projects\/compoundhabits\/reading.mp4/);
+	assert.match(mediaPage, /projects\/compoundhabits\/confidence.mp4/);
+	assert.match(mediaPage, /preload="none"/);
+	assert.ok(!mediaPage.includes('autoplay'));
+	for (const asset of [
+		'overview.png',
+		'reading.mp4',
+		'confidence.mp4',
+		'reading-poster.png',
+		'confidence-poster.png'
+	]) {
+		const response = await fetch(base + '/projects/compoundhabits/' + asset);
+		assert.equal(response.status, 200, asset);
+		assert.ok((await response.arrayBuffer()).byteLength > 0, asset);
+	}
+
+	assert.equal((await fetch(base + '/projects/betterbudgets/website.png')).status, 200);
+	await send('Page.navigate', { url: base + '/projects/compoundhabits' });
+	await until(() => js("document.querySelectorAll('video').length===2"), 'project videos render');
+	await js("document.querySelectorAll('video').forEach(v=>v.load())");
+	await until(
+		() => js("[...document.querySelectorAll('video')].every(v=>v.readyState>=1&&v.videoWidth>0)"),
+		'both campaign videos decode'
+	);
+	await until(
+		() => js("document.querySelector('.case-study-detail__media img')?.naturalWidth>0"),
+		'project screenshot loads'
+	);
+
+await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'opening transition completes');
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+ await js("document.querySelector('.project-videos').scrollIntoView({block:'start'})");
+ await send('Page.captureScreenshot', { format: 'png' }).then(({ data }) =>
+		writeFile(join(out, 'project-media-desktop.png'), Buffer.from(data, 'base64'))
+	);
+	await send('Emulation.setDeviceMetricsOverride', {
+		width: 390,
+		height: 844,
+		deviceScaleFactor: 1,
+		mobile: false
+	});
+	assert.equal(await js('document.documentElement.scrollWidth<=innerWidth'), true);
+	assert.equal(
+		await js(
+			"getComputedStyle(document.querySelector('.video-grid')).gridTemplateColumns.split(' ').length"
+		),
+		1
+	);
+	await send('Page.captureScreenshot', { format: 'png' }).then(({ data }) =>
+		writeFile(join(out, 'project-media-mobile.png'), Buffer.from(data, 'base64'))
+	);
+	console.log(
+		'Verified screenshot, both decoded campaign videos, manual playback and mobile media layout. Media previews: ' +
+			out
+	);
+
 	const publicHtml = await (await fetch(base)).text();
 	assert.ok(!publicHtml.includes('Live unsaved preview topic'));
 	assert.ok(!publicHtml.includes('data-portfolio-block='));
@@ -383,6 +458,57 @@ try {
 		deviceScaleFactor: 1,
 		mobile: false
 	});
+
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ await js("sessionStorage.removeItem('portfolio-hiring-peek')");
+ const peekStart=Date.now();
+ await send('Page.navigate',{url:base+'/experience'});
+ await until(()=>js("!!document.querySelector('[data-journey-row=next]')"),'open story ending renders');
+ await js("document.querySelector('[data-journey-row=next]').scrollIntoView({block:'center',behavior:'instant'})");
+ await until(()=>js("document.querySelector('[data-journey-scene]')?.dataset.journeyScene==='next'"),'reduced-motion story follows the reader to the ending');
+ await until(()=>js("!!document.querySelector('[data-part=storydrawing-svg]')"),'2D ending renders');
+ assert.equal(await js("document.querySelector('[data-story-style]').dataset.storyStyle"),'illustrated');
+ assert.equal(await js("document.querySelector('[data-part=experience-ending-title]').textContent"),'Still curious. Ready for more.');
+ assert.equal(await js("document.querySelector('[data-part=experience-ending-link]').getAttribute('href')"),'/contact');
+ assert.equal(await js("!!document.querySelector('[data-part=livejourney-canvas].has-frame')"),false);
+ await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'story-ending.png'),Buffer.from(data,'base64')));
+
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await js("document.querySelector('[data-journey-row=next]').scrollIntoView({block:'center',behavior:'instant'})");
+ assert.equal(await js('document.documentElement.scrollWidth<=innerWidth'),true);
+ await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'story-ending-mobile.png'),Buffer.from(data,'base64')));
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+
+
+ await until(()=>js("!!document.querySelector('[data-part=storydrawing-svg]')"),'alternate illustrated story appears');
+ assert.equal(await js("!!document.querySelector('[data-part=livejourney-canvas]')"),false);
+ assert.equal(await js("getComputedStyle(document.querySelector('[data-part=storydrawing-svg] .eyes')).animationName"),'none');
+ await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'story-notebook-ending.png'),Buffer.from(data,'base64')));
+ await send('Emulation.setEmulatedMedia',{features:[]});
+ await until(()=>js("document.querySelector('[data-part=storydrawing-root]').classList.contains('animated')"),'illustrated motion enables when permitted');
+ await js("document.querySelector('[data-part=storydrawing-pause]').click()");
+ assert.equal(await js("document.querySelector('[data-part=storydrawing-root]').classList.contains('animated')"),false);
+ assert.equal(await js("!!document.querySelector('[data-part=livejourney-canvas]')"),false);
+
+
+ assert.equal(await js("!!document.querySelector('[data-part=hiringpeek-root]')"),false);
+ await until(()=>js("!!document.querySelector('[data-part=hiringpeek-root]')"),'hiring enquiry waits for visible reading time');
+ assert.ok(Date.now()-peekStart>=19_500);
+ assert.equal(await js("document.querySelector('[data-part=hiringpeek-question]').textContent"),'Are you hiring for junior roles?');
+ assert.equal(await js("sessionStorage.getItem('portfolio-hiring-peek')"),'shown');
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ assert.equal(await js('document.documentElement.scrollWidth<=innerWidth'),true);
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'hiring-peek-mobile.png'),Buffer.from(data,'base64')));
+ await js("document.querySelector('[data-part=hiringpeek-dismiss]').click()");
+ assert.equal(await js("!!document.querySelector('[data-part=hiringpeek-root]')"),false);
+ await send('Page.navigate',{url:base+'/skills'});
+ await until(()=>js("!!document.querySelector('main')"),'visit continues after dismissal');
+ assert.equal(await js("!!document.querySelector('[data-part=hiringpeek-root]')"),false);
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await send('Emulation.setEmulatedMedia',{features:[]});
+ console.log('Verified 20-second hiring delay, mobile fit, dismissal and visit persistence.');
+  console.log('Verified open ending, contact link and matching reduced-motion artwork. Story preview: '+out);
 	await send('Page.navigate', { url: base + '/editor' });
 	await until(
 		() =>
@@ -423,6 +549,13 @@ try {
 			),
 		'undo component style'
 	);
+
+ await js("document.querySelector('button[aria-label=\"Show page settings\"]')?.click()");
+ await until(()=>js("!!document.getElementById('hiring-target-role')"),'hiring prompt settings available');
+ await js("(()=>{const input=document.getElementById('hiring-target-role');input.value='graduate';input.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await until(()=>js("document.querySelector('iframe').contentDocument.querySelector('[data-part=hiringpeek-question]')?.textContent.includes('graduate roles')"),'target role updates the shared preview');
+ await js("document.querySelector('button[aria-label=Undo]').click()");
+ await until(()=>js("document.querySelector('iframe').contentDocument.querySelector('[data-part=hiringpeek-question]')?.textContent.includes('junior roles')"),'undo restores role wording');
 	const pickZoom = (value) =>
 		js(
 			"(()=>{const el=document.querySelector('#designer-zoom');el.value=" +

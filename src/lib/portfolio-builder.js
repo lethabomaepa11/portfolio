@@ -1,3 +1,4 @@
+import { normalizeHiringPrompt } from './hiring-prompt.js';
 import { isWorkspacePart, normalizeParts } from './part-styles.js';
 // Persist stable keys and plain settings, never component names, HTML or code.
 export const sectionRegistry = {
@@ -352,7 +353,8 @@ export function normalizeDesign(input, { publish = false } = {}) {
 	if (!keepsAnchors(pages.home) || (pages['home-profile'] && !keepsAnchors(pages['home-profile'])))
 		throw new Error('Keep the sections used by navigation on each home layout.');
 	const parts = normalizeParts(input.parts);
-	return { palette, topics, pages, ...(Object.keys(parts).length ? { parts } : {}) };
+	const hiringPrompt = normalizeHiringPrompt(input.hiringPrompt);
+ return { palette, topics, pages, ...(hiringPrompt ? { hiringPrompt } : {}), ...(Object.keys(parts).length ? { parts } : {}) };
 }
 export function publicLayout(design) {
 	if (!design?.parts) return design;

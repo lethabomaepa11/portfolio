@@ -5,18 +5,19 @@ const catalog = [
 		'GKSS chapter portal',
 		'Student project',
 		'Built in 2025',
-		'I built a portal for the Geekulcha Student Society at NWU Vaal to bring events and member activities together.',
-		'I wanted other chapters to be able to run their own copy. I prepared self-hosting documentation for that purpose.',
+		'I built a student society portal that brings member activities and events into one place, with a reusable setup for other chapters.',
+		'The portal grew out of my work with the Geekulcha Student Society at NWU Vaal. I brought its activities into a shared application and prepared self-hosting documentation so another chapter could set up its own copy.',
 		['SvelteKit', 'Supabase', 'Tailwind CSS'],
-		'nwu_vaal_gkss'
+		'nwu_vaal_gkss',
+		'https://nwu-vaal-gkss.netlify.app/'
 	],
 	[
 		'mosaic',
 		'Mosaic',
 		'Developer tools',
 		'In development',
-		'Mosaic is an ecosystem for building applications in code, visually or from a written brief.',
-		'Mosaic Framework connects TypeScript models, APIs and forms. Developers can use the CLI or design pages in Studio. In Mosaic Cloud, I’ve been testing how a prompt becomes an application specification that can be checked and previewed.',
+		'I’m building Mosaic, an application development ecosystem that connects a TypeScript framework, visual Studio and cloud workspace for turning requirements into working previews.',
+		'Mosaic Framework connects domain models, database migrations, APIs and forms. Its CLI scaffolds applications, while Studio provides visual editing. Mosaic Cloud adds a workflow from a written brief to a structured specification and application preview. I’m developing the ecosystem around a shared application model so code, visual tools and generation can work together.',
 		['TypeScript', 'Svelte', 'Hono', 'PostgreSQL'],
 		'mosaic-apps',
 		'https://cloud.mosaictalent.co.za/'
@@ -26,8 +27,8 @@ const catalog = [
 		'CompoundHabits',
 		'Personal project',
 		'In development',
-		'I’m working on a habit journal that lets people describe what they did in their own words.',
-		'A written reflection becomes suggested entries that users can review before saving. The app also supports planning future tasks and signing in without a password.',
+		'I’m developing a habit journal that turns everyday reflections into reviewable activity entries, with server validation and safeguards against duplicate saves.',
+		'Users write a reflection and receive suggested activities to review before saving. The server validates structured proposals and record ownership before writing data. Transactional, idempotent saves address a practical failure case where a repeated request could otherwise count the same activity twice.',
 		['SvelteKit', 'Node.js', 'TypeScript'],
 		'compoundhabits',
 		'https://compoundhabits.mosaictalent.co.za/'
@@ -37,8 +38,8 @@ const catalog = [
 		'BetterBudgets',
 		'Personal project',
 		'Project snapshot',
-		'A budgeting project with a spending plan and views for income, expenses and upcoming payments.',
-		'The budgeting screen lets someone set a plan and compare it with their recorded spending.',
+		'A personal budgeting application that brings planned spending, recorded expenses and upcoming payments into one view.',
+		'The application connects a spending plan with income, expenses and recurring payments so users can compare their intentions with recorded spending. The focus is a clear view of financial commitments and day-to-day budgeting.',
 		['Next.js', 'TypeScript'],
 		'betterbudgets',
 		'https://betterbudgets.vercel.app/'
@@ -47,9 +48,9 @@ const catalog = [
 		'competitionos',
 		'CompetitionOS',
 		'Competition management',
-		'Project snapshot',
-		'A project for organising competitions and following results.',
-		'Organisers manage fixtures and results. Teams and spectators can follow the competition through public views.',
+		'Used for a company tournament',
+		'A competition management application I used for my company’s FIFA tournament. It connects fixtures, scoring and progression with public results.',
+		'Organisers manage competition setup and results, while teams and spectators use public competition views. Domain services separate competition rules, standings and progression from the interface, making those rules easier to follow as events move between stages.',
 		['Next.js', 'TypeScript'],
 		'competition-os',
 		'https://compete-za.vercel.app/'
@@ -58,9 +59,9 @@ const catalog = [
 		'mosaictalent',
 		'MosaicTalent',
 		'Developer collaboration',
-		'Project snapshot',
-		'A collaboration project for developers looking for teammates and projects.',
-		'Developer profiles connect project descriptions, skills and repository links, giving potential collaborators a way to explore each other’s work.',
+		'Being refocused',
+		'I’m refocusing MosaicTalent on aspiring developers, helping them practise teamwork and develop their skills before entering industry.',
+		'I initially built MosaicTalent for HR teams and developers. I’m now narrowing its focus to aspiring developers who need experience working with others before their first industry role. I struggled with communication in a team, and that experience shaped the direction. The aim is to give developers a place to practise collaboration and strengthen their skills through shared projects.',
 		['C#', 'ASP.NET Core', 'TypeScript'],
 		'mosaic-talent',
 		'https://mosaictalent.co.za/'
@@ -70,13 +71,101 @@ const catalog = [
 		'CoLearnSpace',
 		'Learning',
 		'Project snapshot',
-		'A learning project that connects courses with challenges and a space to share projects.',
-		'The portal groups courses, practical challenges and projects so learners can move between lessons and practice.',
+		'A learning application that connects lessons with practical challenges, progress tracking and community feedback.',
+		'Learners can move from course material to challenges, record progress and share work for feedback. Public reading is open, while contributions and progress require an account. The application treats offline reading and authenticated actions differently so private data and writes stay out of the public cache.',
 		['SvelteKit', 'TypeScript'],
 		'colearnspace',
 		'https://colearn.mosaictalent.co.za/'
 	]
 ];
+const caseStudyNotes = {
+	'nwu-vaal-gkss': {
+		problem: 'Student society activities needed a shared home for members and events.',
+		contributions: [
+			'Built the NWU Vaal chapter portal as a student project.',
+			'Prepared documentation for other chapters to host their own copy.'
+		],
+		decisions: [
+			'Kept reuse and self-hosting part of the project scope, with setup documentation alongside the application.'
+		]
+	},
+	mosaic: {
+		problem:
+			'Application development repeats the work of connecting a domain model to storage, APIs and interfaces. I’m exploring how a framework and cloud workspace can share that work.',
+		contributions: [
+			'Developing a TypeScript framework with a CLI and visual Studio.',
+			'Developing Mosaic Cloud to translate a brief into a structured application specification and preview.'
+		],
+		decisions: [
+			'Compile a structured specification into application metadata so generated output can be inspected and validated.',
+			'Check generated specifications and exercise data operations against a temporary server before showing a preview.'
+		]
+	},
+	compoundhabits: {
+		image: '/projects/compoundhabits/overview.png',
+		imageAlt:
+			'CompoundHabits overview with natural-language entry, recent activities and habit progress.',
+		imageCaption: 'CompoundHabits application overview.',
+		videos: [
+			{
+				src: '/projects/compoundhabits/reading.mp4',
+				poster: '/projects/compoundhabits/reading-poster.png',
+				title: 'From reflection to reading activity',
+				description:
+					'Silent marketing demonstration. A lunch-break reflection becomes a suggested Reading activity. The user reviews it, saves it and sees the journal entry. Uses illustrative records and AI responses.'
+			},
+			{
+				src: '/projects/compoundhabits/confidence.mp4',
+				poster: '/projects/compoundhabits/confidence-poster.png',
+				title: 'Turn an intention into a habit',
+				description:
+					'Silent marketing demonstration. A user describes wanting to ask one question in each team meeting, reviews the proposed habit and saves it. The new habit starts with no activity logged. Uses illustrative records and AI responses.'
+			}
+		],
+		problem:
+			'Recording activity can become extra work. Natural-language capture needs a way to handle uncertain interpretations and repeated save requests.',
+		contributions: [
+			'Developing a reflection-to-activity workflow with review before saving.',
+			'Implementing server-side proposal validation, ownership checks and transactional saves.'
+		],
+		decisions: [
+			'Keep AI interpretation separate from database writes. The server validates a stored proposal before saving it.',
+			'Make saves idempotent so retrying an entry does not create duplicate activity.'
+		]
+	},
+	betterbudgets: {
+		image: '/projects/betterbudgets/website.png',
+		imageAlt: 'BetterBudgets website with its budgeting introduction and Open my budget action.',
+		imageCaption: 'BetterBudgets website.',
+		problem:
+			'A spending total alone does not show how recorded expenses compare with a plan or upcoming commitments.'
+	},
+	competitionos: {
+		contributions: ['Used CompetitionOS for an internal company FIFA tournament.'],
+		problem:
+			'Competition setup, registrations and results need to remain connected as an event progresses.',
+		decisions: [
+			'Keep standings and progression logic in domain services, separate from presentation.'
+		]
+	},
+	mosaictalent: {
+		problem:
+			'Learning to code individually does not provide the same practice as communicating and contributing within a team. My own difficulty with team communication motivated this change in direction.',
+		contributions: [
+			'Built the initial application for HR teams and developers.',
+			'Now refocusing the product on aspiring developers and preparation for working in a team.'
+		],
+		decisions: ['Keep frontend account context aligned with tenant-aware backend requests.']
+	},
+	colearnspace: {
+		problem:
+			'Learning material is more useful when learners can apply it, track progress and receive feedback.',
+		decisions: [
+			'Allow public reading while requiring an account for contributions and personal progress.',
+			'Cache public learning material separately from authenticated pages and API requests.'
+		]
+	}
+};
 export const projectCatalog = catalog.map(
 	([slug, title, type, status, summary, solution, stack, repo, demoUrl]) => ({
 		slug,
@@ -86,16 +175,14 @@ export const projectCatalog = catalog.map(
 		summary,
 		solution,
 		stack,
+		...caseStudyNotes[slug],
 		githubUrl: repo ? 'https://github.com/lethabomaepa11/' + repo : null,
 		demoUrl: demoUrl ?? null,
 		...(slug === 'mosaic'
 			? {
 					focus: 'Mosaic Framework and Mosaic Cloud',
 					rationale:
-						'I’m exploring two ways to build the same application. Developers can use the framework and visual Studio, or start with a brief in Mosaic Cloud and inspect the generated preview.',
-					decisions: [
-						'The cloud workflow checks the generated specification and runs data operations against a temporary server before showing the preview.'
-					],
+						'I’m connecting framework development, visual editing and cloud generation around a shared application model, with validation between a written brief and its preview.',
 					docsUrl: 'https://docs-mosaic-apps.vercel.app/'
 				}
 			: {})
@@ -119,7 +206,7 @@ export function publicProjects(rows) {
 				...project,
 				id: row.id,
 				slug: row.slug,
-				image,
+				image: project.image ?? image,
 				description: project.summary,
 				technologies: project.stack
 			}

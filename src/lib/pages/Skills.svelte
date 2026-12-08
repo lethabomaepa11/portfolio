@@ -17,7 +17,7 @@
 		<div data-part="skills-section-heading" class="section-heading">
 			<div data-part="skills-div">
 				<p data-part="skills-eyebrow" class="eyebrow">Technical capabilities</p>
-				<h2 data-part="skills-h2">Skills and learning</h2>
+				<h1 data-part="skills-h2">Skills and learning</h1>
 				<p data-part="skills-p">My day-to-day engineering work, personal projects and what I’m learning.</p>
 			</div>
 		</div>

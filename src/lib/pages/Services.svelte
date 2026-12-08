@@ -14,7 +14,7 @@
 			<p data-part="services-text-xs" class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
 				Engineering practice
 			</p>
-			<h2 data-part="services-mt-2" class="mt-2 text-2xl font-bold md:text-3xl">How I work with a team</h2>
+			<h1 data-part="services-mt-2" class="mt-2 text-2xl font-bold md:text-3xl">How I work with a team</h1>
 			<p data-part="services-mt-3" class="mt-3 max-w-2xl text-sm text-muted-foreground">
 				My contributions at different stages of a software project.
 			</p>

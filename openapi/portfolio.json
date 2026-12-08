@@ -239,11 +239,31 @@
               "group"
             ]
           },
-          "hidden": { "type": "boolean" },
-          "parent": { "type": "string" },
-          "layout": { "type": "string", "enum": ["stack", "columns"] },
-          "destination": { "type": "string", "maxLength": 512 },
-          "variant": { "type": "string", "enum": ["primary", "outline", "link"] },
+          "hidden": {
+            "type": "boolean"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "stack",
+              "columns"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "outline",
+              "link"
+            ]
+          },
           "heading": {
             "type": "string"
           },
@@ -411,6 +431,23 @@
                 }
               }
             }
+          },
+          "hiringPrompt": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "targetRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "enabled",
+              "targetRole"
+            ]
           }
         },
         "required": [
@@ -683,6 +720,47 @@
           },
           "docsUrl": {
             "type": "string"
+          },
+          "problem": {
+            "type": "string"
+          },
+          "imageAlt": {
+            "type": "string"
+          },
+          "imageCaption": {
+            "type": "string"
+          },
+          "contributions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string"
+                },
+                "poster": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "src",
+                "poster",
+                "title",
+                "description"
+              ]
+            }
           }
         },
         "required": [

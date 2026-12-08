@@ -69,6 +69,9 @@ export const portfolioResponseDesignPagesBlogDetailItemDestinationMax = 512;
 export const portfolioResponseDesignPagesBlogDetailItemLimitMin = 1;
 export const portfolioResponseDesignPagesBlogDetailItemLimitMax = 6;
 
+export const portfolioResponseDesignHiringPromptTargetRoleMin = 1;
+export const portfolioResponseDesignHiringPromptTargetRoleMax = 64;
+
 
 export const PortfolioResponse = zod.object({
   "success": zod.literal(true),
@@ -106,7 +109,17 @@ export const PortfolioResponse = zod.object({
   "focus": zod.string().optional(),
   "rationale": zod.string().optional(),
   "decisions": zod.array(zod.string()).optional(),
-  "docsUrl": zod.string().optional()
+  "docsUrl": zod.string().optional(),
+  "problem": zod.string().optional(),
+  "imageAlt": zod.string().optional(),
+  "imageCaption": zod.string().optional(),
+  "contributions": zod.array(zod.string()).optional(),
+  "videos": zod.array(zod.object({
+  "src": zod.string(),
+  "poster": zod.string(),
+  "title": zod.string(),
+  "description": zod.string()
+})).optional()
 })),
   "caseStudies": zod.array(zod.object({
   "id": zod.union([zod.string(),zod.int()]),
@@ -125,7 +138,17 @@ export const PortfolioResponse = zod.object({
   "focus": zod.string().optional(),
   "rationale": zod.string().optional(),
   "decisions": zod.array(zod.string()).optional(),
-  "docsUrl": zod.string().optional()
+  "docsUrl": zod.string().optional(),
+  "problem": zod.string().optional(),
+  "imageAlt": zod.string().optional(),
+  "imageCaption": zod.string().optional(),
+  "contributions": zod.array(zod.string()).optional(),
+  "videos": zod.array(zod.object({
+  "src": zod.string(),
+  "poster": zod.string(),
+  "title": zod.string(),
+  "description": zod.string()
+})).optional()
 })),
   "careerHighlights": zod.array(zod.object({
   "id": zod.string(),
@@ -367,7 +390,11 @@ export const PortfolioResponse = zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(portfolioResponseDesignHiringPromptTargetRoleMin).max(portfolioResponseDesignHiringPromptTargetRoleMax)
+}).optional()
 }),
   "services": zod.array(zod.object({
   "title": zod.string(),

@@ -69,6 +69,9 @@ export const designWriteRequestDraftPagesBlogDetailItemDestinationMax = 512;
 export const designWriteRequestDraftPagesBlogDetailItemLimitMin = 1;
 export const designWriteRequestDraftPagesBlogDetailItemLimitMax = 6;
 
+export const designWriteRequestDraftHiringPromptTargetRoleMin = 1;
+export const designWriteRequestDraftHiringPromptTargetRoleMax = 64;
+
 
 export const DesignWriteRequest = zod.object({
   "action": zod.enum(['save', 'publish', 'restore']),
@@ -264,7 +267,11 @@ export const DesignWriteRequest = zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(designWriteRequestDraftHiringPromptTargetRoleMin).max(designWriteRequestDraftHiringPromptTargetRoleMax)
+}).optional()
 }).optional()
 })
 

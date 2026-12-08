@@ -27,7 +27,8 @@ test('only reviewed project fields are public', () => {
 		{ title: 'CompetitionOS', slug: 'competitionos', problem: 'Original', image: 'existing' }
 	]);
 	assert.equal(rows.length, 1);
-	assert.equal(rows[0].problem, undefined);
+	assert.notEqual(rows[0].problem, 'Original');
+ assert.ok(rows[0].problem);
 	assert.equal(rows[0].image, null);
 	assert.deepEqual(
 		publicProjects([

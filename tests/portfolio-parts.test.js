@@ -18,7 +18,7 @@ test('public template elements have unique registered component IDs', () => {
 			continue;
 		function visit(node) {
 			if (!node || typeof node !== 'object') return;
-			if (node.type === 'RegularElement') {
+			if (['RegularElement', 'SvelteElement'].includes(node.type)) {
 				const id = node.attributes.find((a) => a.name === 'data-part')?.value?.[0]?.data;
 				if (id) ids.push(id);
 				else

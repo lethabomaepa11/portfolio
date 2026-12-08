@@ -7,7 +7,7 @@
 	import { AlertTriangle, CheckCheckIcon, Github, Linkedin, Loader2, Send } from 'lucide-svelte';
 	import { fade } from 'svelte/transition';
 
-	let { layerRoute, pageData } = $props();
+	let { layerRoute, pageData, home=false } = $props();
 	const info = $derived(pageData?.info ?? {});
 
 	let enquiry = $state('');
@@ -92,7 +92,7 @@
 	<div data-part="contact-panel" class="panel">
 		<PortfolioRouteLayers route={layerRoute} parts={{ 'contact-details': contactDetails }}>
 			<p data-part="contact-text-xs" class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Contact</p>
-			<h2 data-part="contact-mt-2" class="mt-2 text-2xl font-bold md:text-3xl">Start a conversation</h2>
+			<svelte:element this={home?'h2':'h1'} data-part="contact-mt-2" class="mt-2 text-2xl font-bold md:text-3xl">Start a conversation</svelte:element>
 			<p data-part="contact-mt-3" class="mt-3 max-w-2xl text-sm text-muted-foreground">
 				Send a message about my work, a role or a project you’d like to discuss.
 			</p>

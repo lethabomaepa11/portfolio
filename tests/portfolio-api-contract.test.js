@@ -20,7 +20,8 @@ const revision = '00000000-0000-4000-8000-000000000001';
 
 const fixture = () => {
 	const design = defaultDesign([{ title: 'Example', detail: 'A real topic' }]);
-	design.pages.home.push(
+	design.hiringPrompt={enabled:true,targetRole:'junior'};
+ design.pages.home.push(
 		{
 			id: 'binding-1',
 			type: 'text',

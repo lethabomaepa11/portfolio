@@ -1,13 +1,13 @@
 <script>
 	import PortfolioRouteLayers from '$lib/components/portfolio/PortfolioRouteLayers.svelte';
 	import { onMount } from 'svelte';
-	import LiveJourney from '$lib/journey/LiveJourney.svelte';
+	import StoryIllustration from '$lib/journey/StoryIllustration.svelte';
+	import { storyEnding } from '$lib/journey/growth.js';
 	import { ArrowUpRight, BriefcaseBusiness, Code2, GraduationCap, Users } from 'lucide-svelte';
 
 	let { layerRoute, pageData, home = false } = $props();
 	let list = $state(null);
 	let motion = $state(false);
-	let hasLiveFrame = $state(false);
 	let active = $state(0);
 	let progress = $state(0);
 	let seen = $state(new Set());
@@ -73,11 +73,12 @@
 			file: 'graduate.webp',
 			label: 'Working as a graduate engineer',
 			details: 'C# · ABP · Enterprise software'
-		}
+		},
+		{ ...storyEnding, file: 'next.webp' }
 	];
-	const chapterProgress = $derived(Math.min(1, Math.max(0, progress * (count - 1) - active)));
+	const chapterProgress = $derived(Math.min(1, Math.max(0, progress * count - active)));
 	const scene = $derived.by(() => {
-		const chapter = highlights[active]?.id;
+		const chapter = active >= count ? 'next' : highlights[active]?.id;
 		const key = chapter === 'hackathons' && chapterProgress > 0.55 ? 'mentoring' : chapter;
 		return scenes.findIndex((frame) => frame.key === key);
 	});
@@ -114,7 +115,7 @@
 			}
 		};
 		const requestMeasure = () => {
-			if (!tick && motion) tick = requestAnimationFrame(measure);
+			if (!tick) tick = requestAnimationFrame(measure);
 		};
 		const preference = () => {
 			motion = !media.matches;
@@ -122,7 +123,6 @@
 			if (!motion) {
 				cancelAnimationFrame(tick);
 				tick = 0;
-				return;
 			}
 			observer = new IntersectionObserver(
 				(changes) => {
@@ -152,11 +152,22 @@
 	});
 </script>
 
-<section data-part="experience-journey" id="experience" class="journey" class:home class:motion aria-labelledby="journey-title">
+<section
+	data-part="experience-journey"
+	id="experience"
+	class="journey"
+	class:home
+	class:motion
+	aria-labelledby="journey-title"
+>
 	<PortfolioRouteLayers route={layerRoute} parts={{ timeline }}>
 		<header data-part="experience-journey-heading" class="journey-heading">
-			<p data-part="experience-eyebrow" class="eyebrow"><span data-part="experience-span"></span> Career journey</p>
-			<h2 data-part="experience-h2" id="journey-title">{home ? 'My story so far' : 'Experience and education'}</h2>
+			<p data-part="experience-eyebrow" class="eyebrow">
+				<span data-part="experience-span"></span> Career journey
+			</p>
+			<svelte:element this={home?'h2':'h1'} data-part="experience-h2" class="journey-title" id="journey-title">
+				{home ? 'My story so far' : 'Experience and education'}
+			</svelte:element>
 			<p data-part="experience-lede" class="lede">
 				{home
 					? 'From writing my first websites on a phone in high school to building enterprise software as a graduate engineer.'
@@ -169,39 +180,31 @@
 		{#if count}
 			<div data-part="experience-journey-body" class="journey-body">
 				<figure data-part="experience-motif" class="motif">
-					<div data-part="experience-illustrated-stage" class="illustrated-stage" data-journey-scene={scenes[visibleScene].key}>
-						<LiveJourney
-							frame={scenes[visibleScene]}
-							{progress}
-							enabled={motion}
-							bind:hasFrame={hasLiveFrame}
-						/>
-						{#if !hasLiveFrame}
-							<div data-part="experience-stage-art" class="stage-art" aria-hidden="true">
-								{#each scenes as frame, i (frame.file)}
-									<img data-part="experience-stage-frame"
-										class="stage-frame"
-										class:visible={i === visibleScene}
-										src={'/journey/rendered/' + frame.file}
-										alt=""
-										width="560"
-										height="490"
-										loading="lazy"
-										decoding="async"
-									/>
-								{/each}
-							</div>
-						{/if}
+					<div
+						data-part="experience-illustrated-stage"
+						class="illustrated-stage"
+						data-journey-scene={scenes[visibleScene].key}
+						data-story-style="illustrated"
+					>
+						<StoryIllustration frame={scenes[visibleScene]} {progress} enabled={motion} />
 					</div>
 					<figcaption data-part="experience-stage-meta" class="stage-meta">
 						<div data-part="experience-chapter-count" class="chapter-count" aria-hidden="true">
 							<span data-part="experience-span-2">CHAPTER</span>
-							<strong data-part="experience-strong">{chapterNumber(active)}</strong>
-							<span data-part="experience-chapter-total" class="chapter-total">/ {String(count).padStart(2, '0')}</span>
+							<strong data-part="experience-strong"
+								>{active >= count ? 'NEXT' : chapterNumber(active)}</strong
+							>
+							{#if active < count}<span data-part="experience-chapter-total" class="chapter-total"
+									>/ {String(count).padStart(2, '0')}</span
+								>{/if}
 						</div>
-						<div data-part="experience-stage-label" class="stage-label" aria-hidden="true">{scenes[visibleScene].label}</div>
+						<div data-part="experience-stage-label" class="stage-label" aria-hidden="true">
+							{scenes[visibleScene].label}
+						</div>
 						{#key visibleScene}
-							<span data-part="experience-stage-detail" class="stage-detail" aria-hidden="true">{scenes[visibleScene].details}</span>
+							<span data-part="experience-stage-detail" class="stage-detail" aria-hidden="true"
+								>{scenes[visibleScene].details}</span
+							>
 						{/key}
 					</figcaption>
 				</figure>
@@ -209,30 +212,47 @@
 				<ol data-part="experience-journey-list" class="journey-list" bind:this={list}>
 					{#each highlights as experience, index (experience.id)}
 						{@const Icon = iconFor(experience.category)}
-						<li data-part="experience-journey-row" data-record={experience.id}
+						<li
+							data-part="experience-journey-row"
+							data-record={experience.id}
 							class="journey-row"
 							class:reached={motion && index <= active}
 							class:current={motion && index === active}
 							class:seen={seen.has(experience.id)}
 							data-journey-row={experience.id}
-							style:--rail-step={index === count - 1
-								? 0
-								: Math.max(0, Math.min(1, progress * (count - 1) - index))}
+							style:--rail-step={Math.max(0, Math.min(1, progress * count - index))}
 						>
-							{#if index !== count - 1}<span data-part="experience-rail-segment" class="rail-segment" aria-hidden="true"
-									><span data-part="experience-span-3"></span></span
-								>{/if}
-							<span data-part="experience-waypoint" class="waypoint" aria-hidden="true"><Icon size={16} strokeWidth={1.8} /></span>
+							<span data-part="experience-rail-segment" class="rail-segment" aria-hidden="true"
+								><span data-part="experience-span-3"></span></span
+							>
+							<span data-part="experience-waypoint" class="waypoint" aria-hidden="true"
+								><Icon size={16} strokeWidth={1.8} /></span
+							>
 							<article data-part="experience-article">
 								<div data-part="experience-journey-meta" class="journey-meta">
-									<span data-part="experience-index" class="index" aria-hidden="true">{chapterNumber(index)}</span>
-									{#if experience.dates}<span data-part="experience-dates" class="dates">{experience.dates}</span>{/if}
-									{#if experience.category}<span data-part="experience-category" class="category">{experience.category}</span>{/if}
+									<span data-part="experience-index" class="index" aria-hidden="true"
+										>{chapterNumber(index)}</span
+									>
+									{#if experience.dates}<span data-part="experience-dates" class="dates"
+											>{experience.dates}</span
+										>{/if}
+									{#if experience.category}<span data-part="experience-category" class="category"
+											>{experience.category}</span
+										>{/if}
 								</div>
 								<h3 data-part="experience-h3">{experience.title}</h3>
-								{#if experience.organization}<p data-part="experience-org" class="org">{experience.organization}</p>{/if}
-								{#if experience.description}<p data-part="experience-description" class="description">{experience.description}</p>{/if}
-								{#if experience.proof}<p data-part="experience-proof" class="proof">{experience.proof}</p>{/if}
+								{#if experience.organization}<p data-part="experience-org" class="org">
+										{experience.organization}
+									</p>{/if}
+								{#if experience.description}<p
+										data-part="experience-description"
+										class="description"
+									>
+										{experience.description}
+									</p>{/if}
+								{#if experience.proof}<p data-part="experience-proof" class="proof">
+										{experience.proof}
+									</p>{/if}
 								{#if experience.links?.length}
 									<ul data-part="experience-journey-links" class="journey-links">
 										{#each experience.links as link, i (i)}
@@ -247,6 +267,26 @@
 							</article>
 						</li>
 					{/each}
+					<li
+						data-part="experience-ending"
+						data-journey-row="next"
+						class="journey-row story-ending"
+						class:current={motion && active === count}
+					>
+						<div data-part="experience-ending-marker" class="waypoint" aria-hidden="true">
+							<ArrowUpRight size={18} />
+						</div>
+						<article data-part="experience-ending-copy">
+							<p data-part="experience-ending-eyebrow" class="eyebrow">The next chapter</p>
+							<h3 data-part="experience-ending-title">Still curious. Ready for more.</h3>
+							<p data-part="experience-ending-description" class="description">
+								{storyEnding.details}
+							</p>
+							<a data-part="experience-ending-link" href="/contact"
+								>Let’s build what comes next <ArrowUpRight size={14} /></a
+							>
+						</article>
+					</li>
 				</ol>
 			</div>
 		{/if}
@@ -254,6 +294,19 @@
 </section>
 
 <style>
+	.story-ending {
+		padding-top: 2.5rem;
+	}
+	.story-ending h3 {
+		font-size: clamp(1.3rem, 3vw, 1.9rem);
+	}
+	.story-ending a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-top: 1rem;
+		color: var(--accent);
+	}
 	.journey {
 		--accent: var(--portfolio-accent, hsl(var(--primary)));
 		--ink: hsl(var(--foreground));
@@ -285,7 +338,7 @@
 		height: 1px;
 		background: currentColor;
 	}
-	h2 {
+ .journey-title {
 		margin: 0.65rem 0 0.7rem;
 		font-size: clamp(2.2rem, 5.6vw, 4.5rem);
 		font-weight: 680;
@@ -309,7 +362,7 @@
 	.motif {
 		position: sticky;
 		top: 7rem;
-		max-width: 21rem;
+		max-width: 24rem;
 		color: var(--accent);
 	}
 	.illustrated-stage {
@@ -317,26 +370,8 @@
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
-		background: transparent;
-	}
-	.stage-art {
-		position: absolute;
-		inset: 1%;
-		mask-image: radial-gradient(ellipse 51% 49% at 50% 54%, black 37%, transparent 99%);
-	}
-	.stage-frame {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: center;
-		opacity: 0;
-		transform: scale(1.025);
-	}
-	.stage-frame.visible {
-		opacity: 1;
-		transform: scale(1);
+		background: hsl(var(--muted) / 0.35);
+		border-radius: 1rem;
 	}
 	.stage-meta {
 		display: grid;
@@ -499,11 +534,6 @@
 		.motion .chapter-count {
 			display: flex;
 		}
-		.motion .stage-frame {
-			transition:
-				opacity 0.42s ease,
-				transform 0.54s cubic-bezier(0.2, 0.75, 0.25, 1);
-		}
 
 		.motion .stage-detail {
 			animation: enter-stage 0.48s ease-out both;
@@ -557,13 +587,13 @@
 			align-items: center;
 			gap: 0.7rem;
 			max-width: none;
-			min-height: 5.5rem;
+			min-height: 7rem;
 			margin: 0;
 			background: hsl(var(--background));
 			border-bottom: 1px solid var(--line);
 		}
 		.illustrated-stage {
-			width: 6.65rem;
+			width: 8.5rem;
 			flex: none;
 		}
 		.stage-meta {

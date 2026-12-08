@@ -1,14 +1,17 @@
 # Portfolio journey artwork
 
-Render all scenes with Blender 4.3+ from the repository root:
+The live story uses an articulated Three.js character in src/lib/journey/character.js and the scene in src/lib/journey/live-scene.js. Facial shape, short textured hair, skin tone and the final dark collared shirt were guided by the owner's supplied portrait. The original photograph is kept outside this repository.
 
-```sh
-JOURNEY_RENDER_DIR=/tmp/portfolio-journey-frames blender -b --python-exit-code 1 -P tools/journey-art/render.py
-for image in /tmp/portfolio-journey-frames/*.png; do
-  convert "$image" -strip -quality 83 "static/journey/rendered/$(basename "$image" .png).webp"
-done
-```
+The same character appears throughout the story. Stature, movement timing and posture progress across the chapters. Hands use two-segment inverse kinematics. Feet remain grounded, and the ending performs a single step before settling. The ending is an invitation, separate from employment history.
 
-To render just one chapter, add `-- loopy` or another chapter key after the script path. The website only ships rendered WebP images, not Blender or the source mesh.
+Regenerate the eleven still images from the same renderer by running node tools/journey-art/capture.mjs from the repository root. Install playwright-core in a separate tooling directory if it is unavailable. JOURNEY_PLAYWRIGHT can point to that installation.
 
-The laptop mesh is from [Kenney's Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 1.0, retrieved from the [Tiny Game Engine mirror](https://github.com/Hidencod/tge-assets/tree/main/packs/furniture-kit). Other geometry and lighting are defined in the render script.
+The capture tool requires a Playwright-supported Microsoft Edge installation. Set JOURNEY_RENDER_DIR to export to a different folder. It starts a localhost-only Vite page and exports WebP frames. It does not change portfolio records or contact external application services.
+
+tools/journey-art/render.py is the previous Blender illustration pipeline. The current fallback images come from capture.mjs so live and reduced-motion characters remain consistent.
+
+The laptop mesh is from [Kenney's Furniture Kit](https://kenney.nl/assets/furniture-kit), CC0 1.0. Character geometry and animation are authored in this repository.
+
+The public story now uses only the original SVG notebook artwork in src/lib/journey/StoryIllustration.svelte. It pauses outside the viewport and when the page is hidden, and respects reduced-motion preferences. The earlier 3D renderer and captures remain in the repository for reference and are not mounted by the public story.
+
+Run node tools/journey-art/capture-illustration.mjs to capture all eleven illustrated chapters to a temporary folder for review. It uses the same optional Playwright installation as the 3D capture tool.

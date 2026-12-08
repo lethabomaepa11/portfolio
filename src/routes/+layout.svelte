@@ -1,4 +1,5 @@
 <script>
+	import HiringPeek from '$lib/components/portfolio/HiringPeek.svelte';
 	import { partStyleTag } from '$lib/part-styles.js';
 	import { page } from '$app/state';
 	import { setContext } from 'svelte';
@@ -32,7 +33,9 @@
 	const design = $derived(
 		canvasDraft && canvasDraft.channel === data.canvasChannel
 			? canvasDraft.value
-			: isEditor ? null : data.data.design
+			: isEditor
+				? null
+				: data.data.design
 	);
 	const inCanvas = $derived(Boolean(data.canvasChannel));
 	setContext(canvasContext, {
@@ -184,7 +187,13 @@
 				{#if block.type === 'page-content'}
 					{@render children()}
 				{:else}
-					<ReusableSection {block} {blocks} canvas={inCanvas} topics={design?.topics} pageData={data.data} />
+					<ReusableSection
+						{block}
+						{blocks}
+						canvas={inCanvas}
+						topics={design?.topics}
+						pageData={data.data}
+					/>
 				{/if}
 			</PortfolioBlockFrame>
 		{/each}
@@ -193,7 +202,12 @@
 	{/if}
 </main>
 
-{#if !isEditor}<Footer info={data.data.info} />{/if}
+{#if !isEditor}<HiringPeek
+		settings={design?.hiringPrompt}
+		resume={data.data.info.resume}
+		preview={inCanvas}
+		blocked={menuOpen || page.url.pathname === '/contact'}
+	/><Footer info={data.data.info} />{/if}
 
 <style>
 	:global(html[data-portfolio-canvas] [data-part-selected]) {
