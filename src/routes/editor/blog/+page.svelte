@@ -176,7 +176,7 @@
 		</div>
 
 		<div>
-			<label for="slug" class="mb-1.5 block text-sm font-medium">Slug <span class="text-red-500">*</span></label>
+			<label for="slug" data-part="workspace-form-field" data-record="blog-slug" class="mb-1.5 block text-sm font-medium">Slug <span class="text-red-500">*</span></label>
 			<input
 				id="slug"
 				bind:value={formData.slug}
@@ -190,7 +190,7 @@
 		</div>
 
 		<div>
-			<label for="excerpt" class="mb-1.5 block text-sm font-medium">Excerpt</label>
+			<label for="excerpt" data-part="workspace-form-field" data-record="blog-excerpt" class="mb-1.5 block text-sm font-medium">Excerpt</label>
 			<textarea
 				id="excerpt"
 				bind:value={formData.excerpt}
@@ -201,7 +201,7 @@
 		</div>
 
 		<div>
-			<label for="blog-content" class="mb-1.5 block text-sm font-medium">Content <span class="text-red-500">*</span></label>
+			<label for="blog-content" data-part="workspace-form-field" data-record="blog-blog-content" class="mb-1.5 block text-sm font-medium">Content <span class="text-red-500">*</span></label>
 			<RichTextEditor bind:value={formData.content} id="blog-content" placeholder="Write your blog post here..." minHeight="400px" />
 			{#if errors.content}
 				<p class="mt-1 text-xs text-red-500">{errors.content}</p>
@@ -209,7 +209,7 @@
 		</div>
 
 		<div>
-			<label for="cover_image" class="mb-1.5 block text-sm font-medium">Cover Image</label>
+			<label for="cover_image" data-part="workspace-form-field" data-record="blog-cover-image" class="mb-1.5 block text-sm font-medium">Cover Image</label>
 			{#if formData.coverPreview}
 				<div class="group relative mb-2 overflow-hidden rounded-lg border border-border">
 					<img src={formData.coverPreview} alt="Cover preview" class="h-48 w-full object-cover" />
@@ -243,7 +243,7 @@
 		</div>
 
 		<div>
-			<label for="tags" class="mb-1.5 block text-sm font-medium">Tags</label>
+			<label for="tags" data-part="workspace-form-field" data-record="blog-tags" class="mb-1.5 block text-sm font-medium">Tags</label>
 			<input
 				id="tags"
 				bind:value={formData.tags}
@@ -259,7 +259,7 @@
 				bind:checked={formData.published}
 				class="h-4 w-4 rounded border-border text-primary focus:ring-primary"
 			/>
-			<label for="published" class="text-sm font-medium">Published</label>
+			<label for="published" data-part="workspace-form-field" data-record="blog-published" class="text-sm font-medium">Published</label>
 		</div>
 
 		<Button type="submit" class="w-full" disabled={isSaving}>

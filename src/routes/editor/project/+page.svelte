@@ -213,7 +213,7 @@
 		</div>
 
 		<div>
-			<label for="description" class="mb-1.5 block text-sm font-medium"
+			<label for="description" data-part="workspace-form-field" data-record="project-description" class="mb-1.5 block text-sm font-medium"
 				>Description <span class="text-red-500">*</span></label
 			>
 			<textarea
@@ -231,7 +231,7 @@
 		</div>
 
 		<div>
-			<label for="technologies" class="mb-1.5 block text-sm font-medium">Technologies</label>
+			<label for="technologies" data-part="workspace-form-field" data-record="project-technologies" class="mb-1.5 block text-sm font-medium">Technologies</label>
 			<input
 				id="technologies"
 				name="technologies"
@@ -243,7 +243,7 @@
 
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
 			<div>
-				<label for="project_type" class="mb-1.5 block text-sm font-medium">Project type</label>
+				<label for="project_type" data-part="workspace-form-field" data-record="project-project-type" class="mb-1.5 block text-sm font-medium">Project type</label>
 				<input
 					id="project_type"
 					bind:value={projectData.project.project_type}
@@ -252,7 +252,7 @@
 				/>
 			</div>
 			<div>
-				<label for="status" class="mb-1.5 block text-sm font-medium">Status</label>
+				<label for="status" data-part="workspace-form-field" data-record="project-status" class="mb-1.5 block text-sm font-medium">Status</label>
 				<input
 					id="status"
 					bind:value={projectData.project.status}
@@ -261,7 +261,7 @@
 				/>
 			</div>
 			<div>
-				<label for="sort_order" class="mb-1.5 block text-sm font-medium">Display order</label>
+				<label for="sort_order" data-part="workspace-form-field" data-record="project-sort-order" class="mb-1.5 block text-sm font-medium">Display order</label>
 				<input
 					id="sort_order"
 					type="number"
@@ -274,7 +274,7 @@
 		<fieldset class="space-y-4 rounded-lg border border-border p-4">
 			<legend class="px-2 text-sm font-semibold">Structured case study</legend>
 			<div>
-				<label for="summary" class="mb-1.5 block text-sm font-medium">Summary</label>
+				<label for="summary" data-part="workspace-form-field" data-record="project-summary" class="mb-1.5 block text-sm font-medium">Summary</label>
 				<textarea
 					id="summary"
 					bind:value={projectData.project.summary}
@@ -284,7 +284,7 @@
 			</div>
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 				<div>
-					<label for="problem" class="mb-1.5 block text-sm font-medium">Problem</label>
+					<label for="problem" data-part="workspace-form-field" data-record="project-problem" class="mb-1.5 block text-sm font-medium">Problem</label>
 					<textarea
 						id="problem"
 						bind:value={projectData.project.problem}
@@ -293,7 +293,7 @@
 						class="w-full rounded-lg border border-border bg-background p-2.5 text-sm"></textarea>
 				</div>
 				<div>
-					<label for="solution" class="mb-1.5 block text-sm font-medium">Solution</label>
+					<label for="solution" data-part="workspace-form-field" data-record="project-solution" class="mb-1.5 block text-sm font-medium">Solution</label>
 					<textarea
 						id="solution"
 						bind:value={projectData.project.solution}
@@ -333,7 +333,7 @@
 				Confidential case study
 			</label>
 			<div class="md:col-span-2">
-				<label for="visibility_note" class="mb-1.5 block text-sm font-medium">Visibility note</label
+				<label for="visibility_note" data-part="workspace-form-field" data-record="project-visibility-note" class="mb-1.5 block text-sm font-medium">Visibility note</label
 				>
 				<input
 					id="visibility_note"
@@ -346,7 +346,7 @@
 
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 			<div>
-				<label for="githubUrl" class="mb-1.5 block text-sm font-medium">GitHub URL</label>
+				<label for="githubUrl" data-part="workspace-form-field" data-record="project-github-url" class="mb-1.5 block text-sm font-medium">GitHub URL</label>
 				<input
 					id="githubUrl"
 					name="githubUrl"
@@ -356,7 +356,7 @@
 				/>
 			</div>
 			<div>
-				<label for="demoUrl" class="mb-1.5 block text-sm font-medium">Demo URL</label>
+				<label for="demoUrl" data-part="workspace-form-field" data-record="project-demo-url" class="mb-1.5 block text-sm font-medium">Demo URL</label>
 				<input
 					id="demoUrl"
 					name="demoUrl"
@@ -368,7 +368,7 @@
 		</div>
 
 		<div>
-			<label for="image" class="mb-1.5 block text-sm font-medium">Image</label>
+			<label for="image" data-part="workspace-form-field" data-record="project-image" class="mb-1.5 block text-sm font-medium">Image</label>
 			<input
 				id="image"
 				name="image"
@@ -391,7 +391,7 @@
 		</div>
 
 		<div>
-			<label for="project-case-study" class="mb-1.5 block text-sm font-medium"
+			<label for="project-case-study" data-part="workspace-form-field" data-record="project-project-case-study" class="mb-1.5 block text-sm font-medium"
 				>Case Study / Long Description</label
 			>
 			<RichTextEditor

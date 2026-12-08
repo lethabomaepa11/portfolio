@@ -765,6 +765,14 @@ try {
 		} else {
 			assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${selector}')).fontSize`), '44px');
 		}
+		const fieldKey = kind === 'project' ? 'project-description' : 'blog-excerpt';
+		const fieldSelector = `[data-part="workspace-form-field"][data-record="${fieldKey}"]`;
+		const fieldPadding = kind === 'project' ? '23' : '27';
+		await js(`${frameDoc}.querySelector('${fieldSelector}').click()`);
+		await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='padding block')`), 'form field inspector opens: ' + fieldKey);
+		await js(`(()=>{const input=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='padding block').querySelector('input');input.value='${fieldPadding}';input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+		await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${fieldSelector}')).paddingTop==='${fieldPadding}px'`), 'independent field design reaches preview: ' + fieldKey);
+		assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('label[for="title"]')).paddingTop`), fieldPadding + 'px');
 		assert.equal(await js(`${frameDoc}.querySelector('#title').value`), '');
 		assert.equal(await js(`(()=>{const f=document.querySelector('iframe');const event=new f.contentWindow.Event('submit',{bubbles:true,cancelable:true});return !f.contentDocument.querySelector('[data-part="workspace-form-panel"]').dispatchEvent(event);})()`), true);
 		assert.equal(await js(`Boolean(localStorage.getItem('${storageKey}'))`), true);
@@ -776,6 +784,8 @@ try {
 	await until(() => js("document.querySelector('.visual-message[role=status]')?.textContent.includes('Draft saved')"), 'workspace styles saved privately');
 	assert.equal(designRow.draft.parts['workspace-heading@home'].base['font-size'], 56);
 	assert.equal(designRow.draft.parts['workspace-contact-field@email'].base['padding-block'], 25);
+	assert.equal(designRow.draft.parts['workspace-form-field@project-description'].base['padding-block'], 23);
+	assert.equal(designRow.draft.parts['workspace-form-field@blog-excerpt'].base['padding-block'], 27);
 	assert.equal(Object.keys((await (await fetch(base + '/api/portfolio')).json()).design.parts ?? {}).some((key) => key.startsWith('workspace-')), false);
 	await send('Page.navigate', { url: base + '/editor' });
 	await until(() => js(`(()=>{const el=document.querySelector('[data-part="workspace-heading"]');return !!el && getComputedStyle(el).fontSize==='56px'})()`), 'private workspace style persists on real editor reload');
