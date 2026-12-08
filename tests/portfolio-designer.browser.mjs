@@ -717,11 +717,17 @@ try {
 	await js(button('Duplicate') + '.click()');
 	await until(async () => (await buttonStyles()).join('|') === '33px|33px', 'duplicate inherits instance padding');
 	assert.equal(await js(`new Set([...${frameDoc}.querySelectorAll('[data-part="builder-action-container"]')].map(el=>el.dataset.record)).size`), 2);
+	await js(`${frameDoc}.querySelectorAll('[data-part="builder-action-link"]')[1].click()`);
+	const hasPaddingInspector = () => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='padding block')`);
+	await until(hasPaddingInspector, 'the copied button style inspector is active');
 	await js(`document.querySelector('[aria-label="Undo"]').click()`);
 	await until(async () => (await buttonStyles()).join('|') === '33px', 'undo removes duplicate and preserves original');
+	await until(async () => !(await hasPaddingInspector()), 'undo clears the missing button inspector');
 	assert.equal(await js(`${frameDoc}.querySelector('[data-part="builder-action-container"]').dataset.record`), originalAction);
-	await selectAction();
+	await js(`${frameDoc}.querySelector('[data-part="builder-action-link"]').click()`);
+	await until(hasPaddingInspector, 'original button style inspector is active before removal');
 	await js(button('Remove section') + '.click()');
+	await until(async () => !(await hasPaddingInspector()), 'removal clears the missing button inspector');
 	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-action-link"]')`), 'remove inserted component');
 	const upload = (json) => js(`(() => { const input = document.querySelector('.visual-actions input[type=file]'); const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(JSON.stringify(json))}], 'portfolio-page.json', {type:'application/json'})); input.files = dt.files; input.dispatchEvent(new Event('change',{bubbles:true})); })()`);
 	await upload({ ...snapshot, page: 'skills' });

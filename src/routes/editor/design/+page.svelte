@@ -213,19 +213,31 @@
 		undoStack = [...undoStack.slice(-39), JSON.stringify(draft)];
 		redoStack = [];
 	}
+	function clearSelection() {
+		selectedId = '';
+		part = '';
+		record = '';
+	}
+	function restoreHistory(value) {
+		const next = JSON.parse(value);
+		const selectedType = selected?.type;
+		if (selectedId && !sectionsFor(next, pageId).some(({ id, type }) =>
+			id === selectedId && type === selectedType)) clearSelection();
+		draft = next;
+	}
 	function undo() {
 		const value = undoStack.at(-1);
 		if (!value || busy) return;
 		redoStack = [...redoStack, JSON.stringify(draft)];
 		undoStack = undoStack.slice(0, -1);
-		draft = JSON.parse(value);
+		restoreHistory(value);
 	}
 	function redo() {
 		const value = redoStack.at(-1);
 		if (!value || busy) return;
 		undoStack = [...undoStack, JSON.stringify(draft)];
 		redoStack = redoStack.slice(0, -1);
-		draft = JSON.parse(value);
+		restoreHistory(value);
 	}
 	function keyboard(event) {
 		if (
@@ -455,7 +467,7 @@
 			}
 			return block.parent === selectedId ? [] : [block];
 		});
-		selectedId = '';
+		clearSelection();
 	}
 	function duplicate() {
 		if (busy || !canDuplicate) return;
