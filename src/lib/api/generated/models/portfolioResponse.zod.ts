@@ -106,7 +106,17 @@ export const PortfolioResponse = zod.object({
   "focus": zod.string().optional(),
   "rationale": zod.string().optional(),
   "decisions": zod.array(zod.string()).optional(),
-  "docsUrl": zod.string().optional()
+  "docsUrl": zod.string().optional(),
+  "problem": zod.string().optional(),
+  "imageAlt": zod.string().optional(),
+  "imageCaption": zod.string().optional(),
+  "contributions": zod.array(zod.string()).optional(),
+  "videos": zod.array(zod.object({
+  "src": zod.string(),
+  "poster": zod.string(),
+  "title": zod.string(),
+  "description": zod.string()
+})).optional()
 })),
   "caseStudies": zod.array(zod.object({
   "id": zod.union([zod.string(),zod.int()]),
@@ -125,7 +135,17 @@ export const PortfolioResponse = zod.object({
   "focus": zod.string().optional(),
   "rationale": zod.string().optional(),
   "decisions": zod.array(zod.string()).optional(),
-  "docsUrl": zod.string().optional()
+  "docsUrl": zod.string().optional(),
+  "problem": zod.string().optional(),
+  "imageAlt": zod.string().optional(),
+  "imageCaption": zod.string().optional(),
+  "contributions": zod.array(zod.string()).optional(),
+  "videos": zod.array(zod.object({
+  "src": zod.string(),
+  "poster": zod.string(),
+  "title": zod.string(),
+  "description": zod.string()
+})).optional()
 })),
   "careerHighlights": zod.array(zod.object({
   "id": zod.string(),

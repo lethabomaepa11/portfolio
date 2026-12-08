@@ -59,9 +59,9 @@ const catalog = [
 		'mosaictalent',
 		'MosaicTalent',
 		'Developer collaboration',
-		'Project snapshot',
-		'A developer collaboration application that connects profiles, skills and project opportunities, with a .NET backend and TypeScript frontend.',
-		'Developers can present their skills and repository links alongside project opportunities. The application combines a Next.js interface with an ASP.NET Core backend and tenant-aware account flows. It explores how discovery and account context fit together in a collaboration product.',
+		'Being refocused',
+		'I’m refocusing MosaicTalent on aspiring developers, helping them practise teamwork and develop their skills before entering industry.',
+		'I initially built MosaicTalent for HR teams and developers. I’m now narrowing its focus to aspiring developers who need experience working with others before their first industry role. I struggled with communication in a team, and that experience shaped the direction. The aim is to give developers a place to practise collaboration and strengthen their skills through shared projects.',
 		['C#', 'ASP.NET Core', 'TypeScript'],
 		'mosaic-talent',
 		'https://mosaictalent.co.za/'
@@ -102,6 +102,26 @@ const caseStudyNotes = {
 		]
 	},
 	compoundhabits: {
+		image: '/projects/compoundhabits/overview.png',
+		imageAlt:
+			'CompoundHabits overview with natural-language entry, recent activities and habit progress.',
+		imageCaption: 'CompoundHabits application overview.',
+		videos: [
+			{
+				src: '/projects/compoundhabits/reading.mp4',
+				poster: '/projects/compoundhabits/reading-poster.png',
+				title: 'From reflection to reading activity',
+				description:
+					'Silent marketing demonstration. A lunch-break reflection becomes a suggested Reading activity. The user reviews it, saves it and sees the journal entry. Uses illustrative records and AI responses.'
+			},
+			{
+				src: '/projects/compoundhabits/confidence.mp4',
+				poster: '/projects/compoundhabits/confidence-poster.png',
+				title: 'Turn an intention into a habit',
+				description:
+					'Silent marketing demonstration. A user describes wanting to ask one question in each team meeting, reviews the proposed habit and saves it. The new habit starts with no activity logged. Uses illustrative records and AI responses.'
+			}
+		],
 		problem:
 			'Recording activity can become extra work. Natural-language capture needs a way to handle uncertain interpretations and repeated save requests.',
 		contributions: [
@@ -114,6 +134,9 @@ const caseStudyNotes = {
 		]
 	},
 	betterbudgets: {
+		image: '/projects/betterbudgets/website.png',
+		imageAlt: 'BetterBudgets website with its budgeting introduction and Open my budget action.',
+		imageCaption: 'BetterBudgets website.',
 		problem:
 			'A spending total alone does not show how recorded expenses compare with a plan or upcoming commitments.'
 	},
@@ -127,7 +150,11 @@ const caseStudyNotes = {
 	},
 	mosaictalent: {
 		problem:
-			'Finding a collaborator requires context about skills, interests and the work available.',
+			'Learning to code individually does not provide the same practice as communicating and contributing within a team. My own difficulty with team communication motivated this change in direction.',
+		contributions: [
+			'Built the initial application for HR teams and developers.',
+			'Now refocusing the product on aspiring developers and preparation for working in a team.'
+		],
 		decisions: ['Keep frontend account context aligned with tenant-aware backend requests.']
 	},
 	colearnspace: {
@@ -148,6 +175,7 @@ export const projectCatalog = catalog.map(
 		summary,
 		solution,
 		stack,
+		...caseStudyNotes[slug],
 		githubUrl: repo ? 'https://github.com/lethabomaepa11/' + repo : null,
 		demoUrl: demoUrl ?? null,
 		...(slug === 'mosaic'
@@ -155,9 +183,6 @@ export const projectCatalog = catalog.map(
 					focus: 'Mosaic Framework and Mosaic Cloud',
 					rationale:
 						'I’m connecting framework development, visual editing and cloud generation around a shared application model, with validation between a written brief and its preview.',
-					decisions: [
-						'The cloud workflow checks the generated specification and runs data operations against a temporary server before showing the preview.'
-					],
 					docsUrl: 'https://docs-mosaic-apps.vercel.app/'
 				}
 			: {})
@@ -181,7 +206,7 @@ export function publicProjects(rows) {
 				...project,
 				id: row.id,
 				slug: row.slug,
-				image,
+				image: project.image ?? image,
 				description: project.summary,
 				technologies: project.stack
 			}

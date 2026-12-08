@@ -172,7 +172,7 @@ const web = http.createServer(async (req, res) => {
 		}
 		const file = resolve('build', '.' + url.pathname);
 		const mediaType =
-			mime[extname(file)] ?? { '.webp': 'image/webp', '.woff2': 'font/woff2' }[extname(file)];
+			mime[extname(file)] ?? { '.mp4': 'video/mp4', '.webp': 'image/webp', '.woff2': 'font/woff2' }[extname(file)];
 		if (file.startsWith(root) && mediaType) {
 			const bytes = await readFile(file).catch(() => null);
 			if (bytes) {
@@ -373,6 +373,64 @@ try {
 		assert.equal(response.status, 200, path);
 		assert.match(await response.text(), /data-part="site-brand"/);
 	}
+	const mediaPage = await (await fetch(base + '/projects/compoundhabits')).text();
+	assert.match(mediaPage, /projects\/compoundhabits\/overview.png/);
+	assert.match(mediaPage, /projects\/compoundhabits\/reading.mp4/);
+	assert.match(mediaPage, /projects\/compoundhabits\/confidence.mp4/);
+	assert.match(mediaPage, /preload="none"/);
+	assert.ok(!mediaPage.includes('autoplay'));
+	for (const asset of [
+		'overview.png',
+		'reading.mp4',
+		'confidence.mp4',
+		'reading-poster.png',
+		'confidence-poster.png'
+	]) {
+		const response = await fetch(base + '/projects/compoundhabits/' + asset);
+		assert.equal(response.status, 200, asset);
+		assert.ok((await response.arrayBuffer()).byteLength > 0, asset);
+	}
+
+	assert.equal((await fetch(base + '/projects/betterbudgets/website.png')).status, 200);
+	await send('Page.navigate', { url: base + '/projects/compoundhabits' });
+	await until(() => js("document.querySelectorAll('video').length===2"), 'project videos render');
+	await js("document.querySelectorAll('video').forEach(v=>v.load())");
+	await until(
+		() => js("[...document.querySelectorAll('video')].every(v=>v.readyState>=1&&v.videoWidth>0)"),
+		'both campaign videos decode'
+	);
+	await until(
+		() => js("document.querySelector('.case-study-detail__media img')?.naturalWidth>0"),
+		'project screenshot loads'
+	);
+
+await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'opening transition completes');
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+ await js("document.querySelector('.project-videos').scrollIntoView({block:'start'})");
+ await send('Page.captureScreenshot', { format: 'png' }).then(({ data }) =>
+		writeFile(join(out, 'project-media-desktop.png'), Buffer.from(data, 'base64'))
+	);
+	await send('Emulation.setDeviceMetricsOverride', {
+		width: 390,
+		height: 844,
+		deviceScaleFactor: 1,
+		mobile: false
+	});
+	assert.equal(await js('document.documentElement.scrollWidth<=innerWidth'), true);
+	assert.equal(
+		await js(
+			"getComputedStyle(document.querySelector('.video-grid')).gridTemplateColumns.split(' ').length"
+		),
+		1
+	);
+	await send('Page.captureScreenshot', { format: 'png' }).then(({ data }) =>
+		writeFile(join(out, 'project-media-mobile.png'), Buffer.from(data, 'base64'))
+	);
+	console.log(
+		'Verified screenshot, both decoded campaign videos, manual playback and mobile media layout. Media previews: ' +
+			out
+	);
+
 	const publicHtml = await (await fetch(base)).text();
 	assert.ok(!publicHtml.includes('Live unsaved preview topic'));
 	assert.ok(!publicHtml.includes('data-portfolio-block='));
