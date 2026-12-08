@@ -443,13 +443,14 @@ await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'openi
 	});
 
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ await js("sessionStorage.removeItem('portfolio-hiring-peek')");
+ const peekStart=Date.now();
  await send('Page.navigate',{url:base+'/experience'});
  await until(()=>js("!!document.querySelector('[data-journey-row=next]')"),'open story ending renders');
  await js("document.querySelector('[data-journey-row=next]').scrollIntoView({block:'center',behavior:'instant'})");
  await until(()=>js("document.querySelector('[data-journey-scene]')?.dataset.journeyScene==='next'"),'reduced-motion story follows the reader to the ending');
- if(await js("document.querySelector('[data-story-style]').dataset.storyStyle==='illustrated'")) await js("document.querySelector('[data-part=experience-artwork-switch]').click()");
- await until(()=>js("document.querySelector('.stage-frame.visible')?.naturalWidth>0"),'ending still loads');
- assert.equal(await js("document.querySelector('.stage-frame.visible').getAttribute('src')"),'/journey/rendered/next.webp');
+ await until(()=>js("!!document.querySelector('[data-part=storydrawing-svg]')"),'2D ending renders');
+ assert.equal(await js("document.querySelector('[data-story-style]').dataset.storyStyle"),'illustrated');
  assert.equal(await js("document.querySelector('[data-part=experience-ending-title]').textContent"),'Still curious. Ready for more.');
  assert.equal(await js("document.querySelector('[data-part=experience-ending-link]').getAttribute('href')"),'/contact');
  assert.equal(await js("!!document.querySelector('[data-part=livejourney-canvas].has-frame')"),false);
@@ -461,7 +462,7 @@ await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'openi
  await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'story-ending-mobile.png'),Buffer.from(data,'base64')));
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
 
- await js("document.querySelector('[data-part=experience-artwork-switch]').click()");
+
  await until(()=>js("!!document.querySelector('[data-part=storydrawing-svg]')"),'alternate illustrated story appears');
  assert.equal(await js("!!document.querySelector('[data-part=livejourney-canvas]')"),false);
  assert.equal(await js("getComputedStyle(document.querySelector('[data-part=storydrawing-svg] .eyes')).animationName"),'none');
@@ -470,10 +471,27 @@ await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'openi
  await until(()=>js("document.querySelector('[data-part=storydrawing-root]').classList.contains('animated')"),'illustrated motion enables when permitted');
  await js("document.querySelector('[data-part=storydrawing-pause]').click()");
  assert.equal(await js("document.querySelector('[data-part=storydrawing-root]').classList.contains('animated')"),false);
- await js("document.querySelector('[data-part=experience-artwork-switch]').click()");
- await until(()=>js("!!document.querySelector('[data-part=livejourney-canvas]')"),'original 3D story remains available');
+ assert.equal(await js("!!document.querySelector('[data-part=livejourney-canvas]')"),false);
 
- console.log('Verified open ending, contact link and matching reduced-motion artwork. Story preview: '+out);
+
+ assert.equal(await js("!!document.querySelector('[data-part=hiringpeek-root]')"),false);
+ await until(()=>js("!!document.querySelector('[data-part=hiringpeek-root]')"),'hiring enquiry waits for visible reading time');
+ assert.ok(Date.now()-peekStart>=19_500);
+ assert.equal(await js("document.querySelector('[data-part=hiringpeek-question]').textContent"),'Are you hiring for junior roles?');
+ assert.equal(await js("sessionStorage.getItem('portfolio-hiring-peek')"),'shown');
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ assert.equal(await js('document.documentElement.scrollWidth<=innerWidth'),true);
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ await send('Page.captureScreenshot',{format:'png'}).then(({data})=>writeFile(join(out,'hiring-peek-mobile.png'),Buffer.from(data,'base64')));
+ await js("document.querySelector('[data-part=hiringpeek-dismiss]').click()");
+ assert.equal(await js("!!document.querySelector('[data-part=hiringpeek-root]')"),false);
+ await send('Page.navigate',{url:base+'/skills'});
+ await until(()=>js("!!document.querySelector('main')"),'visit continues after dismissal');
+ assert.equal(await js("!!document.querySelector('[data-part=hiringpeek-root]')"),false);
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await send('Emulation.setEmulatedMedia',{features:[]});
+ console.log('Verified 20-second hiring delay, mobile fit, dismissal and visit persistence.');
+  console.log('Verified open ending, contact link and matching reduced-motion artwork. Story preview: '+out);
 	await send('Page.navigate', { url: base + '/editor' });
 	await until(
 		() =>
@@ -514,6 +532,13 @@ await until(()=>js("!document.querySelector('[data-portfolio-opening]')"),'openi
 			),
 		'undo component style'
 	);
+
+ await js("document.querySelector('button[aria-label=\"Show page settings\"]')?.click()");
+ await until(()=>js("!!document.getElementById('hiring-target-role')"),'hiring prompt settings available');
+ await js("(()=>{const input=document.getElementById('hiring-target-role');input.value='graduate';input.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await until(()=>js("document.querySelector('iframe').contentDocument.querySelector('[data-part=hiringpeek-question]')?.textContent.includes('graduate roles')"),'target role updates the shared preview');
+ await js("document.querySelector('button[aria-label=Undo]').click()");
+ await until(()=>js("document.querySelector('iframe').contentDocument.querySelector('[data-part=hiringpeek-question]')?.textContent.includes('junior roles')"),'undo restores role wording');
 	const pickZoom = (value) =>
 		js(
 			"(()=>{const el=document.querySelector('#designer-zoom');el.value=" +

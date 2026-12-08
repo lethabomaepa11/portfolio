@@ -1,4 +1,5 @@
 <script>
+ import { defaultHiringPrompt } from '$lib/hiring-prompt.js';
 	import { beforeNavigate, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { insertMime } from '$lib/portfolio-canvas.js';
@@ -480,7 +481,11 @@
 		selectedId = copies[0].id;
 		if (copies[0].type === 'group') notice = 'Duplicated group and its components.';
 	}
-	function resetColors() {
+	function changeHiring(field, value) {
+  changed();
+  draft.hiringPrompt = { ...defaultHiringPrompt, ...draft.hiringPrompt, [field]: value };
+ }
+ function resetColors() {
 		changed();
 		draft.palette = { ...defaultPalette };
 	}
@@ -1222,7 +1227,24 @@
 					{/if}
 				{:else}
 					<div class="inspect-group">
-						<h3>Accent colors</h3>
+						<h3>Hiring prompt</h3>
+      <label>
+       <input type="checkbox" checked={draft.hiringPrompt?.enabled ?? true}
+        disabled={busy} onchange={(e) => changeHiring('enabled', e.currentTarget.checked)} />
+       Show the hiring prompt
+      </label>
+      <label for="hiring-target-role">Target role wording</label>
+      <input id="hiring-target-role" type="text" required maxlength="64"
+       value={draft.hiringPrompt?.targetRole ?? defaultHiringPrompt.targetRole}
+       disabled={busy}
+       onchange={(e) => {
+        if (e.currentTarget.reportValidity()) changeHiring('targetRole', e.currentTarget.value.trim());
+       }} />
+      <p class="ui-copy">Appears after 20 seconds of visible browsing, once per visit.
+       This wording is separate from your employment title.</p>
+     </div>
+     <div class="inspect-group">
+      <h3>Accent colors</h3>
 						<p class="ui-copy">
 							These colors apply across the portfolio. The canvas theme switch only changes your
 							preview.

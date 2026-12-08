@@ -69,6 +69,9 @@ export const editorDesignConfiguredEntryDraftPagesBlogDetailItemDestinationMax =
 export const editorDesignConfiguredEntryDraftPagesBlogDetailItemLimitMin = 1;
 export const editorDesignConfiguredEntryDraftPagesBlogDetailItemLimitMax = 6;
 
+export const editorDesignConfiguredEntryDraftHiringPromptTargetRoleMin = 1;
+export const editorDesignConfiguredEntryDraftHiringPromptTargetRoleMax = 64;
+
 export const editorDesignConfiguredEntryPublishedOnePaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignConfiguredEntryPublishedOnePaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignConfiguredEntryPublishedOnePagesHomeItemDestinationMax = 512;
@@ -130,6 +133,9 @@ export const editorDesignConfiguredEntryPublishedOnePagesBlogDetailItemDestinati
 
 export const editorDesignConfiguredEntryPublishedOnePagesBlogDetailItemLimitMin = 1;
 export const editorDesignConfiguredEntryPublishedOnePagesBlogDetailItemLimitMax = 6;
+
+export const editorDesignConfiguredEntryPublishedOneHiringPromptTargetRoleMin = 1;
+export const editorDesignConfiguredEntryPublishedOneHiringPromptTargetRoleMax = 64;
 
 
 export const EditorDesignConfigured = zod.object({
@@ -326,7 +332,11 @@ export const EditorDesignConfigured = zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(editorDesignConfiguredEntryDraftHiringPromptTargetRoleMin).max(editorDesignConfiguredEntryDraftHiringPromptTargetRoleMax)
+}).optional()
 }),
   "published": zod.union([zod.object({
   "palette": zod.object({
@@ -519,7 +529,11 @@ export const EditorDesignConfigured = zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(editorDesignConfiguredEntryPublishedOneHiringPromptTargetRoleMin).max(editorDesignConfiguredEntryPublishedOneHiringPromptTargetRoleMax)
+}).optional()
 }),zod.null()]),
   "revision": zod.uuid(),
   "hasSavedDraft": zod.boolean()

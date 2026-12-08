@@ -69,6 +69,9 @@ export const portfolioDesignPagesBlogDetailItemDestinationMax = 512;
 export const portfolioDesignPagesBlogDetailItemLimitMin = 1;
 export const portfolioDesignPagesBlogDetailItemLimitMax = 6;
 
+export const portfolioDesignHiringPromptTargetRoleMin = 1;
+export const portfolioDesignHiringPromptTargetRoleMax = 64;
+
 
 export const PortfolioDesign = zod.object({
   "palette": zod.object({
@@ -261,7 +264,11 @@ export const PortfolioDesign = zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(portfolioDesignHiringPromptTargetRoleMin).max(portfolioDesignHiringPromptTargetRoleMax)
+}).optional()
 })
 
 export type PortfolioDesign = zod.input<typeof PortfolioDesign>;

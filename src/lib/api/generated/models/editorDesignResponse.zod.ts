@@ -69,6 +69,9 @@ export const editorDesignResponseOneEntryDraftPagesBlogDetailItemDestinationMax 
 export const editorDesignResponseOneEntryDraftPagesBlogDetailItemLimitMin = 1;
 export const editorDesignResponseOneEntryDraftPagesBlogDetailItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryDraftHiringPromptTargetRoleMin = 1;
+export const editorDesignResponseOneEntryDraftHiringPromptTargetRoleMax = 64;
+
 export const editorDesignResponseOneEntryPublishedOnePaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignResponseOneEntryPublishedOnePaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignResponseOneEntryPublishedOnePagesHomeItemDestinationMax = 512;
@@ -131,6 +134,9 @@ export const editorDesignResponseOneEntryPublishedOnePagesBlogDetailItemDestinat
 export const editorDesignResponseOneEntryPublishedOnePagesBlogDetailItemLimitMin = 1;
 export const editorDesignResponseOneEntryPublishedOnePagesBlogDetailItemLimitMax = 6;
 
+export const editorDesignResponseOneEntryPublishedOneHiringPromptTargetRoleMin = 1;
+export const editorDesignResponseOneEntryPublishedOneHiringPromptTargetRoleMax = 64;
+
 export const editorDesignResponseTwoPreviewPaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignResponseTwoPreviewPaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const editorDesignResponseTwoPreviewPagesHomeItemDestinationMax = 512;
@@ -192,6 +198,9 @@ export const editorDesignResponseTwoPreviewPagesBlogDetailItemDestinationMax = 5
 
 export const editorDesignResponseTwoPreviewPagesBlogDetailItemLimitMin = 1;
 export const editorDesignResponseTwoPreviewPagesBlogDetailItemLimitMax = 6;
+
+export const editorDesignResponseTwoPreviewHiringPromptTargetRoleMin = 1;
+export const editorDesignResponseTwoPreviewHiringPromptTargetRoleMax = 64;
 
 
 export const EditorDesignResponse = zod.union([zod.object({
@@ -388,7 +397,11 @@ export const EditorDesignResponse = zod.union([zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(editorDesignResponseOneEntryDraftHiringPromptTargetRoleMin).max(editorDesignResponseOneEntryDraftHiringPromptTargetRoleMax)
+}).optional()
 }),
   "published": zod.union([zod.object({
   "palette": zod.object({
@@ -581,7 +594,11 @@ export const EditorDesignResponse = zod.union([zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(editorDesignResponseOneEntryPublishedOneHiringPromptTargetRoleMin).max(editorDesignResponseOneEntryPublishedOneHiringPromptTargetRoleMax)
+}).optional()
 }),zod.null()]),
   "revision": zod.uuid(),
   "hasSavedDraft": zod.boolean()
@@ -779,7 +796,11 @@ export const EditorDesignResponse = zod.union([zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(editorDesignResponseTwoPreviewHiringPromptTargetRoleMin).max(editorDesignResponseTwoPreviewHiringPromptTargetRoleMax)
+}).optional()
 })
 })])
 

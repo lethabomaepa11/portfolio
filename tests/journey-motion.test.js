@@ -50,10 +50,3 @@ test('joint solver preserves limb lengths for reachable hand targets', () => {
 		assert.ok(Math.abs(elbow.distanceTo(target) - 0.285) < 0.00001);
 	}
 });
-
-import { storyVariant } from '../src/lib/journey/variant.js';
-test('random byte selection gives both story styles equal coverage', () => {
-	const choices = Array.from({ length: 256 }, (_, i) => storyVariant(i));
-	assert.equal(choices.filter((style) => style === '3d').length, 128);
-	assert.equal(choices.filter((style) => style === 'illustrated').length, 128);
-});

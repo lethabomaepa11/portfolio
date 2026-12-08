@@ -69,6 +69,9 @@ export const editorDesignWithoutMigrationPreviewPagesBlogDetailItemDestinationMa
 export const editorDesignWithoutMigrationPreviewPagesBlogDetailItemLimitMin = 1;
 export const editorDesignWithoutMigrationPreviewPagesBlogDetailItemLimitMax = 6;
 
+export const editorDesignWithoutMigrationPreviewHiringPromptTargetRoleMin = 1;
+export const editorDesignWithoutMigrationPreviewHiringPromptTargetRoleMax = 64;
+
 
 export const EditorDesignWithoutMigration = zod.object({
   "configured": zod.literal(false),
@@ -263,7 +266,11 @@ export const EditorDesignWithoutMigration = zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(editorDesignWithoutMigrationPreviewHiringPromptTargetRoleMin).max(editorDesignWithoutMigrationPreviewHiringPromptTargetRoleMax)
+}).optional()
 })
 })
 

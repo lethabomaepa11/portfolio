@@ -431,6 +431,23 @@
                 }
               }
             }
+          },
+          "hiringPrompt": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "targetRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "enabled",
+              "targetRole"
+            ]
           }
         },
         "required": [

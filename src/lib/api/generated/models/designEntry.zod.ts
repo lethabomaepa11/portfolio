@@ -69,6 +69,9 @@ export const designEntryDraftPagesBlogDetailItemDestinationMax = 512;
 export const designEntryDraftPagesBlogDetailItemLimitMin = 1;
 export const designEntryDraftPagesBlogDetailItemLimitMax = 6;
 
+export const designEntryDraftHiringPromptTargetRoleMin = 1;
+export const designEntryDraftHiringPromptTargetRoleMax = 64;
+
 export const designEntryPublishedOnePaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const designEntryPublishedOnePaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const designEntryPublishedOnePagesHomeItemDestinationMax = 512;
@@ -130,6 +133,9 @@ export const designEntryPublishedOnePagesBlogDetailItemDestinationMax = 512;
 
 export const designEntryPublishedOnePagesBlogDetailItemLimitMin = 1;
 export const designEntryPublishedOnePagesBlogDetailItemLimitMax = 6;
+
+export const designEntryPublishedOneHiringPromptTargetRoleMin = 1;
+export const designEntryPublishedOneHiringPromptTargetRoleMax = 64;
 
 
 export const DesignEntry = zod.object({
@@ -324,7 +330,11 @@ export const DesignEntry = zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(designEntryDraftHiringPromptTargetRoleMin).max(designEntryDraftHiringPromptTargetRoleMax)
+}).optional()
 }),
   "published": zod.union([zod.object({
   "palette": zod.object({
@@ -517,7 +527,11 @@ export const DesignEntry = zod.object({
   "spacing": zod.enum(['none', 'small', 'large']).optional()
 })).optional()
 }),
-  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional()
+  "parts": zod.record(zod.string(), zod.record(zod.string(), zod.record(zod.string(), zod.union([zod.int(),zod.string()])))).optional(),
+  "hiringPrompt": zod.object({
+  "enabled": zod.boolean(),
+  "targetRole": zod.string().min(designEntryPublishedOneHiringPromptTargetRoleMin).max(designEntryPublishedOneHiringPromptTargetRoleMax)
+}).optional()
 }),zod.null()]),
   "revision": zod.uuid(),
   "hasSavedDraft": zod.boolean()
