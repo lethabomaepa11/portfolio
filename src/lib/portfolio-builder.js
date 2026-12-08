@@ -107,6 +107,11 @@ export function pageKey(path) {
 }
 export const textBindings = {
 	manual: { label: 'Write text', description: 'Only in this section', field: null },
+	'profile-headline': {
+		label: 'Profile headline',
+		description: 'Portfolio API · info.headline',
+		field: 'headline'
+	},
 	'profile-intro': {
 		label: 'Profile introduction',
 		description: 'Portfolio API · info.intro',

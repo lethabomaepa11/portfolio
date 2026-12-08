@@ -582,6 +582,9 @@ try {
 		() => js("document.querySelector('#inspector-binding')?.value==='profile-about'"),
 		'Redo restores data source'
 	);
+	assert.ok(apiProfile.info.headline.trim(), 'public API includes a headline');
+	await js(`(()=>{const el=document.querySelector('#inspector-binding');el.value='profile-headline';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+	await until(() => js(`[...document.querySelector('iframe').contentDocument.querySelectorAll('[data-portfolio-block-type="text"] p')].some(el=>el.textContent.trim()===${JSON.stringify(apiProfile.info.headline.trim())})`), 'allowlisted headline renders from the public API');
 
 	await js(
 		"(()=>{const e=document.querySelector('#inspector-surface');e.value='bordered';e.dispatchEvent(new Event('change',{bubbles:true}));})()"
@@ -643,10 +646,11 @@ try {
 		['text', 'route-section', 'page-content', 'route-section', 'route-section']
 	);
 	assert.equal(published.design.pages.about[0].surface, 'bordered');
-	assert.equal(published.design.pages.about[0].binding, 'profile-about');
+	assert.equal(published.design.pages.about[0].binding, 'profile-headline');
 	assert.equal(published.info.resume, resume);
 	const publishedAbout = await (await fetch(base + '/about')).text();
 	assert.match(publishedAbout, /bordered-surface/);
+	assert.ok(publishedAbout.includes(apiProfile.info.headline), 'published page renders the bound headline');
 	assert.equal(published.design.pages.about[1].id, 'education');
 	assert.ok(
 		publishedAbout.indexOf(apiProfile.info.degree) <

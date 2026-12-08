@@ -23,7 +23,7 @@ export const DesignSection = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designSectionLimitMin).max(designSectionLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()

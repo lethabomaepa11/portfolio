@@ -93,7 +93,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesHomeItemLimitMin).max(designWriteRequestDraftPagesHomeItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -108,7 +108,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesHomeProfileItemLimitMin).max(designWriteRequestDraftPagesHomeProfileItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -123,7 +123,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesAboutItemLimitMin).max(designWriteRequestDraftPagesAboutItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -138,7 +138,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesSkillsItemLimitMin).max(designWriteRequestDraftPagesSkillsItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -153,7 +153,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesExperienceItemLimitMin).max(designWriteRequestDraftPagesExperienceItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -168,7 +168,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesContactItemLimitMin).max(designWriteRequestDraftPagesContactItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -183,7 +183,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesServicesItemLimitMin).max(designWriteRequestDraftPagesServicesItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -198,7 +198,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesProjectsItemLimitMin).max(designWriteRequestDraftPagesProjectsItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -213,7 +213,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesProjectDetailItemLimitMin).max(designWriteRequestDraftPagesProjectDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -228,7 +228,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesWorkDetailItemLimitMin).max(designWriteRequestDraftPagesWorkDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -243,7 +243,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesBlogItemLimitMin).max(designWriteRequestDraftPagesBlogItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
@@ -258,7 +258,7 @@ export const DesignWriteRequest = zod.object({
   "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
-  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
+  "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth', 'profile-headline']).optional(),
   "limit": zod.int().min(designWriteRequestDraftPagesBlogDetailItemLimitMin).max(designWriteRequestDraftPagesBlogDetailItemLimitMax).optional(),
   "surface": zod.enum(['none', 'muted', 'bordered']).optional(),
   "spacing": zod.enum(['none', 'small', 'large']).optional()
