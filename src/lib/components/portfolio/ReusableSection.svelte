@@ -9,7 +9,7 @@
 </script>
 
 {#if block.type === 'group'}
-	<section data-part="builder-group" class="builder-group" data-layout={block.layout} aria-label={block.heading}>
+	<section data-part="builder-group" data-record={block.id} class="builder-group" data-layout={block.layout} aria-label={block.heading}>
 		<h2 data-part="builder-group-title">{block.heading}</h2>
 		<div data-part="builder-group-grid" class="builder-group-grid">
 			{#each sectionChildren(blocks, block.id) as child (child.id)}

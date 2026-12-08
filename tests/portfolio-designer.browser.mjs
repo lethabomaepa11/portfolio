@@ -761,6 +761,13 @@ try {
 	await js("document.querySelector('[aria-label=\"Phone viewport\"]').click()");
 	await until(async () => (await columnCount()) === 1, 'columns stack on phone');
 	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Layout group').click()`);
+	const groupHeading = '[data-part="builder-group-title"]';
+	await js(`${frameDoc}.querySelector('${groupHeading}').click()`);
+	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'group heading font inspector');
+	const groupFontSize = (size) => js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');el.value=${JSON.stringify(size)};el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+	const groupFonts = () => js(`[...${frameDoc}.querySelectorAll('${groupHeading}')].map(el=>${frameDoc}.defaultView.getComputedStyle(el).fontSize)`);
+	await groupFontSize('39');
+	await until(async () => (await groupFonts()).join('|') === '39px', 'original group heading uses its own font size');
 	const linkSelector = '[data-part="builder-action-link"]';
 	await js(`${frameDoc}.querySelector('[data-part="builder-group"] ${linkSelector}').click()`);
 	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='padding block')`), 'group child padding inspector');
@@ -781,6 +788,13 @@ try {
 	await js(`document.querySelector('[aria-label="Redo"]').click()`);
 	await until(async () => (await groupDetails()).length === 2, 'one redo restores the same copied group');
 	assert.deepEqual(await groupDetails(), [originalGroup, copied]);
+	await until(async () => (await groupFonts()).join('|') === '39px|39px', 'copied group inherits the original heading style');
+	await js(`${frameDoc}.querySelectorAll('${groupHeading}')[1].click()`);
+	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'copied group heading inspector');
+	await groupFontSize('44');
+	await until(async () => (await groupFonts()).join('|') === '39px|44px', 'original group is unaffected by changes to its copy');
+	await js(`document.querySelector('[aria-label="Undo"]').click()`);
+	await until(async () => (await groupFonts()).join('|') === '39px|39px', 'undo affects only the changed group style');
 	await js(`document.querySelector('[aria-label="Undo"]').click()`);
 	await until(async () => (await groupDetails()).length === 1, 'return to the original before testing ungroup');
 	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Layout group').click()`);

@@ -21,7 +21,13 @@ export function connectPortfolioCanvas({ channel, update }) {
 	let selected = null;
 	let part = '';
 	let record = '';
-	const recordOf = (el) => el.closest?.('[data-record]')?.dataset.record;
+	const recordOf = (el) => {
+		const scope = el.closest?.('[data-record]');
+		// A group scopes its own controls, not reusable sections inside it.
+		if (scope?.dataset.part === 'builder-group' && el.closest(blockSelector) !== scope.closest(blockSelector))
+			return undefined;
+		return scope?.dataset.record;
+	};
 	let lastTree = '';
 	function catalog() {
 		const seen = new Map();
