@@ -66,7 +66,7 @@
 
 	{#snippet filters()}
 		{#if projects.length}
-			<div data-part="projects-mt-8" class="mt-8 flex flex-wrap items-center gap-3">
+			<div data-part="projects-mt-8" class="project-filters mt-8 flex flex-wrap items-center gap-3">
 				<input
 					data-part="projects-min-w-0"
 					type="search"
@@ -130,5 +130,15 @@
 		display: flex;
 		align-items: baseline;
 		gap: 0.85rem;
+	}
+	@media (max-width: 650px) {
+		.project-filters {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.project-filters input,
+		.project-filters select {
+			width: 100%;
+		}
 	}
 </style>
