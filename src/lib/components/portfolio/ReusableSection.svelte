@@ -28,7 +28,7 @@
 		</a>
 	</div>
 {:else}
-<section data-part="reusablesection-reusable-section" id={anchor} class="reusable-section" aria-label={block.heading} {...attrs}>
+<section data-part="reusablesection-reusable-section" data-record={block.type === 'text' ? block.id : undefined} id={anchor} class="reusable-section" aria-label={block.heading} {...attrs}>
 	<h2 data-part="reusablesection-h2">{block.heading}</h2>
 	{#if block.type === 'exploring'}
 		<div data-part="reusablesection-div">

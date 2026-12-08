@@ -363,6 +363,7 @@ export function publicLayout(design) {
 
 const portableParts = {
 	action: new Set(['builder-action-container', 'builder-action-link']),
+	text: new Set(['reusablesection-reusable-section', 'reusablesection-h2', 'reusablesection-p-3']),
 	group: new Set(['builder-group', 'builder-group-title', 'builder-group-grid', 'builder-group-empty'])
 };
 function pageInstanceParts(parts, sections, excludedIds = new Set()) {
@@ -415,7 +416,7 @@ export function importPageLayout(design, page, snapshot) {
 	const outside = otherPageBlockIds(design, page);
 	const scoped = pageInstanceParts(snapshot.instanceParts, next.pages[page], outside);
 	if (Object.keys(scoped).length !== Object.keys(snapshot.instanceParts).length)
-		throw new Error('Page JSON can only restore styles for its own buttons and groups.');
+		throw new Error('Page JSON can only restore styles for its own supported blocks.');
 	if (!Object.keys(scoped).length) return next;
 	return { ...next, parts: { ...next.parts, ...normalizeParts(scoped) } };
 }

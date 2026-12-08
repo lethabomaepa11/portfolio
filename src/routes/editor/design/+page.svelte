@@ -610,7 +610,7 @@
 		<div class="visual-actions">
 			<input bind:this={importFile} hidden type="file" accept=".json,application/json" onchange={importPage} />
 			<button type="button" class="ui-icon" disabled={busy || workspace || !draft}
-				aria-label="Import page layout JSON" title="Import layout and its saved button and group styles; shared styles stay the same"
+				aria-label="Import page layout JSON" title="Import layout and saved button, text and group styles; shared styles stay the same"
 				onclick={() => importFile?.click()}><Upload size={17} /></button>
 			<button type="button" class="ui-icon" disabled={!frameReady || !draft} aria-label="Export page JSON" title="Export page JSON" onclick={exportPage}><Download size={17} /></button>
 			<button
