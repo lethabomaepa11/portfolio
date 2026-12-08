@@ -1,4 +1,4 @@
-import { normalizeParts } from './part-styles.js';
+import { isWorkspacePart, normalizeParts } from './part-styles.js';
 // Persist stable keys and plain settings, never component names, HTML or code.
 export const sectionRegistry = {
 	'page-content': { label: 'Existing page content', native: true, required: true, template: true },
@@ -11,6 +11,8 @@ export const sectionRegistry = {
 	about: { label: 'About me', native: true, required: true },
 	contact: { label: 'Contact', native: true, required: true },
 	text: { label: 'Text section', fields: ['heading', 'body'], source: 'Text or a profile field' },
+	group: { label: 'Layout group', fields: ['heading'], source: 'Stack or columns' },
+	action: { label: 'Button', fields: ['heading', 'action'], source: 'Page or link' },
 	'project-list': {
 		label: 'Project cards',
 		fields: ['heading'],
@@ -24,6 +26,19 @@ export const sectionRegistry = {
 		source: 'Published work case studies'
 	}
 };
+export const workspaceViews = {
+	home: 'Profile and CV',
+	content: 'Work and experience',
+	projects: 'Projects',
+	blog: 'Blog posts',
+	contact: 'Contact details'
+};
+export const workspaceFormViews = {
+	'project-form': { label: 'Project form', path: '/editor/project' },
+	'blog-form': { label: 'Blog post form', path: '/editor/blog' }
+};
+export const isWorkspaceFormPath = (path) =>
+	Object.values(workspaceFormViews).some((view) => view.path === path);
 export const pageRegistry = {
 	home: 'Home',
 	'home-profile': 'Home · profile view',
@@ -145,6 +160,39 @@ export function sectionsFor(design, page) {
 }
 
 export const defaultPalette = { light: '#075fc3', dark: '#80bbff' };
+export const groupLayouts = { stack: 'Stack', columns: 'Two columns' };
+export const canGroup = (type) => ['text', 'action', 'project-list', 'work-list'].includes(type);
+export function sectionChildren(blocks, parent = '') {
+	return blocks.filter((block) => (block.parent ?? '') === parent);
+}
+export function layerOrder(blocks) {
+	return sectionChildren(blocks).flatMap((block) => [block, ...sectionChildren(blocks, block.id)]);
+}
+export function placeSection(blocks, from, to, inside = false) {
+	const source = blocks.find((block) => block.id === from);
+	const target = blocks.find((block) => block.id === to);
+	if (!source || !target || source === target) return blocks;
+	const parent = inside && target.type === 'group' ? target.id : target.parent;
+	if (parent && !canGroup(source.type)) return blocks;
+	const { parent: previous, ...root } = source;
+	const moved = parent ? { ...root, parent } : root;
+	const next = moveSection(blocks, blocks.indexOf(source), blocks.indexOf(target));
+	return next.map((block) => block === source ? moved : block);
+}
+export const actionVariants = { primary: 'Filled', outline: 'Outline', link: 'Text link' };
+export function validDestination(value) {
+	if (typeof value !== 'string' || value.length > 512 || /[\s\\\u0000-\u001f\u007f]/.test(value))
+		return false;
+	if (/^\/(?!\/)/.test(value)) return !/^\/%(?:2f|5c)/i.test(value);
+	if (value.startsWith('#')) return /^#[\w-]+$/.test(value);
+	if (!value.startsWith('https://')) return false;
+	try {
+		const url = new URL(value);
+		return Boolean(url.hostname && !url.username && !url.password);
+	} catch {
+		return false;
+	}
+}
 const homeKeys = ['intro', 'experience', 'work', 'projects', 'exploring', 'about', 'contact'];
 export const newSection = (type, id) => ({
 	id,
@@ -153,7 +201,9 @@ export const newSection = (type, id) => ({
 		? { heading: type === 'text' ? 'New section' : sectionRegistry[type].label }
 		: {}),
 	...(sectionRegistry[type].fields?.includes('body') ? { body: '', binding: 'manual' } : {}),
-	...(sectionRegistry[type].limit ? { limit: 3 } : {})
+	...(sectionRegistry[type].limit ? { limit: 3 } : {}),
+	...(type === 'group' ? { layout: 'stack' } : {}),
+	...(type === 'action' ? { heading: 'Get in touch', destination: '/contact', variant: 'primary' } : {})
 });
 export function defaultDesign(topics = []) {
 	return {
@@ -227,6 +277,12 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				throw new Error('Use only registered sections with distinct IDs.');
 			ids.add(block.id);
 			const config = sectionRegistry[block.type];
+			if (block.parent !== undefined &&
+				(!canGroup(block.type) || typeof block.parent !== 'string' ||
+				!blocks.some((candidate) => candidate?.id === block.parent && candidate.type === 'group')))
+				throw new Error('Place only supported components inside a group on this page.');
+			if (block.type === 'group' && !Object.hasOwn(groupLayouts, block.layout ?? 'stack'))
+				throw new Error('Choose a supported group layout.');
 			if (
 				config.native &&
 				(native.has(block.type === 'route-section' ? block.id : block.type) ||
@@ -245,9 +301,17 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				throw new Error('Choose an approved profile field or manual text.');
 			if (config.limit && (!Number.isInteger(limit) || limit < 1 || limit > 6))
 				throw new Error('Choose between one and six cards.');
+			if (
+				block.type === 'action' &&
+				(!validDestination(block.destination) || !Object.hasOwn(actionVariants, block.variant))
+			)
+				throw new Error('Buttons need a valid page path, section anchor, or HTTPS link.');
 			return {
 				id: block.id,
 				type: block.type,
+				...(config.required && block.hidden === true ? { hidden: true } : {}),
+				...(block.parent ? { parent: block.parent } : {}),
+				...(block.type === 'group' ? { layout: block.layout ?? 'stack' } : {}),
 				...(block.surface && block.surface !== 'none' ? { surface: block.surface } : {}),
 				...(block.spacing && block.spacing !== 'none' ? { spacing: block.spacing } : {}),
 				...(config.fields?.includes('heading')
@@ -256,7 +320,8 @@ export function normalizeDesign(input, { publish = false } = {}) {
 				...(config.fields?.includes('body')
 					? { body: clean(block.body ?? '', 4000, false), binding }
 					: {}),
-				...(config.limit ? { limit } : {})
+				...(config.limit ? { limit } : {}),
+				...(block.type === 'action' ? { destination: block.destination, variant: block.variant } : {})
 			};
 		});
 		if (!isHomeLayout(page)) {
@@ -274,6 +339,40 @@ export function normalizeDesign(input, { publish = false } = {}) {
 	const parts = normalizeParts(input.parts);
 	return { palette, topics, pages, ...(Object.keys(parts).length ? { parts } : {}) };
 }
+export function publicLayout(design) {
+	if (!design?.parts) return design;
+	const parts = Object.fromEntries(Object.entries(design.parts).filter(([id]) => !isWorkspacePart(id)));
+	const { parts: ignored, ...layout } = design;
+	return Object.keys(parts).length ? { ...layout, parts } : layout;
+}
+
+export function pageSnapshot(design, page, rows) {
+	const ids = new Set(rows.map((row) => row.id));
+	const parts = Object.fromEntries(Object.entries(design.parts ?? {}).filter(([key]) =>
+		ids.has(key.split('@')[0]) && isWorkspacePart(key) === (page === 'workspace')
+	));
+	return {
+		version: 1, page,
+		sections: page === 'workspace' ? [] : sectionsFor(design, page),
+		parts,
+		...(page === 'workspace' ? {} : { palette: design.palette }),
+		...(sectionsFor(design, page).some((block) => block.type === 'exploring') ? { topics: design.topics } : {})
+	};
+}
+
+export function importPageLayout(design, page, snapshot) {
+	if (
+		!Object.hasOwn(pageRegistry, page) ||
+		!snapshot ||
+		snapshot.version !== 1 ||
+		snapshot.page !== page ||
+		!Array.isArray(snapshot.sections)
+	)
+		throw new Error('Choose a version 1 JSON export for the page selected in the designer.');
+	// Page imports may not overwrite site-wide colors, topics, or shared component styles.
+	return normalizeDesign({ ...design, pages: { ...design.pages, [page]: snapshot.sections } });
+}
+
 export function moveSection(items, from, to) {
 	if (
 		from === to ||

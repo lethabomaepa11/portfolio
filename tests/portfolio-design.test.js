@@ -1,4 +1,29 @@
 import test from 'node:test';
+import { canGroup, layerOrder, placeSection, sectionChildren, importPageLayout, pageSnapshot, publicLayout, validDestination } from '../src/lib/portfolio-builder.js';
+
+test('page JSON includes a configured action and hidden native layer, never private workspace settings', () => {
+	const draft = defaultDesign([]);
+	draft.pages.about = [
+		{ id: 'page-content', type: 'page-content', hidden: true },
+		{ ...newSection('action', 'contact-button'), destination: '#intro', variant: 'outline' }
+	];
+	draft.parts = {
+		'builder-action-link@contact-button': { base: { color: '#1357bc' } },
+		'workspace-signout': { phone: { 'padding-block': 12 } }
+	};
+	const normalized = normalizeDesign(draft, { publish: true });
+	const json = pageSnapshot(normalized, 'about', [{ id: 'builder-action-link' }]);
+	assert.equal(json.version, 1);
+	assert.ok(json.sections.find((section) => section.id === 'page-content')?.hidden);
+	assert.equal(json.sections.find((section) => section.id === 'contact-button')?.destination, '#intro');
+	assert.deepEqual(Object.keys(json.parts), ['builder-action-link@contact-button']);
+	assert.deepEqual(Object.keys(publicLayout(normalized).parts), ['builder-action-link@contact-button']);
+	assert.deepEqual(pageSnapshot(normalized, 'workspace', [{ id: 'workspace-signout' }]).sections, []);
+	for (const value of ['javascript:alert(1)', '//external.invalid', '/%5cexternal.invalid', '/\\external.invalid', 'https://user@external.invalid', 'http://external.invalid'])
+		assert.equal(validDestination(value), false, value);
+	assert.equal(validDestination('/projects?tag=javascript#results'), true);
+	assert.equal(validDestination('https://github.com/'), true);
+});
 import assert from 'node:assert/strict';
 import {
 	defaultDesign,
@@ -9,6 +34,46 @@ import {
 	sectionsFor
 } from '../src/lib/portfolio-builder.js';
 import { publicDesign, saveDesign } from '../src/lib/server/portfolio-design.js';
+
+test('a page import validates and restores only the selected page layout', () => {
+	const current = defaultDesign([{ title: 'Topic', detail: 'Do not replace' }]);
+	current.parts = { 'site-brand': { base: { color: '#111111' } } };
+	const button = { ...newSection('action', 'action-one'), destination: '/projects' };
+	const source = { ...current, pages: { ...current.pages, about: [button] } };
+	const snapshot = pageSnapshot(source, 'about', []);
+	snapshot.topics = [];
+	snapshot.palette = {};
+	snapshot.parts = {};
+	const restored = importPageLayout(current, 'about', snapshot);
+	assert.deepEqual(restored.pages.home, current.pages.home);
+	assert.equal(restored.pages.about.at(-1).destination, '/projects');
+	assert.deepEqual(restored.palette, current.palette);
+	assert.deepEqual(restored.topics, current.topics);
+	assert.deepEqual(restored.parts, current.parts);
+	assert.throws(() => importPageLayout(current, 'contact', snapshot), /selected/);
+	assert.throws(() => importPageLayout(current, 'about', { ...snapshot, version: 2 }), /version 1/);
+	assert.throws(() => importPageLayout(current, 'about', {
+		...snapshot, sections: [{ ...button, destination: 'javascript:alert(1)' }]
+	}), /valid page path/);
+});
+
+test('layout groups persist reusable children and reject invalid parents', () => {
+	const design = defaultDesign([]);
+	const group = { ...newSection('group', 'layout-group'), layout: 'columns' };
+	const button = newSection('action', 'action-one');
+	const text = newSection('text', 'text-one');
+	const original = [group, button, text];
+	const moved = placeSection(original, button.id, group.id, true);
+	const layout = normalizeDesign({ ...design, pages: { ...design.pages, about: moved } });
+	assert.equal(sectionChildren(layout.pages.about, group.id)[0].id, button.id);
+	assert.equal(layerOrder(layout.pages.about).findIndex((item) => item.id === button.id),
+		layerOrder(layout.pages.about).findIndex((item) => item.id === group.id) + 1);
+	assert.equal(canGroup('group'), false);
+	assert.equal(placeSection(original, group.id, group.id, true), original);
+	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [group, { ...text, parent: 'unknown' }] } }), /group on this page/);
+	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [{ ...group, parent: group.id }] } }), /group on this page/);
+	assert.throws(() => normalizeDesign({ ...design, pages: { ...design.pages, about: [{ ...group, layout: 'random' }] } }), /supported group layout/);
+});
 
 test('registered sections reorder, reuse, and preserve the homepage navigation anchors', () => {
 	const design = defaultDesign([{ title: 'Cloud', detail: 'My cloud notes' }]);

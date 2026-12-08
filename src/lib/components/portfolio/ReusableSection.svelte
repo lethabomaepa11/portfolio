@@ -1,11 +1,33 @@
 <script>
+	import ReusableSection from './ReusableSection.svelte';
+	import PortfolioBlockFrame from './PortfolioBlockFrame.svelte';
 	import CaseStudyCard from './CaseStudyCard.svelte';
 	import { resolve } from '$app/paths';
-	import { sectionBody, sectionItems } from '$lib/portfolio-builder.js';
-	let { block, topics = [], anchor, pageData, ...attrs } = $props();
+	import { sectionBody, sectionChildren, sectionItems } from '$lib/portfolio-builder.js';
+	let { block, topics = [], anchor, pageData, blocks = [], canvas = false, ...attrs } = $props();
 	const items = $derived(sectionItems(block, pageData));
 </script>
 
+{#if block.type === 'group'}
+	<section data-part="builder-group" class="builder-group" data-layout={block.layout} aria-label={block.heading}>
+		<h2 data-part="builder-group-title">{block.heading}</h2>
+		<div data-part="builder-group-grid" class="builder-group-grid">
+			{#each sectionChildren(blocks, block.id) as child (child.id)}
+				<PortfolioBlockFrame block={child} {canvas}>
+					<ReusableSection block={child} {topics} {pageData} />
+				</PortfolioBlockFrame>
+			{:else}
+				{#if canvas}<span data-part="builder-group-empty">Drop a component here</span>{/if}
+			{/each}
+		</div>
+	</section>
+{:else if block.type === 'action'}
+	<div data-part="builder-action-container" data-record={block.id} class="builder-action-container" {...attrs}>
+		<a data-part="builder-action-link" class="builder-action" data-variant={block.variant} href={block.destination}>
+			{block.heading}
+		</a>
+	</div>
+{:else}
 <section data-part="reusablesection-reusable-section" id={anchor} class="reusable-section" aria-label={block.heading} {...attrs}>
 	<h2 data-part="reusablesection-h2">{block.heading}</h2>
 	{#if block.type === 'exploring'}
@@ -38,8 +60,20 @@
 		</div>
 	{/if}
 </section>
+{/if}
 
 <style>
+	.builder-group { padding: 1.25rem 0; }
+	.builder-group-grid { display:grid; gap:1rem; min-width:0; }
+	.builder-group[data-layout='columns'] .builder-group-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+	.builder-group-grid span { border:1px dashed currentColor; border-radius:.5rem; padding:.9rem; }
+	@media (max-width:640px) { .builder-group[data-layout='columns'] .builder-group-grid { grid-template-columns:minmax(0,1fr); } }
+	.builder-action-container { padding-block: 1rem; }
+	.builder-action { display: inline-flex; align-items: center; padding: .65rem 1rem; border: 1px solid currentColor; border-radius: .6rem; font-weight: 650; color: var(--portfolio-accent, currentColor); }
+	.builder-action[data-variant='primary'] { background: var(--portfolio-accent); color: hsl(var(--background)); }
+	.builder-action[data-variant='link'] { border-color: transparent; padding-inline: 0; text-decoration: underline; }
+	.builder-action:hover { text-decoration: underline; }
+	.builder-action:focus-visible { outline: 2px solid var(--portfolio-accent); outline-offset: 4px; }
 	.reusable-section {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

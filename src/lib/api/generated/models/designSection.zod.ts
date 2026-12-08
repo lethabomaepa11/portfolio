@@ -7,13 +7,20 @@
  */
 import * as zod from 'zod';
 
+export const designSectionDestinationMax = 512;
+
 export const designSectionLimitMin = 1;
 export const designSectionLimitMax = 6;
 
 
 export const DesignSection = zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(designSectionDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),

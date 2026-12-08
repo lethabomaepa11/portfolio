@@ -265,6 +265,11 @@ try {
 	const canvasPath = '/?studioCanvas=1&channel=' + channel;
 	const anonymous = await fetch(base + canvasPath);
 	assert.equal(anonymous.status, 401);
+	// Cached or nested canvas URLs must still request the origin-root fallback icon.
+	const fallbackPath = '/favicon.png';
+	const icon = await fetch(base + fallbackPath);
+	assert.equal(icon.status, 200, 'root PNG fallback exists');
+	assert.match(icon.headers.get('content-type') ?? '', /image\/png/i);
 	assert.match(anonymous.headers.get('cache-control') ?? '', /no-store/);
 	await send('Network.setBypassServiceWorker', { bypass: true });
 	await send('Network.setCookie', {
@@ -401,7 +406,7 @@ try {
 		'shared brand inspector'
 	);
 	await js(
-		"(()=>{const el=document.querySelector('.visual-inspector input[type=number]');el.value='31';el.dispatchEvent(new Event('change',{bubbles:true}))})()"
+		"(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');el.value='31';el.dispatchEvent(new Event('change',{bubbles:true}))})()"
 	);
 	await until(
 		() =>
@@ -675,7 +680,138 @@ try {
 	);
 	console.log('Visual fixture screenshot:', join(out, 'visual-designer-desktop.png'));
 
+	await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+	const frameDoc = "document.querySelector('iframe').contentDocument";
+	const field = (id, value) => `(()=>{const el=document.querySelector('#${id}');el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('change',{bubbles:true}));})()`;
+	await js(`document.querySelector('[aria-label="Add component"]').click()`);
+	await until(() => js(`[...document.querySelectorAll('.visual-library strong')].some(el=>el.textContent==='Button')`), 'button in palette');
+	await js(`(()=>{const button=[...document.querySelectorAll('.visual-library button')].find(el=>el.querySelector('strong')?.textContent==='Button');const dt=new DataTransfer();button.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));const target=${frameDoc}.querySelector('[data-portfolio-block="page-content"]');target.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt}));target.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt}));})()`);
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), 'drop button on real About canvas');
+	await js(field('inspector-destination', '/projects'));
+	await js(field('inspector-variant', 'outline'));
+	await until(() => js(`${frameDoc}.querySelector('[data-part="builder-action-link"]')?.getAttribute('href')==='/projects'`), 'configured link destination renders');
+	await js(`(()=>{const old=URL.createObjectURL;URL.createObjectURL=(blob)=>{window.testDesignExport=blob.text();return old.call(URL,blob)};})()`);
+	await js(`document.querySelector('[aria-label="Export page JSON"]').click()`);
+	const snapshot = JSON.parse(await js('window.testDesignExport'));
+	assert.equal(snapshot.page, 'about');
+	assert.equal(snapshot.sections.find(section => section.type === 'action').variant, 'outline');
+	await js(button('Remove section') + '.click()');
+	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-action-link"]')`), 'remove inserted component');
+	const upload = (json) => js(`(() => { const input = document.querySelector('.visual-actions input[type=file]'); const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(JSON.stringify(json))}], 'portfolio-page.json', {type:'application/json'})); input.files = dt.files; input.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+	await upload({ ...snapshot, page: 'skills' });
+	await until(() => js("document.querySelector('.visual-message[role=alert]')?.textContent.includes('page selected')"), 'reject another page’s JSON');
+	assert.equal(await js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), false);
+	await upload(snapshot);
+	await until(() => js(`${frameDoc}.querySelector('[data-part="builder-action-link"]')?.getAttribute('href')==='/projects'`), 'import restores the same button and link');
+	await js(`document.querySelector('[aria-label="Undo"]').click()`);
+	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-action-link"]')`), 'undo reverses page import');
+	await js(`document.querySelector('[aria-label="Redo"]').click()`);
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-action-link"]'))`), 'redo reapplies page import');
+	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Education').click()`);
+	await js(button('Hide section') + '.click()');
+	await until(() => js(`${frameDoc}.querySelector('[data-portfolio-block="education"]')?.textContent.includes('Hidden section')`), 'hide a built-in section without deleting its record');
+	await js(button('Restore section') + '.click()');
+	await until(() => js(`!${frameDoc}.querySelector('[data-portfolio-block="education"]')?.textContent.includes('Hidden section')`), 'restore built-in section');
+	await js(`document.querySelector('[aria-label="Add component"]').click()`);
+	await js(`[...document.querySelectorAll('.visual-library button')].find(el=>el.querySelector('strong')?.textContent==='Layout group').click()`);
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-group-empty"]'))`), 'layout group shows an empty drop target');
+	await js(field('inspector-group-layout', 'columns'));
+	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Get in touch').click()`);
+	const groupId = await js("document.querySelector('#inspector-parent option:nth-child(2)').value");
+	await js(field('inspector-parent', groupId));
+	await until(() => js(`Boolean(${frameDoc}.querySelector('[data-part="builder-group"] [data-part="builder-action-link"]'))`), 'keyboard parent selector nests the existing button');
+	await js(`document.querySelector('[aria-label="Add component"]').click()`);
+	await js(`(()=>{const icon=[...document.querySelectorAll('.visual-library button')].find(el=>el.querySelector('strong')?.textContent==='Button');const dt=new DataTransfer();icon.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));const target=${frameDoc}.querySelector('[data-part="builder-group-title"]');target.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt}));target.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt}));})()`);
+	await until(() => js(`${frameDoc}.querySelectorAll('[data-part="builder-group"] [data-part="builder-action-link"]').length===2`), 'toolbox drop inserts into the group');
+	await js('document.querySelector(\'[aria-label="Desktop viewport"]\').click()');
+	await until(() => js("document.querySelector('iframe').contentWindow.innerWidth===1440"), 'switch to desktop group preview');
+	const columnCount = () => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="builder-group-grid"]')).gridTemplateColumns.split(' ').length`);
+	await until(async () => (await columnCount()) === 2, 'group displays two desktop columns');
+	await js("document.querySelector('[aria-label=\"Phone viewport\"]').click()");
+	await until(async () => (await columnCount()) === 1, 'columns stack on phone');
+	await js(`[...document.querySelectorAll('.layer-name')].find(el=>el.textContent.trim()==='Layout group').click()`);
+	await js(button('Ungroup components') + '.click()');
+	await until(() => js(`!${frameDoc}.querySelector('[data-part="builder-group"]') && ${frameDoc}.querySelectorAll('[data-part="builder-action-link"]').length===2`), 'ungroup retains both components');
+	console.log('Verified responsive containers, nested drops, keyboard grouping, and non-destructive ungroup.');
+	await js(field('canvas-page', 'workspace'));
+	await until(() => js(`Boolean(${frameDoc}?.querySelector('[data-part="workspace-heading"]'))`), 'authenticated real editor canvas');
+	await js(`${frameDoc}.querySelector('[data-part="workspace-heading"]').click()`);
+	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'editor component inspector');
+	await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');el.value='56';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+	await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-heading"]')).fontSize==='56px'`), 'editor heading live style');
+	for (const [view, marker] of [['content', 'workspace-work-editor'], ['projects', 'workspace-project-search'], ['blog', 'workspace-blog-toolbar'], ['contact', 'workspace-contact-form']]) {
+		await js(field('canvas-workspace-view', view));
+		await until(() => js(`Boolean(${frameDoc}?.querySelector('[data-part="${marker}"]'))`), 'private dashboard view: ' + view);
+		assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-heading"]')).fontSize`), '56px', 'Profile override stays on its own view');
+	}
+	await js(`${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="email"]').click()`);
+	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='padding block')`), 'contact field inspector opens');
+	await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='padding block').querySelector('input');el.value='25';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+	await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="email"]')).paddingTop==='25px'`), 'contact email style reaches the real field');
+	assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="phone"]')).paddingTop`), '25px');
+	assert.equal(await js(`(()=>{const f=document.querySelector('iframe');const event=new f.contentWindow.Event('submit',{bubbles:true,cancelable:true});return !f.contentDocument.querySelector('[data-part="workspace-contact-form"]').dispatchEvent(event);})()`), true);
+	assert.equal(await js("new URL(document.querySelector('iframe').contentDocument.querySelector('link[rel=\"alternate icon\"]').href).pathname"), fallbackPath, 'nested editor preview uses the root fallback icon');
+	const previewUrl = await js("document.querySelector('iframe').src");
+	assert.equal((await fetch(previewUrl)).status, 401, 'private designer views require an editor session');
+	assert.equal(await js(`fetch(${JSON.stringify(previewUrl.replace('workspaceView=contact', 'workspaceView=invalid'))}).then(r=>r.status)`), 404);
+	// Standalone form previews never read or mutate the editor's in-progress local drafts.
+	await js(`localStorage.setItem('projectData', JSON.stringify({ type: 'edit', project: { title: 'Unfinished project draft' } })); localStorage.setItem('blogPostData', JSON.stringify({ id: 'local-draft', title: 'Unfinished blog draft' })); true`);
+	for (const [kind, view, heading, storageKey] of [
+		['project', 'project-form', 'New Project', 'projectData'],
+		['blog', 'blog-form', 'New Blog Post', 'blogPostData']
+	]) {
+		await js(field('canvas-workspace-view', view));
+		const selector = `[data-part="workspace-form-title"][data-record="${kind}"]`;
+		await until(() => js(`${frameDoc}?.querySelector('${selector}')?.textContent.trim()===${JSON.stringify(heading)}`), 'standalone editor form: ' + kind);
+		if (kind === 'project') {
+			await js(`${frameDoc}.querySelector('${selector}').click()`);
+			await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'project form heading inspector opens');
+			await js(`(()=>{const input=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');input.value='44';input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+			await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${selector}')).fontSize==='44px'`), 'project form heading style reaches preview');
+		} else {
+			assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${selector}')).fontSize`), '44px');
+		}
+		assert.equal(await js(`${frameDoc}.querySelectorAll('[data-part="workspace-form-action"]').length`), 3);
+		const actionSelector = `button[data-part="workspace-form-action"][data-record="${kind}-save"]`;
+		await js(`${frameDoc}.querySelector('${actionSelector}').click()`);
+		await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='font size')`), 'private Save button opens inspector: ' + kind);
+		await js(`(()=>{const input=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='font size').querySelector('input');input.value='21';input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+		await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${actionSelector}')).fontSize==='21px'`), 'private Save action design reaches preview: ' + kind);
+		assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('button[data-record="${kind}-cancel"]')).fontSize`), '21px');
+		const fieldKey = kind === 'project' ? 'project-description' : 'blog-excerpt';
+		const fieldSelector = `[data-part="workspace-form-field"][data-record="${fieldKey}"]`;
+		const fieldPadding = kind === 'project' ? '23' : '27';
+		await js(`${frameDoc}.querySelector('${fieldSelector}').click()`);
+		await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='padding block')`), 'form field inspector opens: ' + fieldKey);
+		await js(`(()=>{const input=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='padding block').querySelector('input');input.value='${fieldPadding}';input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+		await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('${fieldSelector}')).paddingTop==='${fieldPadding}px'`), 'independent field design reaches preview: ' + fieldKey);
+		assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('label[for="title"]')).paddingTop`), fieldPadding + 'px');
+		assert.equal(await js(`${frameDoc}.querySelector('#title').value`), '');
+		assert.equal(await js(`(()=>{const f=document.querySelector('iframe');const event=new f.contentWindow.Event('submit',{bubbles:true,cancelable:true});return !f.contentDocument.querySelector('[data-part="workspace-form-panel"]').dispatchEvent(event);})()`), true);
+		assert.equal(await js(`Boolean(localStorage.getItem('${storageKey}'))`), true);
+		assert.equal((await fetch(await js("document.querySelector('iframe').src"))).status, 401);
+	}
+	await js(`localStorage.removeItem('projectData'); localStorage.removeItem('blogPostData'); true`);
+	console.log('Verified standalone editor canvases do not load or submit in-progress drafts.');
+	await js(button('Save draft') + '.click()');
+	await until(() => js("document.querySelector('.visual-message[role=status]')?.textContent.includes('Draft saved')"), 'workspace styles saved privately');
+	assert.equal(designRow.draft.parts['workspace-heading@home'].base['font-size'], 56);
+	assert.equal(designRow.draft.parts['workspace-contact-field@email'].base['padding-block'], 25);
+	assert.equal(designRow.draft.parts['workspace-form-field@project-description'].base['padding-block'], 23);
+	assert.equal(designRow.draft.parts['workspace-form-field@blog-excerpt'].base['padding-block'], 27);
+	assert.equal(Object.keys((await (await fetch(base + '/api/portfolio')).json()).design.parts ?? {}).some((key) => key.startsWith('workspace-')), false);
+	await send('Page.navigate', { url: base + '/editor' });
+	await until(() => js(`(()=>{const el=document.querySelector('[data-part="workspace-heading"]');return !!el && getComputedStyle(el).fontSize==='56px'})()`), 'private workspace style persists on real editor reload');
+	console.log('Verified toolbox drop, action settings, page JSON, deletion and recovery, and private editor styling.');
 	assert.deepEqual(exceptions, []);
+	if (process.argv.includes('--with-window-events')) {
+		const result = await new Promise((resolve, reject) => {
+			const run = spawn(process.execPath, ['tests/portfolio-window.browser.mjs', base], { stdio: 'inherit' });
+			run.once('error', reject);
+			run.once('exit', resolve);
+		});
+		assert.equal(result, 0, 'window-event browser suite must pass on the same local build');
+	}
 	console.log(
 		'Canvas correctly authenticated and isolated from public output; real DOM, mobile width, theme, selection, navigation blocking, and drag drop verified.'
 	);

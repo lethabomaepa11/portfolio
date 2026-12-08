@@ -2,7 +2,9 @@
 	let { block, canvas = false, children } = $props();
 </script>
 
-{#if canvas || (block.surface && block.surface !== 'none') || (block.spacing && block.spacing !== 'none')}
+{#if block.hidden}
+	{#if canvas}<div class="hidden-placeholder" data-portfolio-block={block.id}>Hidden section. Select it in Layers to restore.</div>{/if}
+{:else if canvas || (block.surface && block.surface !== 'none') || (block.spacing && block.spacing !== 'none')}
 	<div
 		class="portfolio-block-frame"
 		class:muted-surface={block.surface === 'muted'}
@@ -19,6 +21,7 @@
 {/if}
 
 <style>
+	.hidden-placeholder { padding: 1rem; border: 1px dashed currentColor; border-radius: .5rem; font-size: .85rem; opacity: .75; }
 	.portfolio-block-frame {
 		min-width: 0;
 	}

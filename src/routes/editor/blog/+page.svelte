@@ -4,7 +4,9 @@
 	import RichTextEditor from '$lib/custom_components/RichTextEditor.svelte';
 	import Toast from '$lib/custom_components/Toast.svelte';
 	import { ArrowLeft, Save, LoaderCircle, Image, X } from 'lucide-svelte';
-	import { onMount } from 'svelte';
+	import { getContext, onMount } from 'svelte';
+	import { canvasContext } from '$lib/portfolio-canvas.js';
+	const canvas = getContext(canvasContext);
 	import { fly, fade } from 'svelte/transition';
 
 	let isSaving = $state(false);
@@ -64,7 +66,7 @@
 
 	const savePost = async (e) => {
 		e.preventDefault();
-		if (!validate()) return;
+		if (canvas.active || !validate()) return;
 
 		isSaving = true;
 
@@ -121,6 +123,7 @@
 	};
 
 	onMount(() => {
+		if (canvas.active) return;
 		const saved = localStorage.getItem('blogPostData');
 		if (saved) {
 			try {
@@ -139,12 +142,12 @@
 <div class="editor-page-shell mx-auto max-w-3xl p-4 py-8 md:p-8">
 	<div class="mb-6 flex items-center justify-between">
 		<div class="flex items-center gap-3">
-			<Button onclick={() => goto('/editor')} variant="ghost" size="sm" class="text-muted-foreground">
+			<Button data-part="workspace-form-action" data-record="blog-back" onclick={() => goto('/editor')} variant="ghost" size="sm" class="text-muted-foreground">
 				<ArrowLeft size={18} />
 			</Button>
-			<h1 class="text-2xl font-bold">{isEdit ? 'Edit' : 'New'} Blog Post</h1>
+			<h1 class="text-2xl font-bold" data-part="workspace-form-title" data-record="blog">{isEdit ? 'Edit' : 'New'} Blog Post</h1>
 		</div>
-		<Button
+		<Button data-part="workspace-form-action" data-record="blog-cancel"
 			onclick={() => {
 				localStorage.removeItem('blogPostData');
 				goto('/editor');
@@ -157,9 +160,9 @@
 		</Button>
 	</div>
 
-	<form onsubmit={savePost} in:fly={{ y: 16, duration: 320 }} out:fade={{ duration: 180 }} class="space-y-5 rounded-xl border border-border bg-card p-6">
+	<form data-part="workspace-form-panel" data-record="blog" onsubmit={savePost} in:fly={{ y: 16, duration: 320 }} out:fade={{ duration: 180 }} class="space-y-5 rounded-xl border border-border bg-card p-6">
 		<div>
-			<label for="title" class="mb-1.5 block text-sm font-medium">Title <span class="text-red-500">*</span></label>
+			<label for="title" data-part="workspace-form-field" data-record="blog-title" class="mb-1.5 block text-sm font-medium">Title <span class="text-red-500">*</span></label>
 			<input
 				id="title"
 				value={formData.title}
@@ -173,7 +176,7 @@
 		</div>
 
 		<div>
-			<label for="slug" class="mb-1.5 block text-sm font-medium">Slug <span class="text-red-500">*</span></label>
+			<label for="slug" data-part="workspace-form-field" data-record="blog-slug" class="mb-1.5 block text-sm font-medium">Slug <span class="text-red-500">*</span></label>
 			<input
 				id="slug"
 				bind:value={formData.slug}
@@ -187,7 +190,7 @@
 		</div>
 
 		<div>
-			<label for="excerpt" class="mb-1.5 block text-sm font-medium">Excerpt</label>
+			<label for="excerpt" data-part="workspace-form-field" data-record="blog-excerpt" class="mb-1.5 block text-sm font-medium">Excerpt</label>
 			<textarea
 				id="excerpt"
 				bind:value={formData.excerpt}
@@ -198,7 +201,7 @@
 		</div>
 
 		<div>
-			<label for="blog-content" class="mb-1.5 block text-sm font-medium">Content <span class="text-red-500">*</span></label>
+			<label for="blog-content" data-part="workspace-form-field" data-record="blog-blog-content" class="mb-1.5 block text-sm font-medium">Content <span class="text-red-500">*</span></label>
 			<RichTextEditor bind:value={formData.content} id="blog-content" placeholder="Write your blog post here..." minHeight="400px" />
 			{#if errors.content}
 				<p class="mt-1 text-xs text-red-500">{errors.content}</p>
@@ -206,7 +209,7 @@
 		</div>
 
 		<div>
-			<label for="cover_image" class="mb-1.5 block text-sm font-medium">Cover Image</label>
+			<label for="cover_image" data-part="workspace-form-field" data-record="blog-cover-image" class="mb-1.5 block text-sm font-medium">Cover Image</label>
 			{#if formData.coverPreview}
 				<div class="group relative mb-2 overflow-hidden rounded-lg border border-border">
 					<img src={formData.coverPreview} alt="Cover preview" class="h-48 w-full object-cover" />
@@ -240,7 +243,7 @@
 		</div>
 
 		<div>
-			<label for="tags" class="mb-1.5 block text-sm font-medium">Tags</label>
+			<label for="tags" data-part="workspace-form-field" data-record="blog-tags" class="mb-1.5 block text-sm font-medium">Tags</label>
 			<input
 				id="tags"
 				bind:value={formData.tags}
@@ -256,10 +259,10 @@
 				bind:checked={formData.published}
 				class="h-4 w-4 rounded border-border text-primary focus:ring-primary"
 			/>
-			<label for="published" class="text-sm font-medium">Published</label>
+			<label for="published" data-part="workspace-form-field" data-record="blog-published" class="text-sm font-medium">Published</label>
 		</div>
 
-		<Button type="submit" class="w-full" disabled={isSaving}>
+		<Button data-part="workspace-form-action" data-record="blog-save" type="submit" class="w-full" disabled={isSaving}>
 			{#if isSaving}
 				<LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
 				Saving...

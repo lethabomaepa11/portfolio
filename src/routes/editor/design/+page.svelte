@@ -1,12 +1,15 @@
 <script>
 	import { beforeNavigate, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
+	import { insertMime } from '$lib/portfolio-canvas.js';
 	import {
 		ArrowDown,
 		ArrowLeft,
 		ArrowUp,
 		ChevronDown,
 		Database,
+		Download,
+		Upload,
 		GripVertical,
 		Layers3,
 		LocateFixed,
@@ -27,12 +30,24 @@
 		writeEditorDesign
 	} from '$lib/api/portfolio-client.ts';
 	import {
+		actionVariants,
+		groupLayouts,
+		canGroup,
+		layerOrder,
+		placeSection,
+		sectionChildren,
+		validDestination,
 		defaultDesign,
 		defaultPalette,
+		pageSnapshot,
+		importPageLayout,
+		publicLayout,
 		moveSection,
 		newSection,
 		normalizeDesign,
 		pageRegistry,
+		workspaceViews,
+		workspaceFormViews,
 		isHomeLayout,
 		sectionBody,
 		sectionItems,
@@ -45,7 +60,7 @@
 	} from '$lib/portfolio-builder.js';
 	import './designer.css';
 	import { partIds } from '$lib/part-ids.js';
-	import { controls, sizes, normalizeParts, validRecord } from '$lib/part-styles.js';
+	import { controls, sizes, normalizeParts, validRecord, hexColor, isWorkspacePart } from '$lib/part-styles.js';
 	let part = $state('');
 	let record = $state('');
 	const partKey = $derived(record ? part + '@' + record : part);
@@ -54,11 +69,12 @@
 	let query = $state('');
 	let size = $state('base');
 	const titlePart = (id) => id.replaceAll(/-+/g, ' ');
+	const workspace = $derived(route === 'workspace');
 	const catalog = $derived.by(() => {
 		const current = new Set(rows.map((r) => r.id));
 		return [
 			...rows,
-			...partIds.filter((id) => !current.has(id)).map((id) => ({ id, absent: true }))
+			...partIds.filter((id) => isWorkspacePart(id) === workspace && !current.has(id)).map((id) => ({ id, absent: true }))
 		].filter((r) =>
 			(titlePart(r.id) + ' ' + (r.label || '')).toLowerCase().includes(query.toLowerCase())
 		);
@@ -87,6 +103,7 @@
 
 	const widths = { desktop: 1440, tablet: 768, phone: 390 };
 	const paths = {
+		workspace: '/editor',
 		home: '/',
 		'home-profile': '/?view=profile',
 		about: '/about',
@@ -109,6 +126,8 @@
 		about: 'Published profile copy.',
 		contact: 'Existing contact form. Submitting is disabled in the canvas.',
 		exploring: 'Shared topics from the saved design. Update topics here to update all instances.',
+		group: 'Arrange components in a stack or in two columns. Columns stack on phones.',
+		action: 'A reusable link. Choose a site path, section anchor, or HTTPS URL.',
 		text: 'Manual text or one approved public profile field. A text section cannot bind to a list or an arbitrary API.',
 		'project-list': 'Published project records, shown with the site’s project card.',
 		'work-list': 'Published case studies, shown with title, summary, and links.'
@@ -126,6 +145,7 @@
 	let saved = $state('');
 	let route = $state('home');
 	let chosenRecord = $state('');
+	let workspaceView = $state('home');
 	let selectedId = $state('');
 	let library = $state(false);
 	let pane = $state('canvas');
@@ -140,11 +160,12 @@
 	let canvasWidth = $state(0);
 	let canvasHeight = $state(0);
 	let dragged = $state('');
+	let importFile = $state(null);
 	let undoStack = $state([]);
 	let redoStack = $state([]);
 
 	const pageId = $derived(route);
-	const blocks = $derived(sectionsFor(draft, pageId));
+	const blocks = $derived(workspace ? [] : sectionsFor(draft, pageId));
 	const selected = $derived(blocks.find((block) => block.id === selectedId));
 	const dirty = $derived(Boolean(draft && JSON.stringify(draft) !== saved));
 	const records = $derived(
@@ -157,7 +178,7 @@
 					: []
 	);
 	const path = $derived(
-		paths[route] ??
+		(workspace ? (workspaceFormViews[workspaceView]?.path ?? paths.workspace + '?workspaceView=' + workspaceView) : paths[route]) ??
 			(chosenRecord
 				? (route === 'project-detail'
 						? '/projects/'
@@ -293,6 +314,7 @@
 	}
 	function choosePage(event) {
 		route = event.currentTarget.value;
+		library = false;
 		const recordsForRoute =
 			route === 'project-detail'
 				? data?.caseStudies
@@ -312,12 +334,24 @@
 		selectedId = sectionsFor(draft, 'home-profile')[0]?.id ?? '';
 		notice = 'Profile view now follows Home again.';
 	}
+	function chooseWorkspaceView(event) {
+		workspaceView = event.currentTarget.value;
+		reloadFrame();
+	}
 	function chooseRecord(event) {
 		chosenRecord = event.currentTarget.value;
 		reloadFrame();
 	}
 
-	function move(from, to) {
+	function move(from, to, nesting = false) {
+		if (nesting && !busy) {
+			const next = placeSection(blocks, from, to, true);
+			if (next === blocks) return;
+			changed();
+			draft.pages[pageId] = next;
+			notice = 'Moved ' + titleOf(next.find((block) => block.id === from)) + '.';
+			return;
+		}
 		const fromIndex = blocks.findIndex((block) => block.id === from);
 		const toIndex = blocks.findIndex((block) => block.id === to);
 		if (busy || fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
@@ -325,11 +359,14 @@
 		draft.pages[pageId] = moveSection(blocks, fromIndex, toIndex);
 		notice = 'Moved ' + titleOf(blocks[toIndex]) + '.';
 	}
-	function add(type) {
-		if (busy || blocks.length >= 20) return;
+	function add(type, after = selectedId) {
+		if (busy || workspace || blocks.length >= 20 || !available.some(([id]) => id === type)) return;
 		changed();
 		const block = newSection(type, crypto.randomUUID());
-		const adjacent = blocks.findIndex(({ id }) => id === selectedId);
+		const target = blocks.find(({ id }) => id === after);
+		const parent = target?.type === 'group' ? target.id : target?.parent;
+		if (parent && canGroup(type)) block.parent = parent;
+		const adjacent = blocks.findIndex(({ id }) => id === after);
 		const next = [...blocks];
 		next.splice(adjacent < 0 ? next.length : adjacent + 1, 0, block);
 		draft.pages[pageId] = next;
@@ -337,14 +374,69 @@
 		library = false;
 		pane = 'inspect';
 	}
+	function exportPage() {
+		const value = pageSnapshot($state.snapshot(draft), pageId, rows);
+		const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2) + '\n'], { type: 'application/json' }));
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = 'portfolio-' + pageId + '.json';
+		link.click();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
+	}
+	async function importPage(event) {
+		const input = event.currentTarget;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file || busy || workspace || !draft) return;
+		const page = pageId;
+		error = '';
+		notice = '';
+		if (file.size > 256 * 1024) {
+			error = 'Choose a page JSON file smaller than 256 KB.';
+			return;
+		}
+		try {
+			let snapshot;
+			try {
+				snapshot = JSON.parse(await file.text());
+			} catch {
+				throw new Error('That file is not valid JSON.');
+			}
+			if (busy || pageId !== page) return;
+			const next = importPageLayout($state.snapshot(draft), page, snapshot);
+			changed();
+			draft = next;
+			part = '';
+			record = '';
+			selectedId = sectionsFor(next, page)[0]?.id ?? '';
+			notice = 'Page layout imported into the draft. Shared styles are unchanged.';
+		} catch (cause) {
+			error = cause.message;
+		}
+	}
+
+	function hideSection() {
+		if (busy || !selected || !sectionRegistry[selected.type].required) return;
+		changed();
+		draft.pages[pageId] = blocks.map((block) => {
+			if (block.id !== selectedId) return block;
+			const { hidden, ...visible } = block;
+			return hidden ? visible : { ...visible, hidden: true };
+		});
+	}
 	function remove() {
 		if (busy || !selected || sectionRegistry[selected.type].required) return;
 		changed();
-		draft.pages[pageId] = blocks.filter(({ id }) => id !== selectedId);
+		draft.pages[pageId] = blocks.flatMap((block) => {
+			if (block.id === selectedId) {
+				return sectionChildren(blocks, selectedId).map(({ parent, ...child }) => child);
+			}
+			return block.parent === selectedId ? [] : [block];
+		});
 		selectedId = '';
 	}
 	function duplicate() {
-		if (busy || !selected || sectionRegistry[selected.type].native || blocks.length >= 20) return;
+		if (busy || !selected || selected.type === 'group' || sectionRegistry[selected.type].native || blocks.length >= 20) return;
 		changed();
 		const block = { ...selected, id: crypto.randomUUID() };
 		const index = blocks.findIndex(({ id }) => id === selectedId);
@@ -372,8 +464,8 @@
 		)
 			return;
 		if (payload.kind === 'parts' && Array.isArray(payload.rows))
-			rows = payload.rows.filter((r) => partIds.includes(r.id));
-		if (payload.kind === 'part' && partIds.includes(payload.part)) {
+			rows = payload.rows.filter((r) => partIds.includes(r.id) && isWorkspacePart(r.id) === workspace);
+		if (payload.kind === 'part' && partIds.includes(payload.part) && isWorkspacePart(payload.part) === workspace) {
 			part = payload.part;
 			record = validRecord(payload.record) ? payload.record : '';
 			selectedId = payload.block || '';
@@ -381,13 +473,14 @@
 			if (window.matchMedia('(max-width:760px)').matches) pane = 'inspect';
 		}
 		if (payload.kind === 'ready') frameReady = true;
+		if (payload.kind === 'insert' && blocks.some(({ id }) => id === payload.to)) add(payload.component, payload.to);
 		if (payload.kind === 'select' && typeof payload.id === 'string') select(payload.id, true);
 		if (
 			payload.kind === 'move' &&
 			typeof payload.from === 'string' &&
 			typeof payload.to === 'string'
 		)
-			move(payload.from, payload.to);
+			move(payload.from, payload.to, true);
 	}
 
 	$effect(() => {
@@ -461,10 +554,17 @@
 		<div class="visual-route">
 			<label class="sr-only" for="canvas-page">Page to design</label>
 			<select id="canvas-page" value={route} onchange={choosePage} disabled={!draft}>
+				<option value="workspace">Private editor workspace</option>
 				{#each Object.entries(pageRegistry) as [key, name] (key)}<option value={key}>{name}</option
 					>{/each}
 			</select>
-			{#if records.length}
+			{#if workspace}
+				<label class="sr-only" for="canvas-workspace-view">Editor view to design</label>
+				<select id="canvas-workspace-view" value={workspaceView} onchange={chooseWorkspaceView}>
+					{#each Object.entries(workspaceViews) as [key, name] (key)}<option value={key}>{name}</option>{/each}
+					{#each Object.entries(workspaceFormViews) as [key, view] (key)}<option value={key}>{view.label}</option>{/each}
+				</select>
+			{:else if records.length}
 				<label class="sr-only" for="canvas-record">Record to preview</label>
 				<select id="canvas-record" value={chosenRecord} onchange={chooseRecord}>
 					{#each records as record (record.slug)}<option value={record.slug}>{record.title}</option
@@ -473,6 +573,11 @@
 			{/if}
 		</div>
 		<div class="visual-actions">
+			<input bind:this={importFile} hidden type="file" accept=".json,application/json" onchange={importPage} />
+			<button type="button" class="ui-icon" disabled={busy || workspace || !draft}
+				aria-label="Import page layout JSON" title="Import layout only; shared colors and styles stay the same"
+				onclick={() => importFile?.click()}><Upload size={17} /></button>
+			<button type="button" class="ui-icon" disabled={!frameReady || !draft} aria-label="Export page JSON" title="Export page JSON" onclick={exportPage}><Download size={17} /></button>
 			<button
 				type="button"
 				class="ui-icon"
@@ -498,11 +603,11 @@
 			<button
 				type="button"
 				class="ui-primary"
-				disabled={!configured ||
+				disabled={workspace || !configured ||
 					busy ||
 					dirty ||
 					!entry?.hasSavedDraft ||
-					JSON.stringify(entry?.published) === saved}
+					JSON.stringify(entry?.published) === JSON.stringify(publicLayout($state.snapshot(draft)))}
 				onclick={() => persist('publish')}>Publish</button
 			>
 		</div>
@@ -538,6 +643,7 @@
 					<button
 						class="ui-icon"
 						type="button"
+						disabled={workspace}
 						onclick={() => (library = !library)}
 						aria-label={library ? 'Show layers' : 'Add component'}
 						title={library ? 'Show layers' : 'Add component'}
@@ -547,7 +653,7 @@
 				</div>
 				{#if library}
 					<p class="ui-copy">
-						Insert a registered component {selected ? 'after the selected layer' : 'on this page'}.
+						Drag a component onto the canvas, or click to insert it {selected ? 'after the selected layer' : 'on this page'}.
 					</p>
 					<ul class="visual-library">
 						{#each available as [type, spec] (type)}
@@ -555,6 +661,11 @@
 								<button
 									disabled={busy || blocks.length >= 20}
 									type="button"
+									draggable={!busy && blocks.length < 20}
+									ondragstart={(event) => {
+										event.dataTransfer.setData(insertMime, type);
+										event.dataTransfer.effectAllowed = 'copy';
+									}}
 									onclick={() => add(type)}
 									><Plus size={15} /><span
 										><strong>{spec.label}</strong><small
@@ -564,7 +675,7 @@
 													? 'Shared editable topics'
 													: spec.limit
 														? 'Published API records'
-														: 'Built-in section'}</small
+														: spec.source || 'Built-in section'}</small
 										></span
 									></button
 								>
@@ -573,7 +684,7 @@
 					</ul>
 				{:else}
 					<p class="ui-copy">
-						{isHomeLayout(pageId)
+						{workspace ? 'Pick a workspace component to style. Save draft applies it privately; nothing is published.' : isHomeLayout(pageId)
 							? 'Drag a layer or move it with the arrow buttons.'
 							: 'Place reusable layers above or below the existing page content.'}
 					</p>
@@ -589,7 +700,7 @@
 							>
 						{/if}
 					{/if}
-					<details class="part-list">
+					<details class="part-list" open={workspace}>
 						<summary>Components ({rows.length} on canvas)</summary>
 						<input
 							type="search"
@@ -614,9 +725,12 @@
 						</div>
 					</details>
 					<ol class="visual-layer-list">
-						{#each blocks as block, index (block.id)}
+						{#each layerOrder(blocks) as block (block.id)}
+							{@const siblings = sectionChildren(blocks, block.parent)}
+							{@const index = siblings.findIndex((item) => item.id === block.id)}
 							<li
 								class:target={dragTarget === block.id}
+								style:margin-inline-start={block.parent ? '1rem' : undefined}
 								ondragover={(event) => {
 									if (dragged) {
 										event.preventDefault();
@@ -626,7 +740,7 @@
 								ondrop={(event) => {
 									if (dragged) {
 										event.preventDefault();
-										move(dragged, block.id);
+										move(dragged, block.id, true);
 										dragged = '';
 										dragTarget = '';
 									}
@@ -650,28 +764,28 @@
 									type="button"
 									class="layer-name"
 									aria-current={selectedId === block.id ? 'true' : undefined}
-									onclick={() => select(block.id)}>{titleOf(block)}</button
+									onclick={() => select(block.id)}>{titleOf(block)}{block.hidden ? ' (hidden)' : ''}</button
 								>
 								<button
 									class="layer-arrow"
 									type="button"
 									disabled={busy || index === 0}
 									aria-label={'Move ' + titleOf(block) + ' up'}
-									onclick={() => move(block.id, blocks[index - 1]?.id)}
+									onclick={() => move(block.id, siblings[index - 1]?.id)}
 									><ArrowUp size={13} /></button
 								>
 								<button
 									class="layer-arrow"
 									type="button"
-									disabled={busy || index === blocks.length - 1}
+									disabled={busy || index === siblings.length - 1}
 									aria-label={'Move ' + titleOf(block) + ' down'}
-									onclick={() => move(block.id, blocks[index + 1]?.id)}
+									onclick={() => move(block.id, siblings[index + 1]?.id)}
 									><ArrowDown size={13} /></button
 								>
 							</li>
 						{/each}
 					</ol>
-					<button class="insert-cta" type="button" onclick={() => (library = true)}
+					<button class="insert-cta" type="button" disabled={workspace} onclick={() => (library = true)}
 						><Plus size={16} /> Insert component</button
 					>
 				{/if}
@@ -805,10 +919,10 @@
 									>{/each}</select
 							></label
 						>
-						{#each Object.entries(controls) as [key, options]}
+						{#each Object.entries(controls).filter(([key]) => key !== 'display' || !workspace) as [key, options]}
 							{@const value = draft.parts?.[partKey]?.[size]?.[key] ?? ''}
 							<label
-								>{titlePart(key)}
+								>{key === 'display' ? 'Visibility' : titlePart(key)}
 								{#if typeof options[0] === 'number'}
 									<input
 										type="number"
@@ -823,13 +937,24 @@
 											else el.value = String(value);
 										}}
 									/>
+								{:else if options[0] === 'hex'}
+									<input type="text" placeholder="#RRGGBB or inherit" maxlength="7" {value} disabled={busy}
+										onchange={({currentTarget}) => {
+											if (!currentTarget.value || hexColor.test(currentTarget.value)) editPart(key, currentTarget.value);
+											else {
+												currentTarget.setCustomValidity('Enter a six-digit hex color, for example #1357bc.');
+												currentTarget.reportValidity();
+												currentTarget.value = String(value);
+												currentTarget.setCustomValidity('');
+											}
+										}} />
 								{:else}
 									<select
 										{value}
 										disabled={busy}
 										onchange={(e) => editPart(key, e.currentTarget.value)}
 										><option value="">Inherit</option>{#each options as opt}<option value={opt}
-												>{opt}</option
+												>{key === 'display' && opt === 'none' ? 'Hidden' : opt}</option
 											>{/each}</select
 									>
 								{/if}</label
@@ -935,10 +1060,36 @@
 								>{/each}
 						</select>
 					</div>
+					{#if selected.type === 'group'}
+						<div class="inspect-group">
+							<label for="inspector-group-layout">Group layout</label>
+							<select id="inspector-group-layout" value={selected.layout} onchange={({currentTarget}) => {
+								changed();
+								selected.layout = currentTarget.value;
+							}} disabled={busy}>
+								{#each Object.entries(groupLayouts) as [id, label]}<option value={id}>{label}</option>{/each}
+							</select>
+						</div>
+					{:else if canGroup(selected.type) && blocks.some((block) => block.type === 'group')}
+						<div class="inspect-group">
+							<label for="inspector-parent">Place in</label>
+							<select id="inspector-parent" value={selected.parent ?? ''} onchange={({currentTarget}) => {
+								changed();
+								const { parent, ...block } = selected;
+								const value = currentTarget.value;
+								draft.pages[pageId] = blocks.map((item) => item.id === block.id ? (value ? { ...block, parent: value } : block) : item);
+							}} disabled={busy}>
+								<option value="">Page</option>
+								{#each blocks.filter((block) => block.type === 'group') as group (group.id)}
+									<option value={group.id}>{titleOf(group)}</option>
+								{/each}
+							</select>
+						</div>
+					{/if}
 					{#if sectionRegistry[selected.type].fields}
 						<div class="inspect-group">
 							<h3>Content</h3>
-							<label for="inspector-heading">Section heading</label>
+							<label for="inspector-heading">{selected.type === 'action' ? 'Button label' : 'Section heading'}</label>
 							<input
 								id="inspector-heading"
 								bind:value={selected.heading}
@@ -946,6 +1097,28 @@
 								maxlength="100"
 								disabled={busy}
 							/>
+							{#if selected.type === 'action'}
+								<label for="inspector-destination">Link destination</label>
+								<input id="inspector-destination" type="text" maxlength="512" placeholder="/contact" value={selected.destination} disabled={busy}
+									onchange={({ currentTarget }) => {
+										if (!validDestination(currentTarget.value)) {
+											currentTarget.setCustomValidity('Enter a site path, section anchor, or HTTPS link.');
+											currentTarget.reportValidity();
+											currentTarget.value = selected.destination;
+											currentTarget.setCustomValidity('');
+											return;
+										}
+										if (currentTarget.value !== selected.destination) {
+											changed();
+											selected.destination = currentTarget.value;
+										}
+									}} />
+								<label for="inspector-variant">Button appearance</label>
+								<select id="inspector-variant" value={selected.variant} disabled={busy}
+									onchange={({ currentTarget }) => { changed(); selected.variant = currentTarget.value; }}>
+									{#each Object.entries(actionVariants) as [id, label]}<option value={id}>{label}</option>{/each}
+								</select>
+							{/if}
 							{#if selected.type === 'text' && (!selected.binding || selected.binding === 'manual')}
 								<label for="inspector-body">Section text</label>
 								<textarea
@@ -998,19 +1171,22 @@
 							{/if}
 						</div>
 					{/if}
-					{#if !sectionRegistry[selected.type].native || !sectionRegistry[selected.type].required}
+					{#if selected}
 						<div class="inspect-group inspect-buttons">
-							{#if !sectionRegistry[selected.type].native}<button
+							{#if !sectionRegistry[selected.type].native && selected.type !== 'group'}<button
 									type="button"
 									class="ui-button"
 									disabled={busy || blocks.length >= 20}
 									onclick={duplicate}>Duplicate</button
 								>{/if}
+							{#if sectionRegistry[selected.type].required}
+								<button type="button" class="ui-button" disabled={busy} onclick={hideSection}>{selected.hidden ? 'Restore section' : 'Hide section'}</button>
+							{/if}
 							{#if !sectionRegistry[selected.type].required}<button
 									type="button"
 									class="ui-button"
 									disabled={busy}
-									onclick={remove}>Remove section</button
+									onclick={remove}>{selected.type === 'group' ? 'Ungroup components' : 'Remove section'}</button
 								>{/if}
 						</div>
 					{/if}

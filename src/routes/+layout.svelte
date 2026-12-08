@@ -8,7 +8,7 @@
 	import QuickAccess from '$lib/components/portfolio/QuickAccess.svelte';
 	import Footer from '$lib/custom_components/Footer.svelte';
 	import ReusableSection from '$lib/components/portfolio/ReusableSection.svelte';
-	import { pageKey, routeLayers, sectionsFor } from '$lib/portfolio-builder.js';
+	import { pageKey, routeLayers, sectionChildren, sectionsFor } from '$lib/portfolio-builder.js';
 	import PortfolioBlockFrame from '$lib/components/portfolio/PortfolioBlockFrame.svelte';
 	import ModeToggle from '$lib/custom_components/ModeToggle.svelte';
 	import { Menu, X } from 'lucide-svelte';
@@ -30,11 +30,9 @@
 
 	let canvasDraft = $state(null);
 	const design = $derived(
-		isEditor
-			? null
-			: canvasDraft && canvasDraft.channel === data.canvasChannel
-				? canvasDraft.value
-				: data.data.design
+		canvasDraft && canvasDraft.channel === data.canvasChannel
+			? canvasDraft.value
+			: isEditor ? null : data.data.design
 	);
 	const inCanvas = $derived(Boolean(data.canvasChannel));
 	setContext(canvasContext, {
@@ -180,12 +178,13 @@
 	style:--portfolio-dark-accent={design?.palette.dark}
 >
 	{#if designPage && designPage !== 'home' && !isEditor && !Object.hasOwn(routeLayers, designPage)}
-		{#each sectionsFor(design, designPage) as block (block.id)}
+		{@const blocks = sectionsFor(design, designPage)}
+		{#each sectionChildren(blocks) as block (block.id)}
 			<PortfolioBlockFrame {block} canvas={inCanvas}>
 				{#if block.type === 'page-content'}
 					{@render children()}
 				{:else}
-					<ReusableSection {block} topics={design?.topics} pageData={data.data} />
+					<ReusableSection {block} {blocks} canvas={inCanvas} topics={design?.topics} pageData={data.data} />
 				{/if}
 			</PortfolioBlockFrame>
 		{/each}

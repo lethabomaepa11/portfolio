@@ -9,38 +9,62 @@ import * as zod from 'zod';
 
 export const portfolioResponseDesignPaletteLightRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
 export const portfolioResponseDesignPaletteDarkRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const portfolioResponseDesignPagesHomeItemDestinationMax = 512;
+
 export const portfolioResponseDesignPagesHomeItemLimitMin = 1;
 export const portfolioResponseDesignPagesHomeItemLimitMax = 6;
+
+export const portfolioResponseDesignPagesHomeProfileItemDestinationMax = 512;
 
 export const portfolioResponseDesignPagesHomeProfileItemLimitMin = 1;
 export const portfolioResponseDesignPagesHomeProfileItemLimitMax = 6;
 
+export const portfolioResponseDesignPagesAboutItemDestinationMax = 512;
+
 export const portfolioResponseDesignPagesAboutItemLimitMin = 1;
 export const portfolioResponseDesignPagesAboutItemLimitMax = 6;
+
+export const portfolioResponseDesignPagesSkillsItemDestinationMax = 512;
 
 export const portfolioResponseDesignPagesSkillsItemLimitMin = 1;
 export const portfolioResponseDesignPagesSkillsItemLimitMax = 6;
 
+export const portfolioResponseDesignPagesExperienceItemDestinationMax = 512;
+
 export const portfolioResponseDesignPagesExperienceItemLimitMin = 1;
 export const portfolioResponseDesignPagesExperienceItemLimitMax = 6;
+
+export const portfolioResponseDesignPagesContactItemDestinationMax = 512;
 
 export const portfolioResponseDesignPagesContactItemLimitMin = 1;
 export const portfolioResponseDesignPagesContactItemLimitMax = 6;
 
+export const portfolioResponseDesignPagesServicesItemDestinationMax = 512;
+
 export const portfolioResponseDesignPagesServicesItemLimitMin = 1;
 export const portfolioResponseDesignPagesServicesItemLimitMax = 6;
+
+export const portfolioResponseDesignPagesProjectsItemDestinationMax = 512;
 
 export const portfolioResponseDesignPagesProjectsItemLimitMin = 1;
 export const portfolioResponseDesignPagesProjectsItemLimitMax = 6;
 
+export const portfolioResponseDesignPagesProjectDetailItemDestinationMax = 512;
+
 export const portfolioResponseDesignPagesProjectDetailItemLimitMin = 1;
 export const portfolioResponseDesignPagesProjectDetailItemLimitMax = 6;
+
+export const portfolioResponseDesignPagesWorkDetailItemDestinationMax = 512;
 
 export const portfolioResponseDesignPagesWorkDetailItemLimitMin = 1;
 export const portfolioResponseDesignPagesWorkDetailItemLimitMax = 6;
 
+export const portfolioResponseDesignPagesBlogItemDestinationMax = 512;
+
 export const portfolioResponseDesignPagesBlogItemLimitMin = 1;
 export const portfolioResponseDesignPagesBlogItemLimitMax = 6;
+
+export const portfolioResponseDesignPagesBlogDetailItemDestinationMax = 512;
 
 export const portfolioResponseDesignPagesBlogDetailItemLimitMin = 1;
 export const portfolioResponseDesignPagesBlogDetailItemLimitMax = 6;
@@ -164,7 +188,12 @@ export const PortfolioResponse = zod.object({
   "pages": zod.object({
   "home": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesHomeItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -174,7 +203,12 @@ export const PortfolioResponse = zod.object({
 })),
   "home-profile": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesHomeProfileItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -184,7 +218,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "about": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesAboutItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -194,7 +233,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "skills": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesSkillsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -204,7 +248,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "experience": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesExperienceItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -214,7 +263,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "contact": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesContactItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -224,7 +278,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "services": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesServicesItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -234,7 +293,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "projects": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesProjectsItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -244,7 +308,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "project-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesProjectDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -254,7 +323,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "work-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesWorkDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -264,7 +338,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "blog": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesBlogItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
@@ -274,7 +353,12 @@ export const PortfolioResponse = zod.object({
 })).optional(),
   "blog-detail": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section']),
+  "type": zod.enum(['intro', 'work', 'projects', 'experience', 'exploring', 'about', 'contact', 'text', 'project-list', 'work-list', 'page-content', 'route-section', 'action', 'group']),
+  "hidden": zod.boolean().optional(),
+  "parent": zod.string().optional(),
+  "layout": zod.enum(['stack', 'columns']).optional(),
+  "destination": zod.string().max(portfolioResponseDesignPagesBlogDetailItemDestinationMax).optional(),
+  "variant": zod.enum(['primary', 'outline', 'link']).optional(),
   "heading": zod.string().optional(),
   "body": zod.string().optional(),
   "binding": zod.enum(['manual', 'profile-intro', 'profile-about', 'profile-growth']).optional(),
