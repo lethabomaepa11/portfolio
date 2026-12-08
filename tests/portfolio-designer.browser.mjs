@@ -730,6 +730,11 @@ try {
 	await until(async () => (await groupButtons())[0] === '/contact', 'move new button up within its group');
 	await js(currentLayerArrow('down'));
 	await until(async () => (await groupButtons())[1] === '/contact', 'move new button back down');
+	await js(field('inspector-parent', ''));
+	await until(async () => (await groupButtons()).join('|') === '/projects', 'parent picker moves selected button back to page');
+	await js(currentLayerArrow('up'));
+	await js(field('inspector-parent', groupId));
+	await until(async () => (await groupButtons()).join('|') === '/projects|/contact', 'parent picker appends even when the button started before the group');
 	await js('document.querySelector(\'[aria-label="Desktop viewport"]\').click()');
 	await until(() => js("document.querySelector('iframe').contentWindow.innerWidth===1440"), 'switch to desktop group preview');
 	const columnCount = () => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="builder-group-grid"]')).gridTemplateColumns.split(' ').length`);

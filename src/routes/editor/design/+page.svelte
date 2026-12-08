@@ -378,6 +378,19 @@
 		library = false;
 		pane = 'inspect';
 	}
+	function placeIn(block, groupId) {
+		if (!block || busy || (block.parent ?? '') === groupId) return;
+		const next = groupId
+			? placeSection(blocks, block.id, groupId, true)
+			: blocks.map((item) => {
+				if (item.id !== block.id) return item;
+				const { parent, ...root } = item;
+				return root;
+			});
+		if (next === blocks) return;
+		changed();
+		draft.pages[pageId] = next;
+	}
 	function exportPage() {
 		const value = pageSnapshot($state.snapshot(draft), pageId, rows);
 		const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2) + '\n'], { type: 'application/json' }));
@@ -657,7 +670,7 @@
 				</div>
 				{#if library}
 					<p class="ui-copy">
-						Drag a component onto the canvas, or click to insert it {selected ? 'after the selected layer' : 'on this page'}.
+						Drag a component onto the canvas, or click to insert it {selected?.type === 'group' ? 'at the end of the selected group (or on the page if it cannot be grouped)' : selected ? 'after the selected layer' : 'on this page'}.
 					</p>
 					<ul class="visual-library">
 						{#each available as [type, spec] (type)}
@@ -1077,12 +1090,7 @@
 					{:else if canGroup(selected.type) && blocks.some((block) => block.type === 'group')}
 						<div class="inspect-group">
 							<label for="inspector-parent">Place in</label>
-							<select id="inspector-parent" value={selected.parent ?? ''} onchange={({currentTarget}) => {
-								changed();
-								const { parent, ...block } = selected;
-								const value = currentTarget.value;
-								draft.pages[pageId] = blocks.map((item) => item.id === block.id ? (value ? { ...block, parent: value } : block) : item);
-							}} disabled={busy}>
+							<select id="inspector-parent" value={selected.parent ?? ''} onchange={({currentTarget}) => placeIn(selected, currentTarget.value)} disabled={busy}>
 								<option value="">Page</option>
 								{#each blocks.filter((block) => block.type === 'group') as group (group.id)}
 									<option value={group.id}>{titleOf(group)}</option>
