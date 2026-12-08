@@ -380,13 +380,16 @@ try {
  assert.match(listing,/Used for a company tournament/);
  assert.match(listing,/Being refocused/);
  assert.match(listing,/headingfigure-svg/);
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
  await send('Page.navigate',{url:base+'/projects'});
  await until(()=>js("!!document.querySelector('[data-part=headingfigure-svg]')"),'seated projects accent renders');
+ assert.ok(await js("document.querySelector('#main-content input[type=search]').getBoundingClientRect().width>250"),'mobile project search keeps a readable width');
  await js("(()=>{const input=document.querySelector('#main-content input[type=search]');input.value='competition';input.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await until(()=>js("document.querySelectorAll('[data-part=casestudycard-article]').length===1"),'project search matches the used project');
  assert.ok((await js("document.querySelector('[data-part=casestudycard-h3]').textContent")).includes('Competition'));
  await js("(()=>{const input=document.querySelector('#main-content input[type=search]');input.value='no such project';input.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await until(()=>js("!!document.querySelector('[data-part=projects-no-results]')"),'empty search result is explained');
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
 	const mediaPage = await (await fetch(base + '/projects/compoundhabits')).text();
 	assert.match(mediaPage, /projects\/compoundhabits\/overview.png/);
 	assert.match(mediaPage, /projects\/compoundhabits\/reading.mp4/);
