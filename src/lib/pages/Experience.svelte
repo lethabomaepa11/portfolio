@@ -165,9 +165,9 @@
 			<p data-part="experience-eyebrow" class="eyebrow">
 				<span data-part="experience-span"></span> Career journey
 			</p>
-			<h2 data-part="experience-h2" id="journey-title">
+			<svelte:element this={home?'h2':'h1'} data-part="experience-h2" class="journey-title" id="journey-title">
 				{home ? 'My story so far' : 'Experience and education'}
-			</h2>
+			</svelte:element>
 			<p data-part="experience-lede" class="lede">
 				{home
 					? 'From writing my first websites on a phone in high school to building enterprise software as a graduate engineer.'
@@ -338,7 +338,7 @@
 		height: 1px;
 		background: currentColor;
 	}
-	h2 {
+ .journey-title {
 		margin: 0.65rem 0 0.7rem;
 		font-size: clamp(2.2rem, 5.6vw, 4.5rem);
 		font-weight: 680;

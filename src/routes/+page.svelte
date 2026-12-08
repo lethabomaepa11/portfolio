@@ -131,7 +131,7 @@
 		</section>
 	{/snippet}
 	{#snippet contactSection()}
-		<Contact {pageData} />
+		<Contact {pageData} home />
 	{/snippet}
 	{#if design}
 		{@const native = {

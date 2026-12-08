@@ -88,7 +88,7 @@ globalThis.fetch = async (input, init) => {
 	const href = input instanceof Request ? input.url : String(input);
 	if (href.startsWith('https://studio-fixture.supabase.co/')) {
 		if (href.includes('/rpc/verify_editor_session')) return Response.json(true);
-		if (href.includes('/rest/v1/projects')) return Response.json([project, habits, other]);
+		if (href.includes('/rest/v1/projects')) return Response.json([project, habits, {id:4,slug:'competitionos'}, {id:5,slug:'mosaictalent'}, other]);
 		if (href.includes('/rest/v1/info')) return Response.json([info]);
 		if (href.includes('/rest/v1/portfolio_profile_copy'))
 			return Response.json({ code: 'PGRST205' }, { status: 404 });
@@ -371,8 +371,22 @@ try {
 	for (const path of ['/', '/projects', '/skills', '/experience', '/services', '/contact']) {
 		const response = await fetch(base + path);
 		assert.equal(response.status, 200, path);
-		assert.match(await response.text(), /data-part="site-brand"/);
+		const markup=await response.text();
+ assert.match(markup,/data-part="site-brand"/);
+ assert.equal((markup.match(/<h1\b/g)||[]).length,1,path+' primary heading');
 	}
+
+ const listing=await (await fetch(base+'/projects')).text();
+ assert.match(listing,/Used for a company tournament/);
+ assert.match(listing,/Being refocused/);
+ assert.match(listing,/headingfigure-svg/);
+ await send('Page.navigate',{url:base+'/projects'});
+ await until(()=>js("!!document.querySelector('[data-part=headingfigure-svg]')"),'seated projects accent renders');
+ await js("(()=>{const input=document.querySelector('#main-content input[type=search]');input.value='competition';input.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>js("document.querySelectorAll('[data-part=casestudycard-article]').length===1"),'project search matches the used project');
+ assert.ok((await js("document.querySelector('[data-part=casestudycard-h3]').textContent")).includes('Competition'));
+ await js("(()=>{const input=document.querySelector('#main-content input[type=search]');input.value='no such project';input.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>js("!!document.querySelector('[data-part=projects-no-results]')"),'empty search result is explained');
 	const mediaPage = await (await fetch(base + '/projects/compoundhabits')).text();
 	assert.match(mediaPage, /projects\/compoundhabits\/overview.png/);
 	assert.match(mediaPage, /projects\/compoundhabits\/reading.mp4/);

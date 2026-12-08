@@ -1114,7 +1114,7 @@
 	.section-heading {
 		@apply flex flex-col justify-between gap-5 md:flex-row md:items-end;
 	}
-	.section-heading h2 {
+	.section-heading :is(h1,h2) {
 		@apply mt-2 text-2xl font-bold md:text-4xl;
 	}
 	.section-heading p:not(.eyebrow) {
