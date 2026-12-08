@@ -265,6 +265,11 @@ try {
 	const canvasPath = '/?studioCanvas=1&channel=' + channel;
 	const anonymous = await fetch(base + canvasPath);
 	assert.equal(anonymous.status, 401);
+	// Cached or nested canvas URLs must still request the origin-root fallback icon.
+	const fallbackPath = '/favicon.png';
+	const icon = await fetch(base + fallbackPath);
+	assert.equal(icon.status, 200, 'root PNG fallback exists');
+	assert.match(icon.headers.get('content-type') ?? '', /image\/png/i);
 	assert.match(anonymous.headers.get('cache-control') ?? '', /no-store/);
 	await send('Network.setBypassServiceWorker', { bypass: true });
 	await send('Network.setCookie', {
@@ -745,6 +750,7 @@ try {
 	await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="email"]')).paddingTop==='25px'`), 'contact email style reaches the real field');
 	assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="phone"]')).paddingTop`), '25px');
 	assert.equal(await js(`(()=>{const f=document.querySelector('iframe');const event=new f.contentWindow.Event('submit',{bubbles:true,cancelable:true});return !f.contentDocument.querySelector('[data-part="workspace-contact-form"]').dispatchEvent(event);})()`), true);
+	assert.equal(await js("new URL(document.querySelector('iframe').contentDocument.querySelector('link[rel=\"alternate icon\"]').href).pathname"), fallbackPath, 'nested editor preview uses the root fallback icon');
 	const previewUrl = await js("document.querySelector('iframe').src");
 	assert.equal((await fetch(previewUrl)).status, 401, 'private designer views require an editor session');
 	assert.equal(await js(`fetch(${JSON.stringify(previewUrl.replace('workspaceView=contact', 'workspaceView=invalid'))}).then(r=>r.status)`), 404);
