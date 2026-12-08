@@ -544,7 +544,7 @@
 						placeholder="https://github.com/..."
 					/>
 				</div>
-				<Button type="submit" class="w-full md:w-auto"
+				<Button type="submit" data-part="workspace-dashboard-action" data-record="contact-save" class="w-full md:w-auto"
 					><Save class="mr-2" size={16} /> Save Contact Info</Button
 				>
 			</form>
@@ -552,7 +552,7 @@
 			<div data-part="workspace-blog-list" class="mb-20">
 				<div data-part="workspace-blog-toolbar" class="mb-6 flex items-center justify-between">
 					<h2 class="text-xl font-semibold">Manage Blog Posts</h2>
-					<Button onclick={() => goto('/editor/blog')}>
+					<Button data-part="workspace-dashboard-action" data-record="blog-add" onclick={() => goto('/editor/blog')}>
 						<Plus class="mr-2" size={16} /> Add Post
 					</Button>
 				</div>

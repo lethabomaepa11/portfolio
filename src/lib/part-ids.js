@@ -408,6 +408,7 @@ export const partIds = [
 	'workspace-blog-toolbar',
 	'workspace-contact-field',
 	'workspace-contact-form',
+	'workspace-dashboard-action',
 	'workspace-content',
 	'workspace-description',
 	'workspace-footer',

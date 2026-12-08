@@ -756,6 +756,21 @@ try {
 		await until(() => js(`Boolean(${frameDoc}?.querySelector('[data-part="${marker}"]'))`), 'private dashboard view: ' + view);
 		assert.notEqual(await js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector('[data-part="workspace-heading"]')).fontSize`), '56px', 'Profile override stays on its own view');
 	}
+	const dashboardAction = (id) => `button[data-part="workspace-dashboard-action"][data-record="${id}"]`;
+	const setActionPadding = async (id, padding) => {
+		const selector = dashboardAction(id);
+		await until(() => js(`Boolean(${frameDoc}.querySelector(${JSON.stringify(selector)}))`), 'dashboard button available: ' + id);
+		await js(`${frameDoc}.querySelector(${JSON.stringify(selector)}).click()`);
+		await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='padding block')`), 'dashboard button inspector: ' + id);
+		await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='padding block').querySelector('input');el.value=${JSON.stringify(padding)};el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+		await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector(${JSON.stringify(selector)})).paddingTop===${JSON.stringify(padding+'px')}`), 'dashboard button style updates without running the action: ' + id);
+	};
+	await setActionPadding('contact-save', '26');
+	await js(field('canvas-workspace-view', 'blog'));
+	await setActionPadding('blog-add', '19');
+	assert.match(await js(`${frameDoc}.location.search`), /workspaceView=blog/);
+	await js(field('canvas-workspace-view', 'contact'));
+	await until(() => js(`document.querySelector('iframe').contentWindow.getComputedStyle(${frameDoc}.querySelector(${JSON.stringify(dashboardAction('contact-save'))})).paddingTop==='26px'`), 'contact style persists independently from Add Post');
 	await js(`${frameDoc}.querySelector('[data-part="workspace-contact-field"][data-record="email"]').click()`);
 	await until(() => js(`[...document.querySelectorAll('.visual-inspector label')].some(x=>x.textContent.trim()==='padding block')`), 'contact field inspector opens');
 	await js(`(()=>{const el=[...document.querySelectorAll('.visual-inspector label')].find(x=>x.textContent.trim()==='padding block').querySelector('input');el.value='25';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
